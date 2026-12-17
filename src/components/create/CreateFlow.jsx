@@ -13,6 +13,7 @@ import {
   Plus,
   ShieldAlert,
   ShieldCheck,
+  SlidersHorizontal,
   Sparkles,
   X,
 } from 'lucide-react';
@@ -819,8 +820,8 @@ export default function CreateFlow({
           })}
         </div>
 
-        {/* Quiet Optional Custom Price Adjuster with Real Loss-Shield Warning */}
-        <div className="mt-4">
+        {/* Clearly Tappable Custom Price Option with Real Loss-Shield Warning */}
+        <div className="mt-3">
           {!showCustomPrice ? (
             <button
               type="button"
@@ -829,28 +830,50 @@ export default function CreateFlow({
                 setSelectedTier('custom');
                 setShowCustomPrice(true);
               }}
-              className="text-xs font-semibold text-[#7B5B67] underline decoration-[#E4D1C3] underline-offset-4 hover:text-[#7A2E4A]"
+              className="group flex w-full items-center justify-between gap-3 rounded-2xl border border-dashed border-[#D76B7F]/60 bg-[#FFFDF5] px-4 py-3.5 text-left transition hover:border-[#7A2E4A] hover:bg-white active:scale-[0.99]"
             >
-              {isMy ? 'ကိုယ်တိုင် ဈေးညှိမယ်' : 'Set a custom price'}
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#7A2E4A] ring-1 ring-[#EFE1D6]">
+                  <SlidersHorizontal className="h-4 w-4" />
+                </span>
+                <div className="min-w-0">
+                  <span className="block text-[14px] font-bold text-[#521A2F]">
+                    {isMy ? 'ကိုယ်တိုင် ဈေးညှိမယ်' : 'Set a custom price'}
+                  </span>
+                  <span className="block text-[11.5px] text-[#7B5B67]">
+                    {isMy ? 'ကြိုက်တဲ့ဈေး တိုး/လျှော့ ရွေးနိုင်' : 'Adjust up or down by 500 MMK'}
+                  </span>
+                </div>
+              </div>
+              <ChevronRight className="h-4 w-4 shrink-0 text-[#9A7A86] transition group-hover:translate-x-0.5 group-hover:text-[#7A2E4A]" />
             </button>
           ) : (
-            <div className="animate-fade-up rounded-2xl border border-[#EFE1D6] bg-white p-4 shadow-sm">
+            <div className="animate-fade-up editorial-card rounded-3xl p-4">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xl font-extrabold text-[#7A2E4A]">
-                  {sellingPrice.toLocaleString()} {isMy ? 'ကျပ်' : 'MMK'}
-                </span>
+                <div>
+                  <span className="block text-xl font-extrabold text-[#7A2E4A]">
+                    {sellingPrice.toLocaleString()} {isMy ? 'ကျပ်' : 'MMK'}
+                  </span>
+                  {!zeroCash && !isBelowCost && (
+                    <span className="block text-[11.5px] font-semibold text-emerald-700">
+                      {isMy
+                        ? `၁ ခု အမြတ် +${(sellingPrice - perUnitCost).toLocaleString()} ကျပ်`
+                        : `+${(sellingPrice - perUnitCost).toLocaleString()} MMK profit each`}
+                    </span>
+                  )}
+                </div>
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => setSellingPrice((p) => Math.max(500, p - 500))}
-                    className="rounded-xl bg-[#FFFDF5] px-3 py-2 text-xs font-bold text-[#7A2E4A] ring-1 ring-[#EFE1D6] hover:ring-[#D76B7F]"
+                    className="flex h-11 items-center rounded-xl bg-[#FFFDF5] px-3.5 text-xs font-bold text-[#7A2E4A] ring-1 ring-[#EFE1D6] hover:ring-[#D76B7F] active:scale-95"
                   >
-                    -500
+                    −500
                   </button>
                   <button
                     type="button"
                     onClick={() => setSellingPrice((p) => p + 500)}
-                    className="rounded-xl bg-[#FFFDF5] px-3 py-2 text-xs font-bold text-[#7A2E4A] ring-1 ring-[#EFE1D6] hover:ring-[#D76B7F]"
+                    className="flex h-11 items-center rounded-xl bg-[#FFFDF5] px-3.5 text-xs font-bold text-[#7A2E4A] ring-1 ring-[#EFE1D6] hover:ring-[#D76B7F] active:scale-95"
                   >
                     +500
                   </button>
@@ -877,7 +900,7 @@ export default function CreateFlow({
                   persistCurrentPrice(sellingPrice, 'custom');
                   setStep('photo');
                 }}
-                className="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#D76B7F] text-sm font-bold text-white shadow-sm hover:bg-[#BE566A]"
+                className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#D76B7F] text-sm font-bold text-white shadow-[0_8px_20px_-8px_rgba(215,107,127,0.75)] transition hover:bg-[#BE566A] active:scale-[0.99]"
               >
                 <span>{isMy ? 'ဒီဈေးနဲ့ ဆက်မယ်' : 'Use this price'}</span>
                 <ArrowRight className="h-4 w-4" />
@@ -1052,9 +1075,10 @@ export default function CreateFlow({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="mt-3 text-xs font-semibold text-[#7B5B67] underline decoration-[#E4D1C3] underline-offset-4 hover:text-[#7A2E4A]"
+                className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#FFFDF5] px-3.5 py-2 text-xs font-bold text-[#7A2E4A] ring-1 ring-[#EFE1D6] hover:ring-[#D76B7F] active:scale-95"
               >
-                {isMy ? 'အခြားဓာတ်ပုံ ပြောင်းမယ်' : 'Choose a different photo'}
+                <Camera className="h-3.5 w-3.5" />
+                <span>{isMy ? 'အခြားဓာတ်ပုံ ပြောင်းမယ်' : 'Choose a different photo'}</span>
               </button>
             </div>
 
