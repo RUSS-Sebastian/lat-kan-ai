@@ -48,13 +48,17 @@ Set `GEMINI_API_KEY` in Vercel Project Settings → Environment Variables so `/a
 
 | Module / Feature | Status | Notes |
 |---|---|---|
-| Project scaffold, bilingual (`MY`/`EN`) header, Online/Offline detector | **Implemented** | Active in `src/App.jsx` & `src/hooks/useOnlineStatus.js` |
-| `/api/ai` serverless Gemini proxy (`discover` action) + automatic offline fallback | **Implemented** | Live Gemini `2.5-flash` in `api/ai.js` when `GEMINI_API_KEY` is set; auto-switches to `src/data/discoverCatalog.js` offline |
-| Stage 1: Discover (Zero-typing 2-tap Resources/Skills + optional Voice + 3 product cards + 1-tap handoff) | **Implemented** | Guided low-literacy flow in `src/components/discover/DiscoverFlow.jsx` |
-| Stage 2: Binary JPEG EXIF/GPS Scanner & 0-Byte Stripper | **Planned (Next Step)** | Pure client-side binary parser + Canvas stripper |
-| Stage 2: Banknote Price Setup, Care-Time Window, AI Copy, Poster PNG + Order QR | **Planned (Next Step)** | HTML5 Canvas + `qrcode` stateless `#order=...` payload |
-| Stage 3: Stateless Buyer Quick-Order Card + 4-Digit PIN Sales Ledger | **Planned (Next Step)** | `localStorage` + Web Crypto `SHA-256` PIN lock |
-| Pre-seeded demo seller, sample sales, and sample GPS-tagged JPEG photo | **Simulated / Demo** | Strictly synthetic data for safe stage demos |
+| Mobile-first Burmese Plum UI, bilingual (`MY`/`EN`) toggle, Online/Offline detector | **Implemented** | Active in `src/App.jsx`, `src/index.css`, and `src/hooks/useOnlineStatus.js` |
+| Stage 1: Discover (5 photo categories, 18 items, offline Burmese audio pronunciation, continuous voice custom skill, 2-choice comfort level, Save for Later) | **Implemented** | `src/components/discover/DiscoverFlow.jsx`, `src/data/discoverCatalog.js`, `src/services/speechPlayer.js`, `src/hooks/useSpeechInput.js` |
+| Smart Tap-vs-Voice Router & `/api/ai` (`gemini-3.5-flash-lite` + 503 auto-retry) | **Implemented** | Predefined taps load instant researched cards with photos (24 researched in Crops & Sweets + Bamboo & Crafts); Voice/Custom calls live Gemini online with automatic offline fallback |
+| Stage 2: 1-Question-Per-Screen Fair Price Builder (Banknote cost + Break-even floor + 3 plain village price tiers + Loss Shield) | **Implemented** | `src/components/create/CreateFlow.jsx` — replaces risky hardcoded MMK prices |
+| Stage 2: Pure-JS Binary JPEG EXIF/GPS Parser & 0-Byte Canvas Privacy Stripper | **Implemented** | `src/services/exifPrivacy.js` — detects real GPS/EXIF bytes locally and re-verifies 0 bytes after Canvas re-encode |
+| Stage 2: Care-Time Pickup Window, 3-Tone Editable Captions (`action: "copy"`), Selling Picture PNG & Stateless Order QR (`#order=...`) | **Implemented** | `src/services/posterCanvas.js`, `src/services/orderQr.js`, `api/ai.js` |
+| Stage 3: Stateless Buyer Quick-Order Card (`#order=...` QR scan + Viber/SMS/Copy) | **Implemented** | `src/components/sell/BuyerOrderView.jsx` |
+| Stage 3: 4-Digit PIN Private Sales Ledger (`SHA-256` salted hash, `localStorage`, Today/Total/Profit, CSV/Copy export, Top-Seller Restock Tip) | **Implemented** | `src/components/sell/SellLedgerFlow.jsx`, `src/services/salesLedger.js` |
+| Synthetic GPS-tagged demo JPEG photo & 3 synthetic sample sales rows | **Simulated / Demo** | Clearly labeled with `Demo` UI badges; 100% synthetic data for safe stage demos |
+| Expanded researched finished-product photos for remaining 3 categories (Savory/Delta, Yarn/Fabric, Village Specialties) | **Planned (Post-MVP)** | Currently uses 11 curated starter cards with item photos (0 broken assets) |
+| Optional opt-in encrypted cloud backup for multi-device ledger recovery | **Planned (Next Milestone)** | Currently on-device `localStorage` with clear user disclaimer |
 
 ---
 

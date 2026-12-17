@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
+  Bookmark,
+  BookmarkCheck,
   ChevronDown,
   ChevronRight,
   ChevronUp,
@@ -31,7 +33,13 @@ import { useSpeechInput } from '../../hooks/useSpeechInput.js';
  *   (bundled offline MP3 clips) or English (Web Speech API).
  * - Each card also includes a clean speaker button so users can listen before choosing.
  */
-export default function DiscoverFlow({ lang, isOnline, onSelectProduct }) {
+export default function DiscoverFlow({
+  lang,
+  isOnline,
+  savedIdeaIds = [],
+  onToggleSaveIdea,
+  onSelectProduct,
+}) {
   const isMy = lang === 'my';
 
   const [step, setStep] = useState('category'); // 'category' | 'item' | 'skill' | 'level' | 'results'
@@ -765,7 +773,7 @@ export default function DiscoverFlow({ lang, isOnline, onSelectProduct }) {
       </div>
 
       <h1 className="mb-4 text-2xl font-bold tracking-tight text-[#62183A]">
-        {isMy ? 'ရောင်းဖို့ ၁ ခု ရွေးပါ' : 'Choose 1 product'}
+        {isMy ? 'ရောင်းလို့ကောင်းမယ့် ပစ္စည်းများ' : 'Products you can make'}
       </h1>
 
       {loading && (
@@ -900,15 +908,47 @@ export default function DiscoverFlow({ lang, isOnline, onSelectProduct }) {
                   </div>
                 )}
 
-                {/* Line 5: Thumb-friendly CTA -> Stage 2 Fair Price Builder */}
-                <button
-                  type="button"
-                  onClick={() => onSelectProduct(idea)}
-                  className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#D9822B] text-sm font-bold text-white shadow-sm shadow-[#D9822B]/30 transition hover:bg-[#BE6E1E] active:scale-[0.99]"
-                >
-                  <span>{isMy ? 'ဒါကို ရွေးမယ်' : 'Choose This'}</span>
-                  <ArrowRight className="h-4 w-4" />
-                </button>
+                {/* Actions: Save for Later + Choose & Set Price Now */}
+                <div className="mt-4 flex items-center gap-2">
+                  {onToggleSaveIdea && (() => {
+                    const isSaved = savedIdeaIds.includes(idea.id);
+                    return (
+                      <button
+                        type="button"
+                        onClick={() => onToggleSaveIdea(idea)}
+                        className={`inline-flex h-12 shrink-0 items-center justify-center gap-1.5 rounded-2xl border px-3.5 text-xs font-bold transition active:scale-[0.99] ${
+                          isSaved
+                            ? 'border-[#62183A] bg-[#62183A]/10 text-[#62183A]'
+                            : 'border-[#E8DCD5] bg-[#FDF7F4] text-[#62183A] hover:border-[#D9822B]'
+                        }`}
+                      >
+                        {isSaved ? (
+                          <BookmarkCheck className="h-4 w-4 text-[#62183A]" />
+                        ) : (
+                          <Bookmark className="h-4 w-4 text-[#D9822B]" />
+                        )}
+                        <span>
+                          {isSaved
+                            ? isMy
+                              ? 'သိမ်းပြီး'
+                              : 'Saved'
+                            : isMy
+                              ? 'သိမ်းမယ်'
+                              : 'Save'}
+                        </span>
+                      </button>
+                    );
+                  })()}
+
+                  <button
+                    type="button"
+                    onClick={() => onSelectProduct(idea)}
+                    className="flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-[#D9822B] px-4 text-sm font-bold text-white shadow-sm shadow-[#D9822B]/30 transition hover:bg-[#BE6E1E] active:scale-[0.99]"
+                  >
+                    <span>{isMy ? 'ရွေးပြီး ဈေးတွက်မယ်' : 'Set Price Now'}</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                </div>
               </article>
             );
           })}

@@ -9,15 +9,18 @@
 | 1 | Environment | Node & npm availability | **Passed** | Node `v26.13.1`, npm `11.20.0` detected cleanly |
 | 2 | Scaffold | Folder structure & config files (`vite`, `tailwind`, `vercel`, `.gitignore`, `.env.example`) | **Passed** | Created cleanly; `.env*` excluded in `.gitignore` |
 | 3 | Dependencies | `npm install` | **Passed** | 160 packages installed, 0 vulnerabilities |
-| 4 | Production Build | `npm run build` (after Stage 1 updates) | **Passed** | Built cleanly in 5.40s (`dist/assets/*.js`: 67.34 kB gzip, `*.css`: 4.75 kB gzip) |
-| 5 | Stage 1 Offline Engine & Assets | 5-category offline matcher, 23 photo thumbnails (`5 cat + 18 item`), 23 Burmese MP3 audio clips + English Web Speech TTS | **Passed** | All 5 categories return 3 matched bilingual ideas; all 23 compressed images and 23 Burmese MP3 clips bundled cleanly in `dist/` |
-| 6 | Stage 1 Step 3 Custom Skill Input | Preset skill buttons + optional voice/text `customSkill` input (Burmese & English offline matching + `/api/ai` pass-through) | **Passed** | Verified cotton + Burmese embroidery/sewing, peanuts + custom soap, and custom item + custom drying return 3 ranked ideas cleanly without overwriting Step 1 custom item |
-| 7 | End-to-End Flow (Stages 2–3) | `Create (EXIF Shield + Poster + QR) → Sell (Buyer QR + PIN Ledger)` | **Pending** | Will test happy path, error states, offline mode, and `375px` mobile layout as Stages 2–3 are built |
+| 4 | Production Build | `npm run build` (Full MVP Stages 1–3) | **Passed** | Built cleanly with zero errors across Stage 1 (Discover), Stage 2 (Create), and Stage 3 (Sell) |
+| 5 | Stage 1 Researched Catalog & Assets | 24 researched products (`Crops & Sweets` + `Bamboo & Crafts`) + 24 product photos + 23 category/item photos + 23 Burmese MP3 clips | **Passed** | Verified `58/58` image refs exist (`0` missing); Starter vs Experienced cleanly differentiates top cards across all 14 paths |
+| 6 | Stage 1 Voice & Smart Router | Continuous voice input (6.5s start / 3.8s silence timeout) + Tap-vs-Voice router (`Tap -> Curated`, `Voice+Online -> Gemini 3.5 Flash-Lite`, `Voice+Offline -> Fallback`) | **Passed** | Verified Tap-Only returns `source: 'curated'` instantly; `/api/ai` auto-retries `503` once after 1.2s |
+| 7 | Stage 2 Binary EXIF/GPS Privacy Shield & Order QR | Binary JPEG `APP1` GPS detection + synthetic GPS injection (`21.975° N, 96.0836° E`, `168 bytes`) + Canvas 0-byte strip + `#order=...` Burmese Unicode encode/decode | **Passed** | Verified in Node: binary parser detects `168 bytes` GPS EXIF and confirms `0 bytes` on clean JPEG; Order QR round-trips Burmese Unicode cleanly |
+| 8 | Stage 3 Buyer Quick-Order & 4-Digit PIN Sales Ledger | `#order=...` auto-open, Viber/SMS/Copy pre-filled message, `SHA-256` salted PIN setup/verify/reset, `localStorage` ledger, CSV export, Top-Seller Restock Tip | **Passed** | Verified sales summary, CSV export, synthetic demo rows, and production bundle compile cleanly |
 
 ---
 
 ## 2. Known Defects & Current Limitations
-- Stage 1 (`Discover`) is complete and verified; Stages 2 (`Create`) and 3 (`Sell`) are currently placeholders (next implementation steps).
+- **Remaining 3 categories in Stage 1** (`Savory/Delta`, `Yarn/Fabric`, `Village Specialties`) currently use 11 curated starter cards with item photos rather than expanded Starter/Experienced pairs (working cleanly with 0 missing assets; queued for post-MVP expansion).
+- **`Sales Ledger`** stores records in browser `localStorage` on the user's device; clearing browser storage or losing the phone clears local records (clearly disclosed in UI and `README.md`).
+- **Live AI (`/api/ai`)** requires `GEMINI_API_KEY` set on Vercel and runs on the deployed Vercel URL (local `npm run dev` runs Vite frontend only and intentionally falls back to Offline Guide). Google Free Tier `gemini-3.5-flash-lite` may occasionally return temporary `503` demand spikes, handled gracefully via 1-time retry + instant Offline Fallback.
 - `Sales Ledger` stores records in browser `localStorage` on the user's device; clearing browser storage or losing the phone clears local records (documented clearly for users and judges).
 - Online AI features require `GEMINI_API_KEY` set in Vercel/server environment variables; otherwise the app intentionally operates in **Offline Fallback Mode**.
 

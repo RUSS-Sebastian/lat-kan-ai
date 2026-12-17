@@ -23,28 +23,42 @@ function roundUpTo500(val) {
 export default function FairPriceBuilder({ lang = 'my', product, onPriceChange }) {
   const isMy = lang === 'my';
 
-  const defaultBatchCount = product?.typicalBatchCount || 5;
-  const defaultZeroCash = Boolean(product?.zeroCashFriendly);
+  const saved = product?.savedPricing;
+  const defaultBatchCount = saved?.batchCount || product?.typicalBatchCount || 5;
+  const defaultZeroCash =
+    typeof saved?.zeroCash === 'boolean' ? saved.zeroCash : Boolean(product?.zeroCashFriendly);
   const prepMinutes = product?.prepMinutes || 60;
   const costChecklist = isMy
     ? product?.costChecklistMy || ['ကုန်ကြမ်း', 'ထင်း/ဆီ', 'ထုပ်ပိုးအိတ်']
     : product?.costChecklistEn || ['Ingredients', 'Fuel/oil', 'Packaging'];
 
   const [zeroCash, setZeroCash] = useState(defaultZeroCash);
-  const [batchCost, setBatchCost] = useState(defaultZeroCash ? 0 : 10000);
+  const [batchCost, setBatchCost] = useState(
+    typeof saved?.batchCost === 'number' ? saved.batchCost : defaultZeroCash ? 0 : 10000
+  );
   const [batchCount, setBatchCount] = useState(defaultBatchCount);
-  const [selectedTier, setSelectedTier] = useState('fair'); // 'quick' | 'fair' | 'gift' | 'custom'
-  const [customPrice, setCustomPrice] = useState(null);
+  const [selectedTier, setSelectedTier] = useState(saved?.selectedTier || 'fair'); // 'quick' | 'fair' | 'gift' | 'custom'
+  const [customPrice, setCustomPrice] = useState(
+    saved?.selectedTier === 'custom' ? saved.sellingPrice : null
+  );
 
-  // Sync defaults when user chooses a different product from Stage 1
+  // Sync defaults when user chooses a different product from Stage 1 (respecting restored savedPricing)
   useEffect(() => {
-    const isZero = Boolean(product?.zeroCashFriendly);
+    const s = product?.savedPricing;
+    const isZero =
+      typeof s?.zeroCash === 'boolean' ? s.zeroCash : Boolean(product?.zeroCashFriendly);
     setZeroCash(isZero);
-    setBatchCost(isZero ? 0 : 10000);
-    setBatchCount(product?.typicalBatchCount || 5);
-    setSelectedTier('fair');
-    setCustomPrice(null);
-  }, [product?.nameMy, product?.typicalBatchCount, product?.zeroCashFriendly]);
+    setBatchCost(typeof s?.batchCost === 'number' ? s.batchCost : isZero ? 0 : 10000);
+    setBatchCount(s?.batchCount || product?.typicalBatchCount || 5);
+    setSelectedTier(s?.selectedTier || 'fair');
+    setCustomPrice(s?.selectedTier === 'custom' ? s.sellingPrice : null);
+  }, [
+    product?.id,
+    product?.nameMy,
+    product?.savedAt,
+    product?.typicalBatchCount,
+    product?.zeroCashFriendly,
+  ]);
 
   const perUnitCost = zeroCash ? 0 : Math.round(batchCost / Math.max(1, batchCount));
 
@@ -102,10 +116,22 @@ export default function FairPriceBuilder({ lang = 'my', product, onPriceChange }
         profitPerUnit,
         batchCost,
         batchCount,
+        zeroCash,
+        selectedTier,
         isBelowCost,
       });
     }
-  }, [sellingPrice, perUnitCost, profitPerUnit, batchCost, batchCount, isBelowCost, onPriceChange]);
+  }, [
+    sellingPrice,
+    perUnitCost,
+    profitPerUnit,
+    batchCost,
+    batchCount,
+    zeroCash,
+    selectedTier,
+    isBelowCost,
+    onPriceChange,
+  ]);
 
   const handleAdjustPrice = (delta) => {
     const next = Math.max(500, sellingPrice + delta);

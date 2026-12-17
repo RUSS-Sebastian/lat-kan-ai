@@ -173,6 +173,62 @@ Return STRICT JSON matching this exact shape (3 items in "ideas"):
 ${example}`;
 }
 
+function buildCopyPrompt({
+  lang = 'my',
+  productName,
+  unitGuide,
+  priceMmk,
+  pickupWindow,
+  sellerName,
+}) {
+  const isMy = lang !== 'en';
+  const pName = String(productName || 'အိမ်လုပ်ထုတ်ကုန်').slice(0, 80);
+  const unit = String(unitGuide || '၁ ထုပ်').slice(0, 40);
+  const price = Math.max(500, Number(priceMmk) || 3000).toLocaleString();
+  const pickup = String(pickupWindow || 'ညနေ ၅–၇').slice(0, 40);
+  const seller = String(sellerName || '').slice(0, 40);
+
+  return `You are Lat-Kan AI, helping a rural Myanmar woman write 3 warm, respectful social-selling captions for Facebook/Viber.
+
+Product details:
+- Product: ${pName}
+- Portion: ${unit}
+- Price: ${price} ${isMy ? 'ကျပ်' : 'MMK'}
+- Pickup / order window: ${pickup}
+- Seller name: ${seller || 'homemade village seller'}
+
+Rules:
+- Keep every caption short, natural, polite, and easy to read on a phone (2-4 short lines each).
+- Mention the exact price and pickup window clearly, plus invite buyers to scan the QR code on the picture to order quickly.
+- Never make medical claims or invent discounts.
+- Provide 3 styles:
+  1) "warm": Warm, friendly everyday Burmese village tone
+  2) "short": Crisp, quick-scan Burmese sales post
+  3) "bilingual": Short Burmese + English caption for town/city buyers
+
+Return STRICT JSON matching:
+{
+  "captions": {
+    "warm": "...",
+    "short": "...",
+    "bilingual": "..."
+  }
+}`;
+}
+
+function buildInsightPrompt({ lang = 'my', topProductName, topQty, totalSales, totalOrders }) {
+  const isMy = lang !== 'en';
+  return `You are Lat-Kan AI, an encouraging micro-business assistant for a rural Myanmar woman seller.
+Sales summary:
+- Top seller: ${String(topProductName || 'homemade product').slice(0, 60)} (${Number(topQty) || 1} sold)
+- Total sales: ${Number(totalSales) || 0} MMK across ${Number(totalOrders) || 1} orders.
+
+Write ONE warm, practical 1-sentence restock or bundling tip in ${
+    isMy ? 'plain everyday Burmese (Myanmar Unicode, no English words)' : 'plain concise English'
+  }.
+Return STRICT JSON: { "tip": "..." }`;
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ ok: false, error: 'Method not allowed' });
@@ -190,6 +246,40 @@ export default async function handler(req, res) {
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body || {};
     const { action } = body;
+
+    if (action === 'insight') {
+      const prompt = buildInsightPrompt(body);
+      const { parsed, modelUsed } = await callGeminiJson(apiKey, prompt);
+      const tip = String(parsed?.tip || '').trim();
+      if (!tip) {
+        return res.status(502).json({ ok: false, fallback: true, error: 'Invalid AI insight' });
+      }
+      return res.status(200).json({ ok: true, mode: 'ai', model: modelUsed, tip });
+    }
+
+    if (action === 'copy') {
+      const prompt = buildCopyPrompt(body);
+      const { parsed, modelUsed } = await callGeminiJson(apiKey, prompt);
+      const c = parsed?.captions;
+      if (!c || (!c.warm && !c.short && !c.bilingual)) {
+        return res.status(502).json({
+          ok: false,
+          fallback: true,
+          error: 'Invalid AI copy schema',
+        });
+      }
+
+      return res.status(200).json({
+        ok: true,
+        mode: 'ai',
+        model: modelUsed,
+        captions: {
+          warm: String(c.warm || ''),
+          short: String(c.short || ''),
+          bilingual: String(c.bilingual || ''),
+        },
+      });
+    }
 
     if (action === 'discover') {
       const prompt = buildDiscoverPrompt(body);
