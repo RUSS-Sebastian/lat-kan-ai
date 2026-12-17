@@ -9,9 +9,10 @@
  */
 
 const MODEL_CANDIDATES = [
-  process.env.GEMINI_MODEL || 'gemini-2.5-flash',
-  'gemini-2.5-flash-lite',
-  'gemini-2.0-flash',
+  process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
+  'gemini-3.5-flash',
+  'gemini-3-flash-preview',
+  'gemini-2.5-flash',
 ].filter((v, i, arr) => v && arr.indexOf(v) === i);
 
 function extractJsonObject(rawText) {
@@ -42,11 +43,6 @@ async function callSingleGeminiModel(apiKey, modelName, promptText) {
     temperature: 0.5,
     responseMimeType: 'application/json',
   };
-
-  // Disable thinking tokens on 2.5 models for faster, clean JSON responses
-  if (modelName.startsWith('gemini-2.5')) {
-    generationConfig.thinkingConfig = { thinkingBudget: 0 };
-  }
 
   const response = await fetch(endpoint, {
     method: 'POST',
