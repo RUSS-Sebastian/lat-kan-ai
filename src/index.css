@@ -6,15 +6,45 @@
   html {
     font-family: 'Noto Sans Myanmar', 'Myanmar Text', Pyidaungsu, system-ui, -apple-system, sans-serif;
     line-height: 1.6;
-    background-color: #F6F5F2;
+    background-color: #FAF6F0;
     color: #1C1917;
+    -webkit-tap-highlight-color: transparent;
   }
 
   button:focus-visible,
   input:focus-visible,
   textarea:focus-visible,
   select:focus-visible {
-    outline: 2px solid #6B1D45;
+    outline: 2px solid #C88A1E;
     outline-offset: 2px;
   }
+}
+
+/* Subtle warm Myanmar-silk ambient canvas */
+.latkan-canvas {
+  background-color: #FAF6F0;
+  background-image:
+    radial-gradient(ellipse 80% 35% at 50% 0%, rgba(107, 29, 69, 0.08), transparent 70%),
+    radial-gradient(ellipse 60% 25% at 90% 10%, rgba(217, 155, 38, 0.09), transparent 65%);
+}
+
+/* Delicate handloom woven-diamond motif for hero accent */
+.latkan-weave {
+  background-image: radial-gradient(rgba(255, 253, 247, 0.14) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.24s ease-out both;
 }
