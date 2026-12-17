@@ -4,23 +4,27 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Locked Madi Letkan / Lat-Kan AI Brand Theme Palette
+        // Madi Letkan / Lat-Kan AI 5-Color Brand Palette
         brand: {
-          plum: '#62183A',         // Primary / Brand — Royal Burmese Plum
-          'plum-dark': '#49102A',  // Deep Plum hover
-          amber: '#D9822B',        // Secondary / CTA — Sunlit Golden Amber
-          'amber-dark': '#BE6E1E', // Amber hover
-          rose: '#E27D86',         // Accent / Highlights — Soft Rose Blush
-          cream: '#FDF7F4',        // Base / Background — Blush Cream
-          ink: '#2A141F',          // Typography / Text — Plum Charcoal
-          border: '#E8DCD5',       // Borders & Cards — Almond Rose
+          plum: '#7A2E4A',          // Soft Plum — Primary brand header & headings
+          'plum-dark': '#61223A',   // Deeper Plum hover
+          yellow: '#E7B14A',        // Sunflower Yellow — Warm golden accents & badges
+          'yellow-dark': '#CF9932', // Deeper Sunflower hover
+          rose: '#D76B7F',          // Rose Blush — Primary pill CTAs & voice mic
+          'rose-dark': '#BE566A',   // Deeper Rose Blush hover
+          ivory: '#FFFDF5',         // Ivory — Base background canvas
+          dusty: '#F3D6DD',         // Dusty Rose — Soft borders, glows & tints
+          ink: '#3B1A26',           // Warm Deep Plum text
+          muted: '#7B5B67',         // Soft muted plum-gray secondary text
           // Legacy aliases kept mapped cleanly
-          maroon: '#62183A',
-          'maroon-dark': '#49102A',
-          teal: '#0E6B64',
-          'teal-dark': '#0A524C',
-          gold: '#D9822B',
-          sand: '#E8DCD5',
+          amber: '#E7B14A',
+          'amber-dark': '#CF9932',
+          cream: '#FFFDF5',
+          border: '#F3D6DD',
+          maroon: '#7A2E4A',
+          'maroon-dark': '#61223A',
+          gold: '#E7B14A',
+          sand: '#F3D6DD',
         },
       },
       fontFamily: {

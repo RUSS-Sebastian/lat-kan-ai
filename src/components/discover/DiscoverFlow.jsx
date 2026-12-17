@@ -173,10 +173,10 @@ export default function DiscoverFlow({
           key={n}
           className={`h-1.5 flex-1 rounded-full transition-all ${
             n < activeCount
-              ? 'bg-[#62183A]'
+              ? 'bg-[#7A2E4A]'
               : n === activeCount
-                ? 'bg-gradient-to-r from-[#62183A] via-[#E27D86] to-[#D9822B]'
-                : 'bg-[#E8DCD5]'
+                ? 'bg-gradient-to-r from-[#7A2E4A] via-[#E7B14A] to-[#D76B7F]'
+                : 'bg-[#F3D6DD]'
           }`}
         />
       ))}
@@ -191,7 +191,7 @@ export default function DiscoverFlow({
       <section className="animate-fade-up pt-1">
         {progressBar(1)}
 
-        <h1 className="text-2xl font-bold tracking-tight text-[#62183A]">
+        <h1 className="text-2xl font-bold tracking-tight text-[#7A2E4A]">
           {isMy ? 'အိမ်မှာ ဘာအမျိုးအစား ရှိလဲ?' : 'What category do you have?'}
         </h1>
 
@@ -199,14 +199,14 @@ export default function DiscoverFlow({
           {RESOURCE_CATEGORIES.map((cat) => (
             <div
               key={cat.id}
-              className="group flex w-full items-center gap-2 rounded-2xl border border-[#E8DCD5] bg-white p-2.5 pr-3 shadow-[0_3px_14px_-4px_rgba(98,24,58,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D9822B]/75 hover:shadow-[0_10px_22px_-8px_rgba(98,24,58,0.16)]"
+              className="group flex w-full items-center gap-2 rounded-2xl border border-[#F3D6DD] bg-white p-2.5 pr-3 shadow-[0_3px_14px_-4px_rgba(122,46,74,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D76B7F]/75 hover:shadow-[0_10px_22px_-8px_rgba(122,46,74,0.16)]"
             >
               <button
                 type="button"
                 onClick={() => handlePickCategory(cat)}
                 className="flex min-w-0 flex-1 items-center gap-3.5 text-left active:scale-[0.99]"
               >
-                <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-[#FDF7F4] ring-1 ring-[#E8DCD5]">
+                <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-[#FFFDF5] ring-1 ring-[#F3D6DD]">
                   <img
                     src={cat.image}
                     alt={isMy ? cat.labelMy : cat.labelEn}
@@ -217,10 +217,10 @@ export default function DiscoverFlow({
                   />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <span className="block text-[15px] font-bold leading-snug text-[#2A141F]">
+                  <span className="block text-[15px] font-bold leading-snug text-[#3B1A26]">
                     {isMy ? cat.labelMy : cat.labelEn}
                   </span>
-                  <span className="mt-0.5 block truncate text-xs text-[#7D626E]">
+                  <span className="mt-0.5 block truncate text-xs text-[#7B5B67]">
                     {isMy ? cat.examplesMy : cat.examplesEn}
                   </span>
                 </div>
@@ -237,8 +237,8 @@ export default function DiscoverFlow({
                 }
                 className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ring-1 transition ${
                   speakingId === cat.id
-                    ? 'bg-[#D9822B] text-white ring-[#D9822B]'
-                    : 'bg-[#FDF7F4] text-[#62183A] ring-[#E8DCD5] hover:bg-[#D9822B]/15 hover:text-[#D9822B]'
+                    ? 'bg-[#D76B7F] text-white ring-[#D76B7F]'
+                    : 'bg-[#FFFDF5] text-[#7A2E4A] ring-[#F3D6DD] hover:bg-[#D76B7F]/15 hover:text-[#D76B7F]'
                 }`}
               >
                 <Volume2 className="h-4 w-4" />
@@ -248,7 +248,7 @@ export default function DiscoverFlow({
                 type="button"
                 onClick={() => handlePickCategory(cat)}
                 aria-label={isMy ? 'ရွေးချယ်ရန်' : 'Select'}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FDF7F4] text-[#9E7F8C] ring-1 ring-[#E8DCD5] transition group-hover:bg-[#62183A] group-hover:text-white group-hover:ring-[#62183A]"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FFFDF5] text-[#9D7B87] ring-1 ring-[#F3D6DD] transition group-hover:bg-[#7A2E4A] group-hover:text-white group-hover:ring-[#7A2E4A]"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
@@ -262,31 +262,31 @@ export default function DiscoverFlow({
             <button
               type="button"
               onClick={() => setShowOther(true)}
-              className="group flex w-full items-center gap-3.5 rounded-2xl border border-[#D9822B]/50 bg-[#FFF9F2] p-3 text-left shadow-[0_3px_14px_-4px_rgba(217,130,43,0.16)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D9822B] hover:shadow-[0_10px_22px_-8px_rgba(217,130,43,0.25)] active:scale-[0.99]"
+              className="group flex w-full items-center gap-3.5 rounded-2xl border border-[#D76B7F]/50 bg-[#FFF7E6] p-3 text-left shadow-[0_3px_14px_-4px_rgba(215,107,127,0.16)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D76B7F] hover:shadow-[0_10px_22px_-8px_rgba(215,107,127,0.25)] active:scale-[0.99]"
             >
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#D9822B] text-white shadow-sm">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#D76B7F] text-white shadow-sm">
                 <Mic className="h-5 w-5" />
               </div>
               <div className="min-w-0 flex-1">
-                <span className="block text-[15px] font-bold leading-snug text-[#62183A]">
+                <span className="block text-[15px] font-bold leading-snug text-[#7A2E4A]">
                   {isMy
                     ? 'အခြားပစ္စည်း (အသံနဲ့ပြော / ရေးမယ်)'
                     : 'Other item (speak or type)'}
                 </span>
-                <span className="mt-0.5 block text-xs text-[#7D626E]">
+                <span className="mt-0.5 block text-xs text-[#7B5B67]">
                   {isMy
                     ? 'တိုတိုနဲ့ ရှင်းရှင်း ပြောပေးပါ'
                     : 'Keep it short and clear'}
                 </span>
               </div>
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-[#D9822B] ring-1 ring-[#D9822B]/30 transition group-hover:bg-[#D9822B] group-hover:text-white">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-[#D76B7F] ring-1 ring-[#D76B7F]/30 transition group-hover:bg-[#D76B7F] group-hover:text-white">
                 <ChevronRight className="h-4 w-4" />
               </div>
             </button>
           ) : (
-            <div className="animate-fade-up rounded-2xl border border-[#D9822B]/50 bg-white p-4 shadow-sm">
+            <div className="animate-fade-up rounded-2xl border border-[#D76B7F]/50 bg-white p-4 shadow-sm">
               <div className="mb-3 flex items-center justify-between gap-2">
-                <p className="text-xs font-semibold text-[#62183A]">
+                <p className="text-xs font-semibold text-[#7A2E4A]">
                   {isMy
                     ? 'တိုတိုနဲ့ ရှင်းရှင်း ပြောပေးပါ (ဥပမာ - မန်ကျည်းသီး)'
                     : 'Keep it short & clear (e.g., Tamarind, soybeans)'}
@@ -299,8 +299,8 @@ export default function DiscoverFlow({
                   aria-label={isMy ? 'အသံနဲ့ပြောမယ်' : 'Speak'}
                   className={`inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl px-3.5 text-sm font-bold text-white shadow-sm transition ${
                     speech.isListening
-                      ? 'animate-pulse bg-[#E27D86]'
-                      : 'bg-[#D9822B] hover:bg-[#BE6E1E]'
+                      ? 'animate-pulse bg-[#E7B14A]'
+                      : 'bg-[#D76B7F] hover:bg-[#BE566A]'
                   }`}
                 >
                   {speech.isListening ? (
@@ -324,7 +324,7 @@ export default function DiscoverFlow({
                   onChange={(e) => setCustomNote(e.target.value)}
                   maxLength={160}
                   placeholder={isMy ? 'ဥပမာ - မန်ကျည်းသီး၊ ပဲပုပ်' : 'e.g., Tamarind, soybeans'}
-                  className="h-11 min-w-0 flex-1 rounded-xl bg-[#FDF7F4] px-3 text-sm text-[#2A141F] ring-1 ring-[#E8DCD5] focus:bg-white"
+                  className="h-11 min-w-0 flex-1 rounded-xl bg-[#FFFDF5] px-3 text-sm text-[#3B1A26] ring-1 ring-[#F3D6DD] focus:bg-white"
                 />
                 <button
                   type="button"
@@ -338,22 +338,22 @@ export default function DiscoverFlow({
                   aria-label={isMy ? 'ရှေ့ဆက်မယ်' : 'Next'}
                   className={`flex h-11 shrink-0 items-center rounded-xl px-3.5 text-sm font-semibold transition ${
                     customNote.trim()
-                      ? 'bg-[#62183A] text-white shadow-sm hover:bg-[#4A112B]'
-                      : 'cursor-not-allowed bg-[#E8DCD5] text-[#9E8490]'
+                      ? 'bg-[#7A2E4A] text-white shadow-sm hover:bg-[#61223A]'
+                      : 'cursor-not-allowed bg-[#F3D6DD] text-[#9E8490]'
                   }`}
                 >
                   <ArrowRight className="h-4 w-4" />
                 </button>
               </div>
               {speech.isListening && (
-                <p role="status" className="mt-2.5 text-xs font-medium text-[#62183A]">
+                <p role="status" className="mt-2.5 text-xs font-medium text-[#7A2E4A]">
                   {isMy
                     ? 'နားထောင်နေပါတယ်... တိုတိုလေး ပြောပေးပါ (ပြောပြီးရင် ခဏစောင့်ပါ သို့မဟုတ် ရပ်မယ် နှိပ်ပါ)'
                     : 'Listening... keep it short (pause when done or tap Stop)'}
                 </p>
               )}
               {speech.error && (
-                <p role="alert" className="mt-2 text-xs text-[#D9822B]">
+                <p role="alert" className="mt-2 text-xs text-[#D76B7F]">
                   {speech.error}
                 </p>
               )}
@@ -375,7 +375,7 @@ export default function DiscoverFlow({
         <button
           type="button"
           onClick={() => setStep('category')}
-          className="mb-3 inline-flex items-center gap-2 rounded-full bg-white py-1 pl-1.5 pr-3 text-xs font-semibold text-[#62183A] shadow-sm ring-1 ring-[#E8DCD5] transition hover:ring-[#D9822B]"
+          className="mb-3 inline-flex items-center gap-2 rounded-full bg-white py-1 pl-1.5 pr-3 text-xs font-semibold text-[#7A2E4A] shadow-sm ring-1 ring-[#F3D6DD] transition hover:ring-[#D76B7F]"
         >
           <img
             src={chosenCategory.image}
@@ -386,7 +386,7 @@ export default function DiscoverFlow({
           <span>{isMy ? chosenCategory.labelMy : chosenCategory.labelEn}</span>
         </button>
 
-        <h1 className="text-2xl font-bold tracking-tight text-[#62183A]">
+        <h1 className="text-2xl font-bold tracking-tight text-[#7A2E4A]">
           {isMy ? 'ဘယ်ပစ္စည်း အဓိကရှိလဲ?' : 'Which item do you have?'}
         </h1>
 
@@ -394,14 +394,14 @@ export default function DiscoverFlow({
           {chosenCategory.items.map((item) => (
             <div
               key={item.id}
-              className="group flex w-full items-center gap-2 rounded-2xl border border-[#E8DCD5] bg-white p-2.5 pr-3 shadow-[0_3px_14px_-4px_rgba(98,24,58,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D9822B]/80 hover:shadow-[0_10px_22px_-8px_rgba(98,24,58,0.15)]"
+              className="group flex w-full items-center gap-2 rounded-2xl border border-[#F3D6DD] bg-white p-2.5 pr-3 shadow-[0_3px_14px_-4px_rgba(122,46,74,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D76B7F]/80 hover:shadow-[0_10px_22px_-8px_rgba(122,46,74,0.15)]"
             >
               <button
                 type="button"
                 onClick={() => handlePickItem(item)}
                 className="flex min-w-0 flex-1 items-center gap-3.5 text-left active:scale-[0.99]"
               >
-                <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-[#FDF7F4] ring-1 ring-[#E8DCD5]">
+                <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-[#FFFDF5] ring-1 ring-[#F3D6DD]">
                   <img
                     src={item.image}
                     alt={isMy ? item.labelMy : item.labelEn}
@@ -411,7 +411,7 @@ export default function DiscoverFlow({
                     className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                   />
                 </div>
-                <span className="flex-1 text-base font-bold text-[#2A141F]">
+                <span className="flex-1 text-base font-bold text-[#3B1A26]">
                   {isMy ? item.labelMy : item.labelEn}
                 </span>
               </button>
@@ -426,8 +426,8 @@ export default function DiscoverFlow({
                 }
                 className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ring-1 transition ${
                   speakingId === item.id
-                    ? 'bg-[#D9822B] text-white ring-[#D9822B]'
-                    : 'bg-[#FDF7F4] text-[#62183A] ring-[#E8DCD5] hover:bg-[#D9822B]/15 hover:text-[#D9822B]'
+                    ? 'bg-[#D76B7F] text-white ring-[#D76B7F]'
+                    : 'bg-[#FFFDF5] text-[#7A2E4A] ring-[#F3D6DD] hover:bg-[#D76B7F]/15 hover:text-[#D76B7F]'
                 }`}
               >
                 <Volume2 className="h-4 w-4" />
@@ -437,7 +437,7 @@ export default function DiscoverFlow({
                 type="button"
                 onClick={() => handlePickItem(item)}
                 aria-label={isMy ? 'ရွေးချယ်ရန်' : 'Select'}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FDF7F4] text-[#9E7F8C] ring-1 ring-[#E8DCD5] transition group-hover:bg-[#62183A] group-hover:text-white group-hover:ring-[#62183A]"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FFFDF5] text-[#9D7B87] ring-1 ring-[#F3D6DD] transition group-hover:bg-[#7A2E4A] group-hover:text-white group-hover:ring-[#7A2E4A]"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
@@ -472,7 +472,7 @@ export default function DiscoverFlow({
         <button
           type="button"
           onClick={() => setStep(chosenCategory ? 'item' : 'category')}
-          className="mb-3 inline-flex items-center gap-2 rounded-full bg-white py-1 pl-1.5 pr-3 text-xs font-semibold text-[#62183A] shadow-sm ring-1 ring-[#E8DCD5] transition hover:ring-[#D9822B]"
+          className="mb-3 inline-flex items-center gap-2 rounded-full bg-white py-1 pl-1.5 pr-3 text-xs font-semibold text-[#7A2E4A] shadow-sm ring-1 ring-[#F3D6DD] transition hover:ring-[#D76B7F]"
         >
           {chosenItem?.image && (
             <img
@@ -485,7 +485,7 @@ export default function DiscoverFlow({
           <span>{backLabel}</span>
         </button>
 
-        <h1 className="text-2xl font-bold tracking-tight text-[#62183A]">
+        <h1 className="text-2xl font-bold tracking-tight text-[#7A2E4A]">
           {isMy ? 'ဘာလုပ်တတ်လဲ?' : 'What can you make?'}
         </h1>
 
@@ -495,12 +495,12 @@ export default function DiscoverFlow({
               key={skill.id}
               type="button"
               onClick={() => handlePickSkill(skill.id)}
-              className="group flex w-full items-center justify-between rounded-2xl border border-[#E8DCD5] bg-white px-4 py-4 text-left shadow-[0_3px_14px_-4px_rgba(98,24,58,0.07)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D9822B]/80 hover:shadow-[0_10px_22px_-8px_rgba(98,24,58,0.14)] active:translate-y-0 active:scale-[0.99]"
+              className="group flex w-full items-center justify-between rounded-2xl border border-[#F3D6DD] bg-white px-4 py-4 text-left shadow-[0_3px_14px_-4px_rgba(122,46,74,0.07)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D76B7F]/80 hover:shadow-[0_10px_22px_-8px_rgba(122,46,74,0.14)] active:translate-y-0 active:scale-[0.99]"
             >
-              <span className="text-base font-bold text-[#2A141F]">
+              <span className="text-base font-bold text-[#3B1A26]">
                 {isMy ? skill.labelMy : skill.labelEn}
               </span>
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FDF7F4] text-[#9E7F8C] ring-1 ring-[#E8DCD5] transition group-hover:bg-[#62183A] group-hover:text-white group-hover:ring-[#62183A]">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FFFDF5] text-[#9D7B87] ring-1 ring-[#F3D6DD] transition group-hover:bg-[#7A2E4A] group-hover:text-white group-hover:ring-[#7A2E4A]">
                 <ChevronRight className="h-4 w-4" />
               </div>
             </button>
@@ -513,35 +513,35 @@ export default function DiscoverFlow({
             <button
               type="button"
               onClick={() => setShowOtherSkill(true)}
-              className="group flex w-full items-center gap-3.5 rounded-2xl border border-[#D9822B]/50 bg-[#FFF9F2] p-3.5 text-left shadow-[0_3px_14px_-4px_rgba(217,130,43,0.16)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D9822B] hover:shadow-[0_10px_22px_-8px_rgba(217,130,43,0.25)] active:scale-[0.99]"
+              className="group flex w-full items-center gap-3.5 rounded-2xl border border-[#D76B7F]/50 bg-[#FFF7E6] p-3.5 text-left shadow-[0_3px_14px_-4px_rgba(215,107,127,0.16)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D76B7F] hover:shadow-[0_10px_22px_-8px_rgba(215,107,127,0.25)] active:scale-[0.99]"
             >
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#D9822B] text-white shadow-sm">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#D76B7F] text-white shadow-sm">
                 <Mic className="h-5 w-5" />
               </div>
               <div className="min-w-0 flex-1">
-                <span className="block text-[15px] font-bold leading-snug text-[#62183A]">
+                <span className="block text-[15px] font-bold leading-snug text-[#7A2E4A]">
                   {isMy
                     ? 'အခြားလုပ်တတ်တာ (အသံနဲ့ပြော / ရေးမယ်)'
                     : 'Other skill (speak or type)'}
                 </span>
-                <span className="mt-0.5 block text-xs text-[#7D626E]">
+                <span className="mt-0.5 block text-xs text-[#7B5B67]">
                   {isMy
                     ? 'တိုတိုနဲ့ ရှင်းရှင်း ပြောပေးပါ'
                     : 'Keep it short and clear'}
                 </span>
               </div>
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-[#D9822B] ring-1 ring-[#D9822B]/30 transition group-hover:bg-[#D9822B] group-hover:text-white">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-[#D76B7F] ring-1 ring-[#D76B7F]/30 transition group-hover:bg-[#D76B7F] group-hover:text-white">
                 <ChevronRight className="h-4 w-4" />
               </div>
             </button>
           ) : (
             <form
               onSubmit={handleSubmitCustomSkill}
-              className="animate-fade-up rounded-2xl border border-[#D9822B]/50 bg-white p-4 shadow-sm"
+              className="animate-fade-up rounded-2xl border border-[#D76B7F]/50 bg-white p-4 shadow-sm"
             >
               <label
                 htmlFor="custom-skill-input"
-                className="mb-2.5 block text-xs font-semibold leading-relaxed text-[#62183A]"
+                className="mb-2.5 block text-xs font-semibold leading-relaxed text-[#7A2E4A]"
               >
                 {isMy
                   ? 'တိုတိုနဲ့ ရှင်းရှင်း ပြောပြ သို့မဟုတ် ရေးပေးပါ (ဥပမာ - ဆပ်ပြာလုပ်၊ ပန်းထိုး)'
@@ -565,7 +565,7 @@ export default function DiscoverFlow({
                     ? 'ဥပမာ - ဆပ်ပြာလုပ်၊ ပန်းထိုး၊ မုန့်လုပ်'
                     : 'e.g., Soap making, embroidery, snacks'
                 }
-                className="w-full resize-none rounded-xl bg-[#FDF7F4] px-3.5 py-2.5 text-sm leading-relaxed text-[#2A141F] ring-1 ring-[#E8DCD5] focus:bg-white"
+                className="w-full resize-none rounded-xl bg-[#FFFDF5] px-3.5 py-2.5 text-sm leading-relaxed text-[#3B1A26] ring-1 ring-[#F3D6DD] focus:bg-white"
               />
 
               <div className="mt-3 flex items-center gap-2.5">
@@ -587,8 +587,8 @@ export default function DiscoverFlow({
                   }
                   className={`inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold text-white shadow-sm transition ${
                     skillSpeech.isListening
-                      ? 'animate-pulse bg-[#E27D86]'
-                      : 'bg-[#D9822B] hover:bg-[#BE6E1E]'
+                      ? 'animate-pulse bg-[#E7B14A]'
+                      : 'bg-[#D76B7F] hover:bg-[#BE566A]'
                   }`}
                 >
                   {skillSpeech.isListening ? (
@@ -612,8 +612,8 @@ export default function DiscoverFlow({
                   disabled={!customSkill.trim()}
                   className={`inline-flex h-11 items-center justify-center gap-1.5 rounded-xl px-5 text-sm font-bold transition ${
                     customSkill.trim()
-                      ? 'bg-[#62183A] text-white shadow-sm hover:bg-[#4A112B]'
-                      : 'cursor-not-allowed bg-[#E8DCD5] text-[#9E8490]'
+                      ? 'bg-[#7A2E4A] text-white shadow-sm hover:bg-[#61223A]'
+                      : 'cursor-not-allowed bg-[#F3D6DD] text-[#9E8490]'
                   }`}
                 >
                   <span>{isMy ? 'ရှာမယ်' : 'Find'}</span>
@@ -622,14 +622,14 @@ export default function DiscoverFlow({
               </div>
 
               {skillSpeech.isListening && (
-                <p role="status" className="mt-2.5 text-xs font-medium text-[#62183A]">
+                <p role="status" className="mt-2.5 text-xs font-medium text-[#7A2E4A]">
                   {isMy
                     ? 'နားထောင်နေပါတယ်... တိုတိုလေး ပြောပေးပါ (ပြောပြီးရင် ခဏစောင့်ပါ သို့မဟုတ် ရပ်မယ် နှိပ်ပါ)'
                     : 'Listening... keep it short (pause when done or tap Stop)'}
                 </p>
               )}
               {skillSpeech.error && (
-                <p role="alert" className="mt-2 text-xs text-[#D9822B]">
+                <p role="alert" className="mt-2 text-xs text-[#D76B7F]">
                   {skillSpeech.error}
                 </p>
               )}
@@ -675,13 +675,13 @@ export default function DiscoverFlow({
         <button
           type="button"
           onClick={() => setStep('skill')}
-          className="mb-3 inline-flex max-w-full items-center gap-2 rounded-full bg-white py-1.5 pl-2.5 pr-3 text-xs font-semibold text-[#62183A] shadow-sm ring-1 ring-[#E8DCD5] transition hover:ring-[#D9822B]"
+          className="mb-3 inline-flex max-w-full items-center gap-2 rounded-full bg-white py-1.5 pl-2.5 pr-3 text-xs font-semibold text-[#7A2E4A] shadow-sm ring-1 ring-[#F3D6DD] transition hover:ring-[#D76B7F]"
         >
           <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
           <span className="truncate">{skillBackLabel}</span>
         </button>
 
-        <h1 className="text-2xl font-bold tracking-tight text-[#62183A]">
+        <h1 className="text-2xl font-bold tracking-tight text-[#7A2E4A]">
           {isMy ? 'ဘယ်လိုပုံစံ လုပ်ချင်လဲ?' : 'How comfortable do you feel?'}
         </h1>
 
@@ -691,17 +691,17 @@ export default function DiscoverFlow({
               key={lvl.id}
               type="button"
               onClick={() => handlePickLevel(lvl.id)}
-              className="group flex w-full items-center justify-between gap-3 rounded-2xl border border-[#E8DCD5] bg-white px-4 py-4 text-left shadow-[0_3px_14px_-4px_rgba(98,24,58,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D9822B]/80 hover:shadow-[0_10px_22px_-8px_rgba(98,24,58,0.15)] active:translate-y-0 active:scale-[0.99]"
+              className="group flex w-full items-center justify-between gap-3 rounded-2xl border border-[#F3D6DD] bg-white px-4 py-4 text-left shadow-[0_3px_14px_-4px_rgba(122,46,74,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D76B7F]/80 hover:shadow-[0_10px_22px_-8px_rgba(122,46,74,0.15)] active:translate-y-0 active:scale-[0.99]"
             >
               <div className="min-w-0 flex-1">
-                <span className="block text-[15px] font-bold leading-snug text-[#2A141F]">
+                <span className="block text-[15px] font-bold leading-snug text-[#3B1A26]">
                   {isMy ? lvl.titleMy : lvl.titleEn}
                 </span>
-                <span className="mt-1 block text-xs leading-relaxed text-[#7D626E]">
+                <span className="mt-1 block text-xs leading-relaxed text-[#7B5B67]">
                   {isMy ? lvl.hintMy : lvl.hintEn}
                 </span>
               </div>
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FDF7F4] text-[#9E7F8C] ring-1 ring-[#E8DCD5] transition group-hover:bg-[#62183A] group-hover:text-white group-hover:ring-[#62183A]">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FFFDF5] text-[#9D7B87] ring-1 ring-[#F3D6DD] transition group-hover:bg-[#7A2E4A] group-hover:text-white group-hover:ring-[#7A2E4A]">
                 <ChevronRight className="h-4 w-4" />
               </div>
             </button>
@@ -720,7 +720,7 @@ export default function DiscoverFlow({
         <button
           type="button"
           onClick={() => setStep('category')}
-          className="inline-flex items-center gap-1 text-xs font-semibold text-[#7D626E] transition hover:text-[#62183A]"
+          className="inline-flex items-center gap-1 text-xs font-semibold text-[#7B5B67] transition hover:text-[#7A2E4A]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>{isMy ? 'ပြန်ရွေးမယ်' : 'Start over'}</span>
@@ -729,12 +729,12 @@ export default function DiscoverFlow({
         {!loading && (
           <div className="flex items-center gap-2">
             <span
-              className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ${
+              className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ring-1 ${
                 resultSource === 'ai'
-                  ? 'bg-[#62183A]/10 text-[#62183A] ring-[#62183A]/20'
+                  ? 'bg-[#E7B14A] text-[#3B1A26] ring-[#E7B14A]'
                   : resultSource === 'curated'
-                    ? 'bg-[#FFF9F2] text-[#62183A] ring-[#D9822B]/40'
-                    : 'bg-[#E27D86]/15 text-[#62183A] ring-[#E27D86]/40'
+                    ? 'bg-[#FFF7E6] text-[#7A2E4A] ring-[#E7B14A]/65'
+                    : 'bg-[#F3D6DD]/60 text-[#7A2E4A] ring-[#D76B7F]/40'
               }`}
             >
               {resultSource === 'ai'
@@ -763,7 +763,7 @@ export default function DiscoverFlow({
                   })
                 }
                 aria-label={isMy ? 'ပြန်ရှာမယ်' : 'Refresh'}
-                className="rounded-lg bg-white p-1.5 text-[#7D626E] shadow-sm ring-1 ring-[#E8DCD5] transition hover:text-[#62183A]"
+                className="rounded-lg bg-white p-1.5 text-[#7B5B67] shadow-sm ring-1 ring-[#F3D6DD] transition hover:text-[#7A2E4A]"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
               </button>
@@ -772,17 +772,17 @@ export default function DiscoverFlow({
         )}
       </div>
 
-      <h1 className="mb-4 text-2xl font-bold tracking-tight text-[#62183A]">
+      <h1 className="mb-4 text-2xl font-bold tracking-tight text-[#7A2E4A]">
         {isMy ? 'ရောင်းလို့ကောင်းမယ့် ပစ္စည်းများ' : 'Products you can make'}
       </h1>
 
       {loading && (
         <div
           role="status"
-          className="flex flex-col items-center justify-center gap-3 rounded-3xl border border-[#E8DCD5] bg-white py-14 text-center shadow-sm"
+          className="flex flex-col items-center justify-center gap-3 rounded-3xl border border-[#F3D6DD] bg-white py-14 text-center shadow-sm"
         >
-          <Loader2 className="h-7 w-7 animate-spin text-[#62183A]" />
-          <p className="text-sm font-medium text-[#7D626E]">
+          <Loader2 className="h-7 w-7 animate-spin text-[#7A2E4A]" />
+          <p className="text-sm font-medium text-[#7B5B67]">
             {isMy ? 'ရှာပေးနေပါတယ်...' : 'Finding ideas...'}
           </p>
         </div>
@@ -791,16 +791,16 @@ export default function DiscoverFlow({
       {!loading && errorMsg && (
         <div
           role="alert"
-          className="rounded-3xl border border-[#E27D86] bg-white p-6 text-center shadow-sm"
+          className="rounded-3xl border border-[#E7B14A] bg-white p-6 text-center shadow-sm"
         >
-          <p className="text-sm font-medium text-[#62183A]">{errorMsg}</p>
+          <p className="text-sm font-medium text-[#7A2E4A]">{errorMsg}</p>
         </div>
       )}
 
       {!loading && ideas.length > 0 && (
         <div className="space-y-3.5">
           {resultSource === 'offline' && (customSkill.trim() || customNote.trim()) && (
-            <p className="rounded-2xl border border-[#D9822B]/35 bg-[#FFF9F2] px-4 py-2.5 text-xs leading-relaxed text-[#62183A]">
+            <p className="rounded-2xl border border-[#D76B7F]/35 bg-[#FFF7E6] px-4 py-2.5 text-xs leading-relaxed text-[#7A2E4A]">
               {isMy
                 ? 'အင်တာနက်မရှိသေးလို့ အနီးစပ်ဆုံး သိမ်းထားတဲ့ ရွာသုံးလမ်းညွှန်များ ပြပေးထားပါတယ် — အင်တာနက်ရှိရင် သင့်အသံအတိုင်း စိတ်ကြိုက်ရှာပေးပါမယ်။'
                 : 'Offline right now — showing closest saved village guides. Connect online for custom AI ideas tailored to your voice input.'}
@@ -814,12 +814,12 @@ export default function DiscoverFlow({
             return (
               <article
                 key={key}
-                className="overflow-hidden rounded-3xl border border-[#E8DCD5] bg-white p-4 shadow-[0_4px_20px_-6px_rgba(98,24,58,0.1)] transition hover:border-[#E27D86]"
+                className="overflow-hidden rounded-3xl border border-[#F3D6DD] bg-white p-4 shadow-[0_4px_20px_-6px_rgba(122,46,74,0.1)] transition hover:border-[#E7B14A]"
               >
                 {/* Top block: Researched finished-product photo (when available) + Title + Time/Needs */}
                 <div className="flex items-start gap-3.5">
                   {idea.image && (
-                    <div className="h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-[#FDF7F4] ring-1 ring-[#E8DCD5]">
+                    <div className="h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-[#FFFDF5] ring-1 ring-[#F3D6DD]">
                       <img
                         src={idea.image}
                         alt={isMy ? idea.nameMy : idea.nameEn}
@@ -831,13 +831,13 @@ export default function DiscoverFlow({
                     </div>
                   )}
                   <div className="min-w-0 flex-1">
-                    <h2 className="text-[16px] font-bold leading-snug text-[#2A141F]">
+                    <h2 className="text-[16px] font-bold leading-snug text-[#3B1A26]">
                       {isMy ? idea.nameMy : idea.nameEn}
                     </h2>
 
                     {/* Honest time (incl. curing/sun-drying) • shelf life • local portion */}
-                    <div className="mt-1.5 flex items-start gap-1.5 text-xs font-medium text-[#573E49]">
-                      <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D9822B]" />
+                    <div className="mt-1.5 flex items-start gap-1.5 text-xs font-medium text-[#5A3A47]">
+                      <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D76B7F]" />
                       <p className="leading-relaxed">
                         {[
                           isMy ? idea.prepTimeMy : idea.prepTimeEn,
@@ -853,10 +853,10 @@ export default function DiscoverFlow({
 
                 {/* Extra supplies & equipment check (prevents hidden cash/machine traps) */}
                 {(idea.extraNeedsMy || idea.extraNeedsEn) && (
-                  <div className="mt-2.5 flex items-start gap-2 text-xs text-[#6B4F5C]">
-                    <Package className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#62183A]" />
+                  <div className="mt-2.5 flex items-start gap-2 text-xs text-[#6F4E5A]">
+                    <Package className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#7A2E4A]" />
                     <p className="leading-relaxed">
-                      <span className="font-semibold text-[#2A141F]">
+                      <span className="font-semibold text-[#3B1A26]">
                         {isMy ? 'ထပ်လို - ' : 'Needs: '}
                       </span>
                       {isMy ? idea.extraNeedsMy : idea.extraNeedsEn}
@@ -870,7 +870,7 @@ export default function DiscoverFlow({
                     <button
                       type="button"
                       onClick={() => setExpandedId(isOpen ? null : key)}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#7D626E] transition hover:text-[#62183A]"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#7B5B67] transition hover:text-[#7A2E4A]"
                     >
                       <span>{isMy ? 'ပြုလုပ်နည်း ကြည့်မယ်' : 'How to make'}</span>
                       {isOpen ? (
@@ -881,10 +881,10 @@ export default function DiscoverFlow({
                     </button>
 
                     {isOpen && (
-                      <div className="animate-fade-up mt-2.5 rounded-2xl bg-[#FDF7F4] p-3.5 text-xs text-[#2A141F] ring-1 ring-[#E8DCD5]">
+                      <div className="animate-fade-up mt-2.5 rounded-2xl bg-[#FFFDF5] p-3.5 text-xs text-[#3B1A26] ring-1 ring-[#F3D6DD]">
                         {(idea.batchRatioMy || idea.batchRatioEn) && (
-                          <p className="mb-2.5 rounded-xl bg-white px-3 py-2 leading-relaxed text-[#2A141F] ring-1 ring-[#E8DCD5]">
-                            <span className="font-bold text-[#62183A]">
+                          <p className="mb-2.5 rounded-xl bg-white px-3 py-2 leading-relaxed text-[#3B1A26] ring-1 ring-[#F3D6DD]">
+                            <span className="font-bold text-[#7A2E4A]">
                               {isMy ? 'ခန့်မှန်း အချိုး - ' : 'Starter batch: '}
                             </span>
                             {isMy ? idea.batchRatioMy : idea.batchRatioEn}
@@ -896,8 +896,8 @@ export default function DiscoverFlow({
                           ))}
                         </ol>
                         {(idea.packagingTipMy || idea.packagingTipEn) && (
-                          <p className="mt-2.5 border-t border-[#E8DCD5] pt-2 leading-relaxed text-[#6B4F5C]">
-                            <span className="font-semibold text-[#62183A]">
+                          <p className="mt-2.5 border-t border-[#F3D6DD] pt-2 leading-relaxed text-[#6F4E5A]">
+                            <span className="font-semibold text-[#7A2E4A]">
                               {isMy ? 'သန့်ရှင်း/ထုပ်ပိုးရန် - ' : 'Hygiene & pack: '}
                             </span>
                             {isMy ? idea.packagingTipMy : idea.packagingTipEn}
@@ -918,14 +918,14 @@ export default function DiscoverFlow({
                         onClick={() => onToggleSaveIdea(idea)}
                         className={`inline-flex h-12 shrink-0 items-center justify-center gap-1.5 rounded-2xl border px-3.5 text-xs font-bold transition active:scale-[0.99] ${
                           isSaved
-                            ? 'border-[#62183A] bg-[#62183A]/10 text-[#62183A]'
-                            : 'border-[#E8DCD5] bg-[#FDF7F4] text-[#62183A] hover:border-[#D9822B]'
+                            ? 'border-[#7A2E4A] bg-[#7A2E4A]/10 text-[#7A2E4A]'
+                            : 'border-[#F3D6DD] bg-[#FFFDF5] text-[#7A2E4A] hover:border-[#D76B7F]'
                         }`}
                       >
                         {isSaved ? (
-                          <BookmarkCheck className="h-4 w-4 text-[#62183A]" />
+                          <BookmarkCheck className="h-4 w-4 text-[#7A2E4A]" />
                         ) : (
-                          <Bookmark className="h-4 w-4 text-[#D9822B]" />
+                          <Bookmark className="h-4 w-4 text-[#D76B7F]" />
                         )}
                         <span>
                           {isSaved
@@ -943,7 +943,7 @@ export default function DiscoverFlow({
                   <button
                     type="button"
                     onClick={() => onSelectProduct(idea)}
-                    className="flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-[#D9822B] px-4 text-sm font-bold text-white shadow-sm shadow-[#D9822B]/30 transition hover:bg-[#BE6E1E] active:scale-[0.99]"
+                    className="flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-[#D76B7F] px-4 text-sm font-bold text-white shadow-sm shadow-[#D76B7F]/30 transition hover:bg-[#BE566A] active:scale-[0.99]"
                   >
                     <span>{isMy ? 'ရွေးပြီး ဈေးတွက်မယ်' : 'Set Price Now'}</span>
                     <ArrowRight className="h-4 w-4" />
@@ -953,7 +953,7 @@ export default function DiscoverFlow({
             );
           })}
 
-          <p className="pt-1 text-center text-xs leading-relaxed text-[#7D626E]">
+          <p className="pt-1 text-center text-xs leading-relaxed text-[#7B5B67]">
             {isMy
               ? 'ဒေသအလိုက် ကုန်ကျစရိတ်နဲ့ မရှုံးမယ့်ရောင်းဈေးကို နောက်တစ်ဆင့်မှာ တွက်ပေးပါမယ်။'
               : 'In the next step, we calculate your local cost and a fair, profit-safe price.'}

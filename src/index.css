@@ -6,8 +6,8 @@
   html {
     font-family: 'Noto Sans Myanmar', 'Myanmar Text', Pyidaungsu, system-ui, -apple-system, sans-serif;
     line-height: 1.65;
-    background-color: #FDF7F4;
-    color: #2A141F;
+    background-color: #FFFDF5;
+    color: #3B1A26;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -15,30 +15,28 @@
   input:focus-visible,
   textarea:focus-visible,
   select:focus-visible {
-    outline: 2px solid #D9822B;
+    outline: 2px solid #D76B7F;
     outline-offset: 2px;
   }
 }
 
-/* Soft Blush Cream (#FDF7F4) canvas with delicate Royal Plum & Rose ambient warmth */
+/* Warm Ivory (#FFFDF5) canvas with soft Sunflower Yellow (#E7B14A) & Dusty Rose (#F3D6DD) glow */
 .latkan-canvas {
-  background-color: #FDF7F4;
+  background-color: #FFFDF5;
   background-image:
-    radial-gradient(ellipse 85% 30% at 50% 0%, rgba(98, 24, 58, 0.08), transparent 72%),
-    radial-gradient(ellipse 55% 26% at 92% 6%, rgba(226, 125, 134, 0.14), transparent 65%),
-    radial-gradient(rgba(98, 24, 58, 0.04) 0.75px, transparent 0.75px);
-  background-size: 100% 100%, 100% 100%, 22px 22px;
+    radial-gradient(ellipse 90% 34% at 50% 0%, rgba(243, 214, 221, 0.42), transparent 72%),
+    radial-gradient(ellipse 60% 28% at 95% 12%, rgba(231, 177, 74, 0.22), transparent 68%),
+    radial-gradient(ellipse 55% 26% at 5% 92%, rgba(243, 214, 221, 0.35), transparent 68%);
 }
 
-/* Subtle woven dot motif on Royal Plum banner */
-.latkan-weave {
-  background-image: radial-gradient(rgba(253, 247, 244, 0.14) 1px, transparent 1px);
-  background-size: 15px 15px;
-}
-
-/* Top brand accent hairline: Royal Plum -> Sunlit Amber -> Soft Rose */
+/* Soft Plum -> Sunflower Yellow -> Rose Blush top hairline */
 .latkan-gold-bar {
-  background: linear-gradient(90deg, #62183A 0%, #D9822B 45%, #E27D86 75%, #62183A 100%);
+  background: linear-gradient(90deg, #7A2E4A 0%, #E7B14A 50%, #D76B7F 82%, #7A2E4A 100%);
+}
+
+/* Subtle warm wave accent at hero bottom */
+.latkan-hero-ivory {
+  background: linear-gradient(145deg, #FFFFFF 0%, #FFFDF5 58%, #FFF4DC 100%);
 }
 
 @keyframes fadeUp {

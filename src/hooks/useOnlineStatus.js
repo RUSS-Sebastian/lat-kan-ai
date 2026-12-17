@@ -1,14 +1,18 @@
 import { useEffect, useState } from 'react';
 
 /**
- * Tracks browser online/offline connectivity and supports a manual demo toggle
- * so teammates/judges can test Offline Fallback Mode even when venue Wi-Fi is on.
+ * Automatically tracks real browser online/offline connectivity.
+ * Also supports a silent `?offline=1` URL query parameter for stage demos
+ * without cluttering the Home UI with developer toggles.
  */
 export function useOnlineStatus() {
   const [browserOnline, setBrowserOnline] = useState(
     typeof navigator !== 'undefined' ? navigator.onLine : true
   );
-  const [forceOffline, setForceOffline] = useState(false);
+  const [urlOffline] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return new URLSearchParams(window.location.search).get('offline') === '1';
+  });
 
   useEffect(() => {
     const handleOnline = () => setBrowserOnline(true);
@@ -23,9 +27,7 @@ export function useOnlineStatus() {
   }, []);
 
   return {
-    isOnline: browserOnline && !forceOffline,
+    isOnline: browserOnline && !urlOffline,
     browserOnline,
-    forceOffline,
-    setForceOffline,
   };
 }

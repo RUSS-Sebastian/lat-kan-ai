@@ -110,7 +110,7 @@ export default function App() {
   const [buyerPreviewOrder, setBuyerPreviewOrder] = useState(() =>
     typeof window !== 'undefined' ? parseOrderFromHash(window.location.hash) : null
   );
-  const { isOnline, forceOffline, setForceOffline } = useOnlineStatus();
+  const { isOnline } = useOnlineStatus();
 
   const isMy = lang === 'my';
 
@@ -243,7 +243,7 @@ export default function App() {
       subMy: 'အိမ်ရှိပစ္စည်းနဲ့ ရောင်းစရာရွေး',
       subEn: 'Turn local items into products',
       iconBg:
-        'bg-gradient-to-br from-[#62183A] to-[#82244F] text-[#FDF7F4] shadow-sm shadow-[#62183A]/25',
+        'bg-[#7A2E4A] text-[#FFFDF5] shadow-sm shadow-[#7A2E4A]/25',
     },
     {
       id: 'create',
@@ -253,7 +253,7 @@ export default function App() {
       subMy: createSubMy,
       subEn: createSubEn,
       iconBg:
-        'bg-gradient-to-br from-[#D9822B] to-[#E59745] text-white shadow-sm shadow-[#D9822B]/25',
+        'bg-[#E7B14A] text-[#3B1A26] shadow-sm shadow-[#E7B14A]/30',
     },
     {
       id: 'sell',
@@ -263,92 +263,93 @@ export default function App() {
       subMy: 'ကိုယ်ပိုင်ဝင်ငွေစာရင်း (လျှို့ဝှက်နံပါတ်)',
       subEn: 'Private income record (PIN)',
       iconBg:
-        'bg-gradient-to-br from-[#E27D86] to-[#CF626D] text-white shadow-sm shadow-[#E27D86]/30',
+        'bg-[#D76B7F] text-white shadow-sm shadow-[#D76B7F]/30',
     },
   ];
 
   return (
-    <div className="latkan-canvas min-h-screen text-[#2A141F]">
-      {/* Brand Accent Top Hairline */}
-      <div className="latkan-gold-bar h-1 w-full" />
-
-      {/* Ultra-Minimal Top Bar */}
-      <header className="mx-auto flex max-w-md items-center justify-between px-5 py-4">
-        {screen === 'home' ? (
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white p-1 shadow-sm ring-1 ring-[#E8DCD5]">
-              <img
-                src="/images/logo/မဒီလက်ကမ်းlogo.svg"
-                alt={isMy ? 'လက်ကမ်း AI' : 'Lat-Kan AI'}
-                className="h-full w-full object-contain"
-              />
+    <div className="latkan-canvas min-h-screen text-[#3B1A26]">
+      {/* Soft Plum Top App Bar (matches Madi Letkan AI brand shell) */}
+      <div className="bg-[#7A2E4A] text-white shadow-[0_6px_22px_-8px_rgba(122,46,74,0.45)]">
+        <header className="mx-auto flex max-w-md items-center justify-between px-5 py-3.5">
+          {screen === 'home' ? (
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#FFFDF5] p-1 shadow-sm ring-1 ring-[#E7B14A]/50">
+                <img
+                  src="/images/logo/မဒီလက်ကမ်းlogo.svg"
+                  alt={isMy ? 'လက်ကမ်း AI' : 'Lat-Kan AI'}
+                  className="h-full w-full object-contain"
+                />
+              </div>
+              <div>
+                <span className="block text-base font-bold leading-tight tracking-tight text-[#FFFDF5]">
+                  {isMy ? 'လက်ကမ်း AI' : 'Lat-Kan AI'}
+                </span>
+                <span className="block text-[11px] font-medium text-[#F3D6DD]">
+                  {isMy ? 'အိမ်တွင်းလက်ရာမှ ဈေးကွက်ဆီသို့' : 'Her Skills. Her Income. Her Future.'}
+                </span>
+              </div>
             </div>
-            <div>
-              <span className="block text-base font-bold leading-tight tracking-tight text-[#62183A]">
-                {isMy ? 'လက်ကမ်း AI' : 'Lat-Kan AI'}
-              </span>
-              <span className="block text-[11px] font-medium text-[#7D626E]">
-                {isMy ? 'အိမ်တွင်းလက်ရာမှ ဈေးကွက်ဆီသို့' : 'From Local Skills to Digital Markets'}
-              </span>
-            </div>
-          </div>
-        ) : (
-          <button
-            type="button"
-            onClick={() => setScreen('home')}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-1.5 text-sm font-semibold text-[#62183A] shadow-sm ring-1 ring-[#E8DCD5] transition hover:border-[#D9822B]"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            <span>{isMy ? 'မူလစာမျက်နှာ' : 'Home'}</span>
-          </button>
-        )}
-
-        <div className="flex items-center gap-2">
-          {!isOnline && (
-            <span
-              title={isMy ? 'အင်တာနက်မရှိပါ' : 'Offline'}
-              className="inline-flex items-center gap-1 rounded-full bg-[#E27D86]/15 px-2.5 py-1 text-[11px] font-semibold text-[#62183A] ring-1 ring-[#E27D86]/40"
+          ) : (
+            <button
+              type="button"
+              onClick={() => setScreen('home')}
+              className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1.5 text-sm font-semibold text-[#FFFDF5] ring-1 ring-white/25 transition hover:bg-white/25"
             >
-              <WifiOff className="h-3 w-3" />
-              <span>{isMy ? 'လိုင်းမရှိ' : 'Offline'}</span>
-            </span>
+              <ArrowLeft className="h-4 w-4" />
+              <span>{isMy ? 'မူလစာမျက်နှာ' : 'Home'}</span>
+            </button>
           )}
-          <button
-            type="button"
-            onClick={() => setLang(isMy ? 'en' : 'my')}
-            aria-label="Switch language"
-            className="rounded-xl bg-white px-3 py-1.5 text-xs font-bold text-[#62183A] shadow-sm ring-1 ring-[#E8DCD5] transition hover:bg-[#FDF7F4]"
-          >
-            {isMy ? 'EN' : 'မြန်မာ'}
-          </button>
-        </div>
-      </header>
 
-      <main className="mx-auto max-w-md px-5 pb-12 pt-1">
+          <div className="flex items-center gap-2">
+            {!isOnline && (
+              <span
+                title={isMy ? 'အင်တာနက်မရှိပါ' : 'Offline'}
+                className="inline-flex items-center gap-1 rounded-full bg-[#E7B14A]/25 px-2.5 py-1 text-[11px] font-semibold text-[#FFFDF5] ring-1 ring-[#E7B14A]/60"
+              >
+                <WifiOff className="h-3 w-3" />
+                <span>{isMy ? 'လိုင်းမရှိ' : 'Offline'}</span>
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={() => setLang(isMy ? 'en' : 'my')}
+              aria-label="Switch language"
+              className="rounded-full bg-[#FFFDF5] px-3 py-1.5 text-xs font-bold text-[#7A2E4A] shadow-sm transition hover:bg-[#F3D6DD]"
+            >
+              {isMy ? 'EN' : 'မြန်မာ'}
+            </button>
+          </div>
+        </header>
+        <div className="h-1 w-full bg-gradient-to-r from-[#E7B14A] via-[#D76B7F] to-[#E7B14A]" />
+      </div>
+
+      <main className="mx-auto max-w-md px-5 pb-12 pt-5">
         {/* HOME SCREEN */}
         {screen === 'home' && (
           <section className="animate-fade-up">
-            <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#62183A] via-[#741E46] to-[#4A112B] px-6 pb-7 pt-6 text-white shadow-[0_14px_34px_-12px_rgba(98,24,58,0.45)]">
-              <div className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-[#D9822B]/20 blur-2xl" />
-              <div className="pointer-events-none absolute -bottom-10 left-0 h-28 w-44 rounded-full bg-[#E27D86]/20 blur-2xl" />
+            {/* Warm Luminous Ivory & Sunflower-Gold Greeting Card (Inspired by Mockup) */}
+            <div className="latkan-hero-ivory relative overflow-hidden rounded-[28px] border border-[#F3D6DD] px-6 pb-7 pt-6 shadow-[0_12px_30px_-14px_rgba(122,46,74,0.2)]">
+              <div className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-[#E7B14A]/25 blur-2xl" />
+              <div className="pointer-events-none absolute -bottom-10 left-0 h-28 w-44 rounded-full bg-[#F3D6DD]/55 blur-2xl" />
 
-              <PagodaSilhouette className="pointer-events-none absolute bottom-0 right-1 h-24 w-48 text-[#FDF7F4]/[0.11]" />
+              <PagodaSilhouette className="pointer-events-none absolute bottom-0 right-1 h-24 w-48 text-[#E7B14A]/30" />
 
               <div className="relative z-10">
-                <p className="text-xs font-semibold tracking-wide text-[#F3D29B]">
-                  {isMy ? 'မင်္ဂလာပါ' : 'Welcome'}
-                </p>
-                <h1 className="mt-1.5 text-[24px] font-bold leading-snug tracking-tight text-white">
+                <span className="inline-block rounded-full bg-[#FFF7E6] px-3 py-0.5 text-xs font-bold text-[#7A2E4A] ring-1 ring-[#E7B14A]/60">
+                  {isMy ? 'မင်္ဂလာပါရှင်!' : 'Welcome!'}
+                </span>
+                <h1 className="mt-2.5 text-[24px] font-bold leading-snug tracking-tight text-[#7A2E4A]">
                   {isMy ? 'ဒီနေ့ ဘာလုပ်မလဲ?' : 'What would you like to do?'}
                 </h1>
-                <p className="mt-2 max-w-[85%] text-xs leading-relaxed text-[#FDF7F4]/80">
+                <p className="mt-1.5 max-w-[88%] text-xs leading-relaxed text-[#7B5B67]">
                   {isMy
-                    ? 'အိမ်ရှိပစ္စည်းနဲ့ လက်ရာကို လုံခြုံစွာ ရောင်းချပြီး ဝင်ငွေရှာပါ'
+                    ? 'သင့်ရဲ့စွမ်းရည်နဲ့ အိမ်ရှိပစ္စည်းတွေကို လုံခြုံစွာ ရောင်းချပြီး ဝင်ငွေရှာပါ'
                     : 'Turn home skills into safe digital sales and private income'}
                 </p>
               </div>
 
-              <AcheikWaveBorder className="pointer-events-none absolute bottom-0 left-0 h-2.5 w-full text-[#D9822B]/50" />
+              <AcheikWaveBorder className="pointer-events-none absolute bottom-0 left-0 h-2.5 w-full text-[#D76B7F]/35" />
             </div>
 
             <div className="mt-5 space-y-3">
@@ -362,7 +363,7 @@ export default function App() {
                       if (item.id === 'create') setCreateFromHome(true);
                       setScreen(item.id);
                     }}
-                    className="group flex w-full items-center gap-4 rounded-2xl border border-[#E8DCD5] bg-white p-4 text-left shadow-[0_3px_14px_-4px_rgba(98,24,58,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D9822B]/70 hover:shadow-[0_10px_24px_-8px_rgba(98,24,58,0.16)] active:translate-y-0 active:scale-[0.99]"
+                    className="group flex w-full items-center gap-4 rounded-2xl border border-[#F3D6DD] bg-white p-4 text-left shadow-[0_4px_16px_-6px_rgba(122,46,74,0.1)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D76B7F] hover:shadow-[0_10px_24px_-8px_rgba(122,46,74,0.18)] active:translate-y-0 active:scale-[0.99]"
                   >
                     <div
                       className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${item.iconBg}`}
@@ -370,35 +371,19 @@ export default function App() {
                       <Icon className="h-5 w-5" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <span className="block text-[15px] font-bold leading-snug text-[#2A141F]">
+                      <span className="block text-[15px] font-bold leading-snug text-[#3B1A26]">
                         {isMy ? item.titleMy : item.titleEn}
                       </span>
-                      <span className="mt-0.5 block truncate text-xs text-[#7D626E]">
+                      <span className="mt-0.5 block truncate text-xs text-[#7B5B67]">
                         {isMy ? item.subMy : item.subEn}
                       </span>
                     </div>
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FDF7F4] text-[#9E7F8C] ring-1 ring-[#E8DCD5] transition group-hover:bg-[#62183A] group-hover:text-white group-hover:ring-[#62183A]">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FFFDF5] text-[#7A2E4A] ring-1 ring-[#F3D6DD] transition group-hover:bg-[#7A2E4A] group-hover:text-white group-hover:ring-[#7A2E4A]">
                       <ChevronRight className="h-4 w-4" />
                     </div>
                   </button>
                 );
               })}
-            </div>
-
-            <div className="mt-9 text-center">
-              <button
-                type="button"
-                onClick={() => setForceOffline(!forceOffline)}
-                className="text-xs font-medium text-[#9A808B] underline decoration-[#E8DCD5] underline-offset-4 transition hover:text-[#62183A]"
-              >
-                {forceOffline
-                  ? isMy
-                    ? 'အင်တာနက်ပုံမှန် ပြန်ဖွင့်ရန်'
-                    : 'Switch back to online'
-                  : isMy
-                    ? 'လိုင်းမရှိပုံစံ စမ်းရန်'
-                    : 'Test offline'}
-              </button>
             </div>
           </section>
         )}

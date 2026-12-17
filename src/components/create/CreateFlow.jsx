@@ -363,10 +363,10 @@ export default function CreateFlow({
           key={n}
           className={`h-1.5 flex-1 rounded-full transition-all ${
             n < activeStep
-              ? 'bg-[#62183A]'
+              ? 'bg-[#7A2E4A]'
               : n === activeStep
-                ? 'bg-gradient-to-r from-[#62183A] via-[#E27D86] to-[#D9822B]'
-                : 'bg-[#E8DCD5]'
+                ? 'bg-gradient-to-r from-[#7A2E4A] via-[#E7B14A] to-[#D76B7F]'
+                : 'bg-[#F3D6DD]'
           }`}
         />
       ))}
@@ -380,13 +380,13 @@ export default function CreateFlow({
     return (
       <section className="animate-fade-up pt-1">
         <div className="flex items-center justify-between gap-2">
-          <h1 className="text-2xl font-bold tracking-tight text-[#62183A]">
+          <h1 className="text-2xl font-bold tracking-tight text-[#7A2E4A]">
             {isMy ? 'ဘယ်ရောင်းကုန် လုပ်မလဲ?' : 'Which saved product?'}
           </h1>
           <button
             type="button"
             onClick={onGoDiscover}
-            className="inline-flex items-center gap-1 rounded-xl bg-white px-3 py-1.5 text-xs font-semibold text-[#62183A] shadow-sm ring-1 ring-[#E8DCD5] hover:border-[#D9822B]"
+            className="inline-flex items-center gap-1 rounded-xl bg-white px-3 py-1.5 text-xs font-semibold text-[#7A2E4A] shadow-sm ring-1 ring-[#F3D6DD] hover:border-[#D76B7F]"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>{isMy ? 'အသစ်ရှာ' : 'New'}</span>
@@ -397,7 +397,7 @@ export default function CreateFlow({
           {savedIdeas.map((item) => (
             <div
               key={item.id}
-              className="group flex items-center gap-2 rounded-2xl border border-[#E8DCD5] bg-white p-2.5 pr-3 shadow-[0_3px_14px_-4px_rgba(98,24,58,0.08)] transition hover:border-[#D9822B]/80"
+              className="group flex items-center gap-2 rounded-2xl border border-[#F3D6DD] bg-white p-2.5 pr-3 shadow-[0_3px_14px_-4px_rgba(122,46,74,0.08)] transition hover:border-[#D76B7F]/80"
             >
               <button
                 type="button"
@@ -411,14 +411,14 @@ export default function CreateFlow({
                   <img
                     src={item.image}
                     alt={isMy ? item.nameMy : item.nameEn}
-                    className="h-14 w-14 shrink-0 rounded-xl object-cover ring-1 ring-[#E8DCD5]"
+                    className="h-14 w-14 shrink-0 rounded-xl object-cover ring-1 ring-[#F3D6DD]"
                   />
                 )}
                 <div className="min-w-0 flex-1">
-                  <span className="block truncate text-[15px] font-bold text-[#2A141F]">
+                  <span className="block truncate text-[15px] font-bold text-[#3B1A26]">
                     {isMy ? item.nameMy : item.nameEn}
                   </span>
-                  <span className="mt-0.5 block truncate text-xs text-[#7D626E]">
+                  <span className="mt-0.5 block truncate text-xs text-[#7B5B67]">
                     {item.savedPricing?.sellingPrice
                       ? `${item.savedPricing.sellingPrice.toLocaleString()} ${isMy ? 'ကျပ်' : 'MMK'}`
                       : isMy
@@ -432,7 +432,7 @@ export default function CreateFlow({
                 type="button"
                 onClick={() => onRemoveSavedId?.(item.id)}
                 aria-label={isMy ? 'ဖယ်ရှားမယ်' : 'Remove'}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#9E7F8C] hover:bg-[#FDF7F4] hover:text-[#62183A]"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#9D7B87] hover:bg-[#FFFDF5] hover:text-[#7A2E4A]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -444,7 +444,7 @@ export default function CreateFlow({
                   setStep('cost');
                 }}
                 aria-label={isMy ? 'ရွေးမယ်' : 'Select'}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FDF7F4] text-[#9E7F8C] ring-1 ring-[#E8DCD5] transition group-hover:bg-[#62183A] group-hover:text-white group-hover:ring-[#62183A]"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FFFDF5] text-[#9D7B87] ring-1 ring-[#F3D6DD] transition group-hover:bg-[#7A2E4A] group-hover:text-white group-hover:ring-[#7A2E4A]"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
@@ -469,7 +469,7 @@ export default function CreateFlow({
             <button
               type="button"
               onClick={() => (savedIdeas.length > 1 ? setStep('pick') : onGoDiscover?.())}
-              className="inline-flex max-w-[78%] items-center gap-2 rounded-full bg-white py-1 pl-1.5 pr-3 text-xs font-semibold text-[#62183A] shadow-sm ring-1 ring-[#E8DCD5] hover:ring-[#D9822B]"
+              className="inline-flex max-w-[78%] items-center gap-2 rounded-full bg-white py-1 pl-1.5 pr-3 text-xs font-semibold text-[#7A2E4A] shadow-sm ring-1 ring-[#F3D6DD] hover:ring-[#D76B7F]"
             >
               {selectedProduct.image && (
                 <img
@@ -486,9 +486,9 @@ export default function CreateFlow({
             <button
               type="button"
               onClick={onGoDiscover}
-              className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#62183A] shadow-sm ring-1 ring-[#E8DCD5]"
+              className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#7A2E4A] shadow-sm ring-1 ring-[#F3D6DD]"
             >
-              <Sparkles className="h-3.5 w-3.5 text-[#D9822B]" />
+              <Sparkles className="h-3.5 w-3.5 text-[#D76B7F]" />
               <span>{isMy ? 'ရောင်းကုန်ရွေးမယ်' : 'Pick product'}</span>
             </button>
           )}
@@ -497,7 +497,7 @@ export default function CreateFlow({
             <button
               type="button"
               onClick={() => setShowRecipePeek((v) => !v)}
-              className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-[#7D626E] hover:text-[#62183A]"
+              className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-[#7B5B67] hover:text-[#7A2E4A]"
             >
               <span>{isMy ? 'အချိုး' : 'Ratio'}</span>
               {showRecipePeek ? (
@@ -510,27 +510,27 @@ export default function CreateFlow({
         </div>
 
         {showRecipePeek && selectedProduct?.batchRatioMy && (
-          <p className="animate-fade-up mb-3 rounded-2xl border border-[#E8DCD5] bg-white px-3.5 py-2.5 text-xs leading-relaxed text-[#573E49] shadow-sm">
+          <p className="animate-fade-up mb-3 rounded-2xl border border-[#F3D6DD] bg-white px-3.5 py-2.5 text-xs leading-relaxed text-[#5A3A47] shadow-sm">
             {isMy ? selectedProduct.batchRatioMy : selectedProduct.batchRatioEn}
           </p>
         )}
 
-        <h1 className="text-2xl font-bold tracking-tight text-[#62183A]">
+        <h1 className="text-2xl font-bold tracking-tight text-[#7A2E4A]">
           {isMy ? 'အရင်း ဘယ်လောက်ကုန်လဲ?' : 'How much did this batch cost?'}
         </h1>
-        <p className="mt-1 text-xs leading-relaxed text-[#7D626E]">
+        <p className="mt-1 text-xs leading-relaxed text-[#7B5B67]">
           {isMy ? 'မမေ့နဲ့နော် — ' : 'Include: '}
           {costChecklist.join(' • ')}
         </p>
 
         {/* Single Clean Card for Cost + Pack Count */}
-        <div className="mt-4 rounded-3xl border border-[#E8DCD5] bg-white p-5 shadow-[0_4px_20px_-6px_rgba(98,24,58,0.09)]">
+        <div className="mt-4 rounded-3xl border border-[#F3D6DD] bg-white p-5 shadow-[0_4px_20px_-6px_rgba(122,46,74,0.09)]">
           {!zeroCash ? (
             <>
               <div className="flex items-center justify-between">
-                <span className="text-3xl font-extrabold tracking-tight text-[#2A141F]">
+                <span className="text-3xl font-extrabold tracking-tight text-[#3B1A26]">
                   {batchCost.toLocaleString()}{' '}
-                  <span className="text-base font-bold text-[#62183A]">
+                  <span className="text-base font-bold text-[#7A2E4A]">
                     {isMy ? 'ကျပ်' : 'MMK'}
                   </span>
                 </span>
@@ -538,7 +538,7 @@ export default function CreateFlow({
                   <button
                     type="button"
                     onClick={() => setBatchCost(0)}
-                    className="inline-flex items-center gap-1 rounded-xl bg-[#FDF7F4] px-2.5 py-1.5 text-xs font-semibold text-[#7D626E] ring-1 ring-[#E8DCD5] hover:text-[#62183A]"
+                    className="inline-flex items-center gap-1 rounded-xl bg-[#FFFDF5] px-2.5 py-1.5 text-xs font-semibold text-[#7B5B67] ring-1 ring-[#F3D6DD] hover:text-[#7A2E4A]"
                   >
                     <RotateCcw className="h-3 w-3" />
                     <span>{isMy ? 'ပြန်စ' : 'Reset'}</span>
@@ -552,7 +552,7 @@ export default function CreateFlow({
                     key={amt}
                     type="button"
                     onClick={() => setBatchCost((c) => c + amt)}
-                    className="rounded-xl border border-[#D9822B]/45 bg-[#FFF9F2] py-2.5 text-xs font-bold text-[#62183A] shadow-sm transition hover:border-[#D9822B] hover:bg-[#D9822B] hover:text-white active:scale-95"
+                    className="rounded-xl border border-[#D76B7F]/45 bg-[#FFF7E6] py-2.5 text-xs font-bold text-[#7A2E4A] shadow-sm transition hover:border-[#D76B7F] hover:bg-[#D76B7F] hover:text-white active:scale-95"
                   >
                     +{amt.toLocaleString()}
                   </button>
@@ -560,13 +560,13 @@ export default function CreateFlow({
               </div>
 
               {/* Clean Single-Row Pack Counter */}
-              <div className="mt-5 flex items-center justify-between border-t border-[#E8DCD5] pt-4">
+              <div className="mt-5 flex items-center justify-between border-t border-[#F3D6DD] pt-4">
                 <div>
-                  <span className="block text-sm font-bold text-[#2A141F]">
+                  <span className="block text-sm font-bold text-[#3B1A26]">
                     {isMy ? 'ဘယ်နှထုပ် / ဘယ်နှခု ရလဲ?' : 'How many packs/pieces?'}
                   </span>
                   {selectedProduct?.unitGuideMy && (
-                    <span className="text-[11px] text-[#7D626E]">
+                    <span className="text-[11px] text-[#7B5B67]">
                       {isMy ? selectedProduct.unitGuideMy : selectedProduct.unitGuideEn}
                     </span>
                   )}
@@ -576,18 +576,18 @@ export default function CreateFlow({
                     type="button"
                     aria-label={isMy ? 'လျှော့မယ်' : 'Decrease'}
                     onClick={() => setBatchCount((c) => Math.max(1, c - 1))}
-                    className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FDF7F4] text-[#62183A] ring-1 ring-[#E8DCD5] hover:ring-[#D9822B]"
+                    className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFFDF5] text-[#7A2E4A] ring-1 ring-[#F3D6DD] hover:ring-[#D76B7F]"
                   >
                     <Minus className="h-4 w-4" />
                   </button>
-                  <span className="w-8 text-center text-lg font-extrabold text-[#2A141F]">
+                  <span className="w-8 text-center text-lg font-extrabold text-[#3B1A26]">
                     {batchCount}
                   </span>
                   <button
                     type="button"
                     aria-label={isMy ? 'တိုးမယ်' : 'Increase'}
                     onClick={() => setBatchCount((c) => Math.min(50, c + 1))}
-                    className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FDF7F4] text-[#62183A] ring-1 ring-[#E8DCD5] hover:ring-[#D9822B]"
+                    className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFFDF5] text-[#7A2E4A] ring-1 ring-[#F3D6DD] hover:ring-[#D76B7F]"
                   >
                     <Plus className="h-4 w-4" />
                   </button>
@@ -595,7 +595,7 @@ export default function CreateFlow({
               </div>
             </>
           ) : (
-            <div className="rounded-2xl bg-[#FFF9F2] p-4 text-sm leading-relaxed text-[#62183A] ring-1 ring-[#D9822B]/35">
+            <div className="rounded-2xl bg-[#FFF7E6] p-4 text-sm leading-relaxed text-[#7A2E4A] ring-1 ring-[#D76B7F]/35">
               {isMy
                 ? `အိမ်ထွက်ပစ္စည်းမို့ ငွေမကုန်ပေမယ့် သင့်လက်ရာနဲ့ အချိန် (${selectedProduct?.prepTimeMy || '၁ နာရီ'}) တန်ဖိုးရှိပါတယ် — နောက်တစ်ဆင့်မှာ လုပ်အားခဈေး ရွေးပါ။`
                 : `Even with 0 cash spent, your skill and time (${selectedProduct?.prepTimeEn || '~1 hr'}) have real value — pick a fair effort price next.`}
@@ -603,7 +603,7 @@ export default function CreateFlow({
           )}
 
           {/* Quiet Toggle for Zero-Cash Crafts */}
-          <div className="mt-4 border-t border-[#E8DCD5] pt-3">
+          <div className="mt-4 border-t border-[#F3D6DD] pt-3">
             <button
               type="button"
               onClick={() => {
@@ -614,7 +614,7 @@ export default function CreateFlow({
                   return next;
                 });
               }}
-              className="text-xs font-semibold text-[#7D626E] underline decoration-[#E8DCD5] underline-offset-4 hover:text-[#62183A]"
+              className="text-xs font-semibold text-[#7B5B67] underline decoration-[#F3D6DD] underline-offset-4 hover:text-[#7A2E4A]"
             >
               {zeroCash
                 ? isMy
@@ -634,7 +634,7 @@ export default function CreateFlow({
             setStep('price');
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
-          className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#D9822B] text-sm font-bold text-white shadow-sm shadow-[#D9822B]/30 transition hover:bg-[#BE6E1E] active:scale-[0.99]"
+          className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#D76B7F] text-sm font-bold text-white shadow-sm shadow-[#D76B7F]/30 transition hover:bg-[#BE566A] active:scale-[0.99]"
         >
           <span>{isMy ? 'မျှတတဲ့ဈေး ကြည့်မယ်' : 'See Fair Prices'}</span>
           <ArrowRight className="h-4 w-4" />
@@ -656,7 +656,7 @@ export default function CreateFlow({
         <button
           type="button"
           onClick={() => setStep('cost')}
-          className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#62183A] shadow-sm ring-1 ring-[#E8DCD5] hover:ring-[#D9822B]"
+          className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#7A2E4A] shadow-sm ring-1 ring-[#F3D6DD] hover:ring-[#D76B7F]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>
@@ -668,10 +668,10 @@ export default function CreateFlow({
           </span>
         </button>
 
-        <h1 className="text-2xl font-bold tracking-tight text-[#62183A]">
+        <h1 className="text-2xl font-bold tracking-tight text-[#7A2E4A]">
           {isMy ? 'ဘယ်ဈေးနဲ့ ရောင်းမလဲ?' : 'Pick your selling price'}
         </h1>
-        <p className="mt-1 text-xs font-medium text-[#7D626E]">
+        <p className="mt-1 text-xs font-medium text-[#7B5B67]">
           {zeroCash
             ? isMy
               ? 'သင့်လက်ရာနဲ့ အချိန်အတွက် မျှတတဲ့ဈေး ၁ ခု ရွေးပါ'
@@ -690,24 +690,24 @@ export default function CreateFlow({
                 key={tier.id}
                 type="button"
                 onClick={() => handleChooseTier(tier)}
-                className={`group flex w-full items-center justify-between gap-3 rounded-2xl border p-4 text-left shadow-[0_3px_14px_-4px_rgba(98,24,58,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D9822B] hover:shadow-[0_10px_22px_-8px_rgba(98,24,58,0.16)] active:scale-[0.99] ${
+                className={`group flex w-full items-center justify-between gap-3 rounded-2xl border p-4 text-left shadow-[0_3px_14px_-4px_rgba(122,46,74,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D76B7F] hover:shadow-[0_10px_22px_-8px_rgba(122,46,74,0.16)] active:scale-[0.99] ${
                   tier.recommended
-                    ? 'border-[#D9822B]/65 bg-[#FFF9F2]'
-                    : 'border-[#E8DCD5] bg-white'
+                    ? 'border-[#D76B7F]/65 bg-[#FFF7E6]'
+                    : 'border-[#F3D6DD] bg-white'
                 }`}
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-[15px] font-bold text-[#2A141F]">
+                    <span className="text-[15px] font-bold text-[#3B1A26]">
                       {isMy ? tier.labelMy : tier.labelEn}
                     </span>
                     {tier.recommended && (
-                      <span className="rounded-full bg-[#62183A] px-2 py-0.5 text-[10px] font-bold text-white">
+                      <span className="rounded-full bg-[#7A2E4A] px-2 py-0.5 text-[10px] font-bold text-white">
                         {isMy ? 'အကြံပြု' : 'Best'}
                       </span>
                     )}
                   </div>
-                  <span className="mt-0.5 block text-xs text-[#7D626E]">
+                  <span className="mt-0.5 block text-xs text-[#7B5B67]">
                     {zeroCash
                       ? isMy
                         ? tier.hintMy
@@ -719,10 +719,10 @@ export default function CreateFlow({
                 </div>
 
                 <div className="flex items-center gap-2.5">
-                  <span className="text-base font-extrabold text-[#62183A]">
+                  <span className="text-base font-extrabold text-[#7A2E4A]">
                     {tier.price.toLocaleString()} {isMy ? 'ကျပ်' : 'MMK'}
                   </span>
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-[#9E7F8C] ring-1 ring-[#E8DCD5] transition group-hover:bg-[#62183A] group-hover:text-white group-hover:ring-[#62183A]">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-[#9D7B87] ring-1 ring-[#F3D6DD] transition group-hover:bg-[#7A2E4A] group-hover:text-white group-hover:ring-[#7A2E4A]">
                     <ChevronRight className="h-4 w-4" />
                   </div>
                 </div>
@@ -741,28 +741,28 @@ export default function CreateFlow({
                 setSelectedTier('custom');
                 setShowCustomPrice(true);
               }}
-              className="text-xs font-semibold text-[#7D626E] underline decoration-[#E8DCD5] underline-offset-4 hover:text-[#62183A]"
+              className="text-xs font-semibold text-[#7B5B67] underline decoration-[#F3D6DD] underline-offset-4 hover:text-[#7A2E4A]"
             >
               {isMy ? 'ကိုယ်တိုင် ဈေးညှိမယ် (-၅၀၀ / +၅၀၀)' : 'Adjust custom price (-500 / +500)'}
             </button>
           ) : (
-            <div className="animate-fade-up rounded-2xl border border-[#E8DCD5] bg-white p-4 shadow-sm">
+            <div className="animate-fade-up rounded-2xl border border-[#F3D6DD] bg-white p-4 shadow-sm">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xl font-extrabold text-[#62183A]">
+                <span className="text-xl font-extrabold text-[#7A2E4A]">
                   {sellingPrice.toLocaleString()} {isMy ? 'ကျပ်' : 'MMK'}
                 </span>
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => setSellingPrice((p) => Math.max(500, p - 500))}
-                    className="rounded-xl bg-[#FDF7F4] px-3 py-2 text-xs font-bold text-[#62183A] ring-1 ring-[#E8DCD5] hover:ring-[#D9822B]"
+                    className="rounded-xl bg-[#FFFDF5] px-3 py-2 text-xs font-bold text-[#7A2E4A] ring-1 ring-[#F3D6DD] hover:ring-[#D76B7F]"
                   >
                     -၅၀၀
                   </button>
                   <button
                     type="button"
                     onClick={() => setSellingPrice((p) => p + 500)}
-                    className="rounded-xl bg-[#FDF7F4] px-3 py-2 text-xs font-bold text-[#62183A] ring-1 ring-[#E8DCD5] hover:ring-[#D9822B]"
+                    className="rounded-xl bg-[#FFFDF5] px-3 py-2 text-xs font-bold text-[#7A2E4A] ring-1 ring-[#F3D6DD] hover:ring-[#D76B7F]"
                   >
                     +၅၀၀
                   </button>
@@ -772,7 +772,7 @@ export default function CreateFlow({
               {isBelowCost && (
                 <div
                   role="alert"
-                  className="mt-2.5 flex items-start gap-2 rounded-xl bg-[#E27D86]/20 px-3 py-2 text-xs font-bold text-[#62183A] ring-1 ring-[#E27D86]"
+                  className="mt-2.5 flex items-start gap-2 rounded-xl bg-[#E7B14A]/20 px-3 py-2 text-xs font-bold text-[#7A2E4A] ring-1 ring-[#E7B14A]"
                 >
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>
@@ -789,7 +789,7 @@ export default function CreateFlow({
                   persistCurrentPrice(sellingPrice, 'custom');
                   setStep('photo');
                 }}
-                className="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#D9822B] text-sm font-bold text-white shadow-sm hover:bg-[#BE6E1E]"
+                className="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#D76B7F] text-sm font-bold text-white shadow-sm hover:bg-[#BE566A]"
               >
                 <span>{isMy ? 'ဒီဈေးနဲ့ ဆက်မယ်' : 'Use this price'}</span>
                 <ArrowRight className="h-4 w-4" />
@@ -812,7 +812,7 @@ export default function CreateFlow({
         <button
           type="button"
           onClick={() => setStep('price')}
-          className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#62183A] shadow-sm ring-1 ring-[#E8DCD5] hover:ring-[#D9822B]"
+          className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#7A2E4A] shadow-sm ring-1 ring-[#F3D6DD] hover:ring-[#D76B7F]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>
@@ -820,10 +820,10 @@ export default function CreateFlow({
           </span>
         </button>
 
-        <h1 className="text-2xl font-bold tracking-tight text-[#62183A]">
+        <h1 className="text-2xl font-bold tracking-tight text-[#7A2E4A]">
           {isMy ? 'ဓာတ်ပုံ တင်မယ်' : 'Add product photo'}
         </h1>
-        <p className="mt-1 text-xs leading-relaxed text-[#7D626E]">
+        <p className="mt-1 text-xs leading-relaxed text-[#7B5B67]">
           {isMy
             ? 'ဓာတ်ပုံထဲက နေရပ်တည်နေရာ (GPS) ကို ဖုန်းထဲမှာပဲ အလိုအလျောက် ဖျက်ပေးပါမယ်။'
             : 'Hidden GPS location inside your photo is stripped locally on your phone (0 bytes).'}
@@ -840,10 +840,10 @@ export default function CreateFlow({
         {photoLoading && (
           <div
             role="status"
-            className="mt-4 flex flex-col items-center justify-center gap-2.5 rounded-3xl border border-[#E8DCD5] bg-white py-12 shadow-sm"
+            className="mt-4 flex flex-col items-center justify-center gap-2.5 rounded-3xl border border-[#F3D6DD] bg-white py-12 shadow-sm"
           >
-            <Loader2 className="h-7 w-7 animate-spin text-[#62183A]" />
-            <p className="text-xs font-semibold text-[#62183A]">
+            <Loader2 className="h-7 w-7 animate-spin text-[#7A2E4A]" />
+            <p className="text-xs font-semibold text-[#7A2E4A]">
               {isMy ? 'နေရပ်တည်နေရာ စစ်ဆေးဖျက်ပေးနေပါတယ်...' : 'Checking & stripping GPS metadata...'}
             </p>
           </div>
@@ -854,15 +854,15 @@ export default function CreateFlow({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="flex w-full flex-col items-center justify-center gap-2 rounded-3xl border-2 border-dashed border-[#62183A]/35 bg-white px-6 py-10 text-center shadow-sm transition hover:border-[#D9822B] hover:bg-[#FFF9F2] active:scale-[0.99]"
+              className="flex w-full flex-col items-center justify-center gap-2 rounded-3xl border-2 border-dashed border-[#7A2E4A]/35 bg-white px-6 py-10 text-center shadow-sm transition hover:border-[#D76B7F] hover:bg-[#FFF7E6] active:scale-[0.99]"
             >
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#62183A] text-white shadow-sm">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#7A2E4A] text-white shadow-sm">
                 <Camera className="h-6 w-6" />
               </div>
-              <span className="text-base font-bold text-[#2A141F]">
+              <span className="text-base font-bold text-[#3B1A26]">
                 {isMy ? 'ဓာတ်ပုံ ရွေးမယ် / ရိုက်မယ်' : 'Choose or take a photo'}
               </span>
-              <span className="text-xs text-[#7D626E]">
+              <span className="text-xs text-[#7B5B67]">
                 {isMy ? 'ဖုန်းထဲမှာပဲ စစ်ဆေးဖျက်ပေးမည်' : 'Processed 100% on your device'}
               </span>
             </button>
@@ -871,27 +871,27 @@ export default function CreateFlow({
             <button
               type="button"
               onClick={handleUseDemoPhoto}
-              className="flex w-full items-center justify-between gap-3 rounded-2xl border border-[#D9822B]/50 bg-[#FFF9F2] px-4 py-3.5 text-left shadow-sm transition hover:border-[#D9822B]"
+              className="flex w-full items-center justify-between gap-3 rounded-2xl border border-[#D76B7F]/50 bg-[#FFF7E6] px-4 py-3.5 text-left shadow-sm transition hover:border-[#D76B7F]"
             >
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-bold text-[#62183A]">
+                  <span className="text-sm font-bold text-[#7A2E4A]">
                     {isMy ? 'နမူနာဓာတ်ပုံ စမ်းသုံးမယ်' : 'Try sample photo with GPS'}
                   </span>
-                  <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-[#D9822B] ring-1 ring-[#D9822B]/40">
+                  <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-[#D76B7F] ring-1 ring-[#D76B7F]/40">
                     Demo
                   </span>
                 </div>
-                <span className="mt-0.5 block text-xs text-[#7D626E]">
+                <span className="mt-0.5 block text-xs text-[#7B5B67]">
                   {isMy
                     ? 'GPS နေရပ်အချက်အလက် ဖျက်ပြပုံကို တန်းစမ်းကြည့်နိုင်'
                     : 'Watch real binary GPS EXIF stripped to 0 bytes'}
                 </span>
               </div>
-              <ChevronRight className="h-4 w-4 shrink-0 text-[#D9822B]" />
+              <ChevronRight className="h-4 w-4 shrink-0 text-[#D76B7F]" />
             </button>
 
-            <p className="pt-1 text-center text-[11px] text-[#8A707B]">
+            <p className="pt-1 text-center text-[11px] text-[#7B5B67]">
               {isMy
                 ? 'ချက်ပြုတ်ပြီး ဓာတ်ပုံရိုက်ပြီးမှ ပြန်လာလုပ်လည်း ရပါတယ် — ဈေးကို သိမ်းထားပြီးပါပြီ။'
                 : 'You can also return later after making your batch — your price is already saved.'}
@@ -901,8 +901,8 @@ export default function CreateFlow({
 
         {!photoLoading && photoResult && (
           <div className="mt-4 space-y-3">
-            <div className="overflow-hidden rounded-3xl border border-[#E8DCD5] bg-white p-4 shadow-sm">
-              <div className="overflow-hidden rounded-2xl bg-[#FDF7F4] ring-1 ring-[#E8DCD5]">
+            <div className="overflow-hidden rounded-3xl border border-[#F3D6DD] bg-white p-4 shadow-sm">
+              <div className="overflow-hidden rounded-2xl bg-[#FFFDF5] ring-1 ring-[#F3D6DD]">
                 <img
                   src={photoResult.cleanDataUrl}
                   alt={isMy ? 'သန့်စင်ပြီး ဓာတ်ပုံ' : 'Privacy-cleaned photo'}
@@ -913,8 +913,8 @@ export default function CreateFlow({
               {/* Real Before -> After EXIF/GPS Privacy Shield Verification */}
               <div className="mt-3 space-y-2">
                 {photoResult.before.hasGps || photoResult.before.hasExif ? (
-                  <div className="flex items-start gap-2 rounded-xl bg-[#E27D86]/15 px-3 py-2 text-xs text-[#62183A] ring-1 ring-[#E27D86]/45">
-                    <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#62183A]" />
+                  <div className="flex items-start gap-2 rounded-xl bg-[#E7B14A]/15 px-3 py-2 text-xs text-[#7A2E4A] ring-1 ring-[#E7B14A]/45">
+                    <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#7A2E4A]" />
                     <div>
                       <span className="font-bold">
                         {photoResult.before.hasGps
@@ -925,7 +925,7 @@ export default function CreateFlow({
                             ? 'ဖုန်းအချက်အလက် (EXIF) တွေ့ရှိခဲ့သည်'
                             : 'Device EXIF metadata detected'}
                       </span>
-                      <p className="mt-0.5 text-[11px] text-[#7D626E]">
+                      <p className="mt-0.5 text-[11px] text-[#7B5B67]">
                         {photoResult.before.hasGps
                           ? `${photoResult.before.latitude}° N, ${photoResult.before.longitude}° E • `
                           : ''}
@@ -965,7 +965,7 @@ export default function CreateFlow({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="mt-3 text-xs font-semibold text-[#7D626E] underline decoration-[#E8DCD5] underline-offset-4 hover:text-[#62183A]"
+                className="mt-3 text-xs font-semibold text-[#7B5B67] underline decoration-[#F3D6DD] underline-offset-4 hover:text-[#7A2E4A]"
               >
                 {isMy ? 'အခြားဓာတ်ပုံ ပြောင်းမယ်' : 'Choose a different photo'}
               </button>
@@ -977,7 +977,7 @@ export default function CreateFlow({
                 setStep('details');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#D9822B] text-sm font-bold text-white shadow-sm shadow-[#D9822B]/30 transition hover:bg-[#BE6E1E] active:scale-[0.99]"
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#D76B7F] text-sm font-bold text-white shadow-sm shadow-[#D76B7F]/30 transition hover:bg-[#BE566A] active:scale-[0.99]"
             >
               <span>{isMy ? 'ရှေ့ဆက်မယ်' : 'Continue'}</span>
               <ArrowRight className="h-4 w-4" />
@@ -986,7 +986,7 @@ export default function CreateFlow({
         )}
 
         {photoError && (
-          <p role="alert" className="mt-3 text-center text-xs font-semibold text-[#62183A]">
+          <p role="alert" className="mt-3 text-center text-xs font-semibold text-[#7A2E4A]">
             {photoError}
           </p>
         )}
@@ -1005,16 +1005,16 @@ export default function CreateFlow({
         <button
           type="button"
           onClick={() => setStep('photo')}
-          className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#62183A] shadow-sm ring-1 ring-[#E8DCD5] hover:ring-[#D9822B]"
+          className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#7A2E4A] shadow-sm ring-1 ring-[#F3D6DD] hover:ring-[#D76B7F]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>{isMy ? 'ဓာတ်ပုံ' : 'Photo'}</span>
         </button>
 
-        <h1 className="text-2xl font-bold tracking-tight text-[#62183A]">
+        <h1 className="text-2xl font-bold tracking-tight text-[#7A2E4A]">
           {isMy ? 'ဘယ်အချိန် ယူလို့ရမလဲ?' : 'When can buyers pick up?'}
         </h1>
-        <p className="mt-1 text-xs leading-relaxed text-[#7D626E]">
+        <p className="mt-1 text-xs leading-relaxed text-[#7B5B67]">
           {isMy
             ? 'အိမ်မှုကိစ္စကြား အားလပ်ချိန်ကို ရွေးထားပါ'
             : 'Choose a pickup window that fits around your household schedule.'}
@@ -1031,15 +1031,15 @@ export default function CreateFlow({
                 onClick={() => setPickupId(win.id)}
                 className={`flex w-full items-center justify-between rounded-2xl border px-4 py-3.5 text-left transition ${
                   active
-                    ? 'border-[#D9822B] bg-[#FFF9F2] ring-1 ring-[#D9822B]'
-                    : 'border-[#E8DCD5] bg-white hover:border-[#D9822B]/60'
+                    ? 'border-[#D76B7F] bg-[#FFF7E6] ring-1 ring-[#D76B7F]'
+                    : 'border-[#F3D6DD] bg-white hover:border-[#D76B7F]/60'
                 }`}
               >
-                <span className="text-sm font-bold text-[#2A141F]">
+                <span className="text-sm font-bold text-[#3B1A26]">
                   {isMy ? win.labelMy : win.labelEn}
                 </span>
                 {active && (
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#D9822B] text-white">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#D76B7F] text-white">
                     <Check className="h-3.5 w-3.5" />
                   </span>
                 )}
@@ -1049,11 +1049,11 @@ export default function CreateFlow({
         </div>
 
         {/* Clean Optional Product Name / Seller Name / Order-QR Phone */}
-        <div className="mt-4 space-y-3 rounded-3xl border border-[#E8DCD5] bg-white p-4 shadow-sm">
+        <div className="mt-4 space-y-3 rounded-3xl border border-[#F3D6DD] bg-white p-4 shadow-sm">
           <div>
             <label
               htmlFor="create-product-name"
-              className="mb-1 block text-xs font-semibold text-[#62183A]"
+              className="mb-1 block text-xs font-semibold text-[#7A2E4A]"
             >
               {isMy ? 'ရောင်းကုန်အမည် (ရောင်းပုံမှာ ဖော်ပြရန်)' : 'Product name (shown on picture)'}
             </label>
@@ -1064,7 +1064,7 @@ export default function CreateFlow({
               value={productNameInput}
               onChange={(e) => setProductNameInput(e.target.value)}
               placeholder={isMy ? 'ဥပမာ - အိမ်လုပ် မြေပဲယို' : 'e.g., Homemade Peanut Brittle'}
-              className="h-11 w-full rounded-xl bg-[#FDF7F4] px-3.5 text-sm text-[#2A141F] ring-1 ring-[#E8DCD5] focus:bg-white"
+              className="h-11 w-full rounded-xl bg-[#FFFDF5] px-3.5 text-sm text-[#3B1A26] ring-1 ring-[#F3D6DD] focus:bg-white"
             />
           </div>
 
@@ -1072,7 +1072,7 @@ export default function CreateFlow({
             <div>
               <label
                 htmlFor="create-seller-name"
-                className="mb-1 block text-xs font-semibold text-[#7D626E]"
+                className="mb-1 block text-xs font-semibold text-[#7B5B67]"
               >
                 {isMy ? 'ရောင်းသူအမည် (ထည့်လိုပါက)' : 'Your name (optional)'}
               </label>
@@ -1083,13 +1083,13 @@ export default function CreateFlow({
                 value={sellerName}
                 onChange={(e) => setSellerName(e.target.value)}
                 placeholder={isMy ? 'ဥပမာ - ဒေါ်မေ' : 'e.g., Daw May'}
-                className="h-10 w-full rounded-xl bg-[#FDF7F4] px-3 text-sm text-[#2A141F] ring-1 ring-[#E8DCD5] focus:bg-white"
+                className="h-10 w-full rounded-xl bg-[#FFFDF5] px-3 text-sm text-[#3B1A26] ring-1 ring-[#F3D6DD] focus:bg-white"
               />
             </div>
             <div>
               <label
                 htmlFor="create-seller-phone"
-                className="mb-1 block text-xs font-semibold text-[#7D626E]"
+                className="mb-1 block text-xs font-semibold text-[#7B5B67]"
               >
                 {isMy ? 'ဖုန်း / Viber (ထည့်လိုပါက)' : 'Phone / Viber (optional)'}
               </label>
@@ -1100,12 +1100,12 @@ export default function CreateFlow({
                 value={contactPhone}
                 onChange={(e) => setContactPhone(e.target.value)}
                 placeholder="09-000-000-000"
-                className="h-10 w-full rounded-xl bg-[#FDF7F4] px-3 text-sm text-[#2A141F] ring-1 ring-[#E8DCD5] focus:bg-white"
+                className="h-10 w-full rounded-xl bg-[#FFFDF5] px-3 text-sm text-[#3B1A26] ring-1 ring-[#F3D6DD] focus:bg-white"
               />
             </div>
           </div>
 
-          <p className="text-[11px] leading-relaxed text-[#8A707B]">
+          <p className="text-[11px] leading-relaxed text-[#7B5B67]">
             {isMy
               ? 'လုံခြုံရေးအတွက် ဖုန်းနံပါတ်ကို ရောင်းပုံပေါ် မပြပါ — အမှာကုဒ် (QR) ထဲမှာသာ ထည့်ပေးပါမယ်။'
               : 'For privacy, your phone is hidden from the public picture and used only inside the Order QR.'}
@@ -1115,7 +1115,7 @@ export default function CreateFlow({
         <button
           type="button"
           onClick={handleGeneratePosterAndCopy}
-          className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#D9822B] text-sm font-bold text-white shadow-sm shadow-[#D9822B]/30 transition hover:bg-[#BE6E1E] active:scale-[0.99]"
+          className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#D76B7F] text-sm font-bold text-white shadow-sm shadow-[#D76B7F]/30 transition hover:bg-[#BE566A] active:scale-[0.99]"
         >
           <span>{isMy ? 'ရောင်းပုံ လုပ်မယ်' : 'Make Selling Picture'}</span>
           <ArrowRight className="h-4 w-4" />
@@ -1141,7 +1141,7 @@ export default function CreateFlow({
         <button
           type="button"
           onClick={() => setStep('details')}
-          className="inline-flex items-center gap-1 text-xs font-semibold text-[#7D626E] hover:text-[#62183A]"
+          className="inline-flex items-center gap-1 text-xs font-semibold text-[#7B5B67] hover:text-[#7A2E4A]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>{isMy ? 'ပြန်ပြင်မယ်' : 'Edit details'}</span>
@@ -1151,17 +1151,17 @@ export default function CreateFlow({
         </span>
       </div>
 
-      <h1 className="text-2xl font-bold tracking-tight text-[#62183A]">
+      <h1 className="text-2xl font-bold tracking-tight text-[#7A2E4A]">
         {isMy ? 'ရောင်းဖို့ အဆင်သင့်ဖြစ်ပါပြီ' : 'Ready to share'}
       </h1>
 
       {buildingPoster ? (
         <div
           role="status"
-          className="mt-4 flex flex-col items-center justify-center gap-2.5 rounded-3xl border border-[#E8DCD5] bg-white py-14 shadow-sm"
+          className="mt-4 flex flex-col items-center justify-center gap-2.5 rounded-3xl border border-[#F3D6DD] bg-white py-14 shadow-sm"
         >
-          <Loader2 className="h-7 w-7 animate-spin text-[#62183A]" />
-          <p className="text-xs font-semibold text-[#62183A]">
+          <Loader2 className="h-7 w-7 animate-spin text-[#7A2E4A]" />
+          <p className="text-xs font-semibold text-[#7A2E4A]">
             {isMy ? 'ရောင်းပုံနဲ့ အမှာကုဒ် ပြင်ဆင်နေပါတယ်...' : 'Generating picture & Order QR...'}
           </p>
         </div>
@@ -1169,17 +1169,17 @@ export default function CreateFlow({
         <div className="mt-4 space-y-4">
           {/* Generated 4:5 Selling Picture PNG Preview */}
           {posterDataUrl && (
-            <div className="overflow-hidden rounded-3xl border border-[#E8DCD5] bg-white p-3 shadow-[0_6px_24px_-8px_rgba(98,24,58,0.14)]">
+            <div className="overflow-hidden rounded-3xl border border-[#F3D6DD] bg-white p-3 shadow-[0_6px_24px_-8px_rgba(122,46,74,0.14)]">
               <img
                 src={posterDataUrl}
                 alt={isMy ? 'ရောင်းဖို့ပုံ' : 'Generated Selling Picture'}
-                className="w-full rounded-2xl ring-1 ring-[#E8DCD5]"
+                className="w-full rounded-2xl ring-1 ring-[#F3D6DD]"
               />
 
               <button
                 type="button"
                 onClick={handleDownloadPoster}
-                className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#D9822B] text-sm font-bold text-white shadow-sm shadow-[#D9822B]/30 transition hover:bg-[#BE6E1E] active:scale-[0.99]"
+                className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#D76B7F] text-sm font-bold text-white shadow-sm shadow-[#D76B7F]/30 transition hover:bg-[#BE566A] active:scale-[0.99]"
               >
                 <Download className="h-4 w-4" />
                 <span>{isMy ? 'ရောင်းပုံ သိမ်းမယ် (PNG)' : 'Save Selling Picture (PNG)'}</span>
@@ -1188,12 +1188,12 @@ export default function CreateFlow({
           )}
 
           {/* 3-Tone Editable Captions */}
-          <div className="rounded-3xl border border-[#E8DCD5] bg-white p-4 shadow-sm">
+          <div className="rounded-3xl border border-[#F3D6DD] bg-white p-4 shadow-sm">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold text-[#62183A]">
+              <span className="text-xs font-bold text-[#7A2E4A]">
                 {isMy ? 'တွဲတင်မယ့် စာသား (ပြင်နိုင်)' : 'Post caption (editable)'}
               </span>
-              <span className="rounded-full bg-[#FDF7F4] px-2 py-0.5 text-[10px] font-semibold text-[#7D626E] ring-1 ring-[#E8DCD5]">
+              <span className="rounded-full bg-[#FFFDF5] px-2 py-0.5 text-[10px] font-semibold text-[#7B5B67] ring-1 ring-[#F3D6DD]">
                 {captionSource === 'ai'
                   ? isMy
                     ? 'AI ရေးပေးချက်'
@@ -1215,8 +1215,8 @@ export default function CreateFlow({
                   }}
                   className={`flex-1 rounded-xl py-1.5 text-xs font-bold transition ${
                     captionTone === t.id
-                      ? 'bg-[#62183A] text-white shadow-sm'
-                      : 'bg-[#FDF7F4] text-[#6B4F5C] ring-1 ring-[#E8DCD5]'
+                      ? 'bg-[#7A2E4A] text-white shadow-sm'
+                      : 'bg-[#FFFDF5] text-[#6F4E5A] ring-1 ring-[#F3D6DD]'
                   }`}
                 >
                   {isMy ? t.labelMy : t.labelEn}
@@ -1230,13 +1230,13 @@ export default function CreateFlow({
               onChange={(e) =>
                 setCaptions((prev) => ({ ...prev, [captionTone]: e.target.value }))
               }
-              className="mt-2.5 w-full resize-none rounded-2xl bg-[#FDF7F4] p-3 text-xs leading-relaxed text-[#2A141F] ring-1 ring-[#E8DCD5] focus:bg-white"
+              className="mt-2.5 w-full resize-none rounded-2xl bg-[#FFFDF5] p-3 text-xs leading-relaxed text-[#3B1A26] ring-1 ring-[#F3D6DD] focus:bg-white"
             />
 
             <button
               type="button"
               onClick={handleCopyCaption}
-              className="mt-2.5 flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#62183A]/25 bg-[#FDF7F4] text-xs font-bold text-[#62183A] transition hover:bg-[#62183A] hover:text-white"
+              className="mt-2.5 flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#7A2E4A]/25 bg-[#FFFDF5] text-xs font-bold text-[#7A2E4A] transition hover:bg-[#7A2E4A] hover:text-white"
             >
               {copiedCaption ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
               <span>
@@ -1256,7 +1256,7 @@ export default function CreateFlow({
             <button
               type="button"
               onClick={() => onOpenBuyerPreview(orderUrl)}
-              className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#62183A] text-sm font-bold text-white shadow-sm transition hover:bg-[#4A112B] active:scale-[0.99]"
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#7A2E4A] text-sm font-bold text-white shadow-sm transition hover:bg-[#61223A] active:scale-[0.99]"
             >
               <span>{isMy ? 'ဝယ်သူမြင်ရမယ့် အမှာကတ် ကြည့်မယ်' : 'Preview Buyer Quick-Order Card'}</span>
               <ArrowRight className="h-4 w-4" />

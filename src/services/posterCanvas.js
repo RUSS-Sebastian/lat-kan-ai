@@ -71,15 +71,15 @@ export async function renderSellingPosterPng({
 
   const fontStack = '"Noto Sans Myanmar", "Padauk", system-ui, -apple-system, sans-serif';
 
-  // 1. Blush Cream background (#FDF7F4)
-  ctx.fillStyle = '#FDF7F4';
+  // 1. Blush Cream background (#FFFDF5)
+  ctx.fillStyle = '#FFFDF5';
   ctx.fillRect(0, 0, W, H);
 
   // Subtle top gold/plum ribbon
   const topGrad = ctx.createLinearGradient(0, 0, W, 0);
-  topGrad.addColorStop(0, '#62183A');
-  topGrad.addColorStop(0.5, '#D9822B');
-  topGrad.addColorStop(1, '#62183A');
+  topGrad.addColorStop(0, '#7A2E4A');
+  topGrad.addColorStop(0.5, '#D76B7F');
+  topGrad.addColorStop(1, '#7A2E4A');
   ctx.fillStyle = topGrad;
   ctx.fillRect(0, 0, W, 14);
 
@@ -87,13 +87,13 @@ export async function renderSellingPosterPng({
   ctx.save();
   drawRoundedRect(ctx, 44, 46, W - 88, H - 92, 42);
   ctx.fillStyle = '#FFFFFF';
-  ctx.shadowColor = 'rgba(98, 24, 58, 0.12)';
+  ctx.shadowColor = 'rgba(122, 46, 74, 0.12)';
   ctx.shadowBlur = 32;
   ctx.shadowOffsetY = 12;
   ctx.fill();
   ctx.restore();
 
-  ctx.strokeStyle = '#E8DCD5';
+  ctx.strokeStyle = '#F3D6DD';
   ctx.lineWidth = 3;
   drawRoundedRect(ctx, 44, 46, W - 88, H - 92, 42);
   ctx.stroke();
@@ -103,8 +103,8 @@ export async function renderSellingPosterPng({
   drawRoundedRect(ctx, 44, 46, W - 88, 128, 42);
   ctx.clip();
   const hdrGrad = ctx.createLinearGradient(44, 46, W - 44, 174);
-  hdrGrad.addColorStop(0, '#62183A');
-  hdrGrad.addColorStop(1, '#4A112B');
+  hdrGrad.addColorStop(0, '#7A2E4A');
+  hdrGrad.addColorStop(1, '#61223A');
   ctx.fillStyle = hdrGrad;
   ctx.fillRect(44, 46, W - 88, 128);
   ctx.restore();
@@ -113,7 +113,7 @@ export async function renderSellingPosterPng({
   ctx.fillStyle = '#571533';
   ctx.fillRect(44, 140, W - 88, 34);
 
-  ctx.fillStyle = '#FDF7F4';
+  ctx.fillStyle = '#FFFDF5';
   ctx.font = `700 34px ${fontStack}`;
   ctx.textAlign = 'left';
   ctx.fillText(
@@ -126,7 +126,7 @@ export async function renderSellingPosterPng({
     118
   );
 
-  ctx.fillStyle = '#F3D29B';
+  ctx.fillStyle = '#E7B14A';
   ctx.font = `600 24px ${fontStack}`;
   ctx.textAlign = 'right';
   ctx.fillText(isMy ? 'လက်ကမ်း AI' : 'Lat-Kan AI', W - 86, 118);
@@ -151,17 +151,17 @@ export async function renderSellingPosterPng({
       const dy = photoY + (photoH - drawH) / 2;
       ctx.drawImage(photoImg, dx, dy, drawW, drawH);
     } catch {
-      ctx.fillStyle = '#FDF7F4';
+      ctx.fillStyle = '#FFFDF5';
       ctx.fillRect(photoX, photoY, photoW, photoH);
     }
   } else {
-    ctx.fillStyle = '#FDF7F4';
+    ctx.fillStyle = '#FFFDF5';
     ctx.fillRect(photoX, photoY, photoW, photoH);
   }
   ctx.restore();
 
   // Photo border
-  ctx.strokeStyle = '#E8DCD5';
+  ctx.strokeStyle = '#F3D6DD';
   ctx.lineWidth = 3;
   drawRoundedRect(ctx, photoX, photoY, photoW, photoH, 32);
   ctx.stroke();
@@ -177,8 +177,8 @@ export async function renderSellingPosterPng({
 
   ctx.save();
   drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 24);
-  ctx.fillStyle = '#D9822B';
-  ctx.shadowColor = 'rgba(42, 20, 31, 0.28)';
+  ctx.fillStyle = '#D76B7F';
+  ctx.shadowColor = 'rgba(59, 26, 38, 0.28)';
   ctx.shadowBlur = 18;
   ctx.shadowOffsetY = 6;
   ctx.fill();
@@ -192,7 +192,7 @@ export async function renderSellingPosterPng({
   const detailsTop = 876;
   const leftMaxW = 530;
 
-  ctx.fillStyle = '#2A141F';
+  ctx.fillStyle = '#3B1A26';
   ctx.font = `800 42px ${fontStack}`;
   ctx.textAlign = 'left';
   const titleLines = wrapText(ctx, productName, leftMaxW, 2);
@@ -204,7 +204,7 @@ export async function renderSellingPosterPng({
 
   // Portion / Unit Guide
   if (unitGuide) {
-    ctx.fillStyle = '#6B4F5C';
+    ctx.fillStyle = '#6F4E5A';
     ctx.font = `600 26px ${fontStack}`;
     ctx.fillText(unitGuide, 86, afterTitleY);
   }
@@ -216,24 +216,24 @@ export async function renderSellingPosterPng({
   const pickupW = Math.min(leftMaxW, ctx.measureText(pickupLabel).width + 44);
 
   drawRoundedRect(ctx, 86, pickupY, pickupW, 54, 18);
-  ctx.fillStyle = '#FDF7F4';
+  ctx.fillStyle = '#FFFDF5';
   ctx.fill();
-  ctx.strokeStyle = '#E27D86';
+  ctx.strokeStyle = '#E7B14A';
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  ctx.fillStyle = '#62183A';
+  ctx.fillStyle = '#7A2E4A';
   ctx.fillText(pickupLabel, 108, pickupY + 35);
 
   // Optional Public Phone (OFF by default for safety)
   if (showPhonePublicly && contactPhone.trim()) {
-    ctx.fillStyle = '#2A141F';
+    ctx.fillStyle = '#3B1A26';
     ctx.font = `700 25px ${fontStack}`;
     ctx.fillText(`Tel: ${contactPhone.trim()}`, 86, pickupY + 98);
   }
 
   // Subtle Privacy-Checked Footer Mark
-  ctx.fillStyle = '#8A707B';
+  ctx.fillStyle = '#7B5B67';
   ctx.font = `500 22px ${fontStack}`;
   ctx.fillText(
     isMy ? 'နေရပ်တည်နေရာ စစ်ဆေးဖျက်ပြီး' : 'Location metadata stripped (0 bytes EXIF)',
@@ -250,7 +250,7 @@ export async function renderSellingPosterPng({
   drawRoundedRect(ctx, qrBoxX, qrBoxY, qrBoxW, qrBoxH, 26);
   ctx.fillStyle = '#FFFFFF';
   ctx.fill();
-  ctx.strokeStyle = '#62183A';
+  ctx.strokeStyle = '#7A2E4A';
   ctx.lineWidth = 3;
   ctx.stroke();
 
@@ -267,7 +267,7 @@ export async function renderSellingPosterPng({
     }
   }
 
-  ctx.fillStyle = '#62183A';
+  ctx.fillStyle = '#7A2E4A';
   ctx.font = `700 23px ${fontStack}`;
   ctx.textAlign = 'center';
   ctx.fillText(
