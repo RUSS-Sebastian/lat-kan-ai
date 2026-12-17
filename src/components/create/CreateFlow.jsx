@@ -884,26 +884,59 @@ export default function CreateFlow({
                 )}
               </div>
 
-              <div className="mt-3.5 grid grid-cols-4 gap-2">
-                {[-1000, -500, 500, 1000].map((delta) => (
-                  <button
-                    key={delta}
-                    type="button"
-                    onClick={() =>
-                      setSellingPrice((p) => Math.max(0, Math.min(500000, p + delta)))
-                    }
-                    className={`flex h-11 items-center justify-center rounded-xl text-xs font-bold transition active:scale-95 ${
-                      delta < 0
-                        ? 'bg-[#FFFDF5] text-[#7A2E4A] ring-1 ring-[#EFE1D6] hover:ring-[#D76B7F]'
-                        : 'border border-[#D76B7F]/40 bg-[#FFF7E6] text-[#7A2E4A] hover:border-[#D76B7F] hover:bg-[#D76B7F] hover:text-white'
-                    }`}
-                  >
-                    {delta < 0
-                      ? `−${Math.abs(delta).toLocaleString()}`
-                      : `+${delta.toLocaleString()}`}
-                  </button>
-                ))}
-              </div>
+              {priceTiers[1].price >= 10000 || sellingPrice >= 10000 ? (
+                <div className="mt-3.5 space-y-2">
+                  <div className="grid grid-cols-3 gap-2">
+                    {[-5000, -1000, -500].map((delta) => (
+                      <button
+                        key={delta}
+                        type="button"
+                        onClick={() =>
+                          setSellingPrice((p) => Math.max(0, Math.min(500000, p + delta)))
+                        }
+                        className="flex h-11 items-center justify-center rounded-xl bg-[#FFFDF5] text-xs font-bold text-[#7A2E4A] ring-1 ring-[#EFE1D6] transition hover:ring-[#D76B7F] active:scale-95"
+                      >
+                        −{Math.abs(delta).toLocaleString()}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="grid grid-cols-3 gap-2">
+                    {[500, 1000, 5000].map((delta) => (
+                      <button
+                        key={delta}
+                        type="button"
+                        onClick={() =>
+                          setSellingPrice((p) => Math.max(0, Math.min(500000, p + delta)))
+                        }
+                        className="flex h-11 items-center justify-center rounded-xl border border-[#D76B7F]/40 bg-[#FFF7E6] text-xs font-bold text-[#7A2E4A] transition hover:border-[#D76B7F] hover:bg-[#D76B7F] hover:text-white active:scale-95"
+                      >
+                        +{delta.toLocaleString()}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <div className="mt-3.5 grid grid-cols-4 gap-2">
+                  {[-1000, -500, 500, 1000].map((delta) => (
+                    <button
+                      key={delta}
+                      type="button"
+                      onClick={() =>
+                        setSellingPrice((p) => Math.max(0, Math.min(500000, p + delta)))
+                      }
+                      className={`flex h-11 items-center justify-center rounded-xl text-xs font-bold transition active:scale-95 ${
+                        delta < 0
+                          ? 'bg-[#FFFDF5] text-[#7A2E4A] ring-1 ring-[#EFE1D6] hover:ring-[#D76B7F]'
+                          : 'border border-[#D76B7F]/40 bg-[#FFF7E6] text-[#7A2E4A] hover:border-[#D76B7F] hover:bg-[#D76B7F] hover:text-white'
+                      }`}
+                    >
+                      {delta < 0
+                        ? `−${Math.abs(delta).toLocaleString()}`
+                        : `+${delta.toLocaleString()}`}
+                    </button>
+                  ))}
+                </div>
+              )}
 
               {isBelowCost && sellingPrice > 0 && (
                 <div
