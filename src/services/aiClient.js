@@ -5,7 +5,7 @@ import {
   SELLER_SKILLS,
 } from '../data/discoverCatalog.js';
 
-const AI_TIMEOUT_MS = 8500;
+const AI_TIMEOUT_MS = 12000;
 
 /**
  * Stage 1 AI Client with guaranteed Offline Fallback.

@@ -8,36 +8,93 @@
  *   client seamlessly activates its Offline Fallback Engine with zero user-facing crash.
  */
 
-const DEFAULT_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const MODEL_CANDIDATES = [
+  process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+  'gemini-2.5-flash-lite',
+  'gemini-2.0-flash',
+].filter((v, i, arr) => v && arr.indexOf(v) === i);
 
-async function callGeminiJson(apiKey, promptText) {
+function extractJsonObject(rawText) {
+  const cleaned = String(rawText || '')
+    .trim()
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+
+  try {
+    return JSON.parse(cleaned);
+  } catch {
+    const start = cleaned.indexOf('{');
+    const end = cleaned.lastIndexOf('}');
+    if (start !== -1 && end > start) {
+      return JSON.parse(cleaned.slice(start, end + 1));
+    }
+    throw new Error('Malformed JSON from Gemini');
+  }
+}
+
+async function callSingleGeminiModel(apiKey, modelName, promptText) {
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-    DEFAULT_MODEL
+    modelName
   )}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+  const generationConfig = {
+    temperature: 0.5,
+    responseMimeType: 'application/json',
+  };
+
+  // Disable thinking tokens on 2.5 models for faster, clean JSON responses
+  if (modelName.startsWith('gemini-2.5')) {
+    generationConfig.thinkingConfig = { thinkingBudget: 0 };
+  }
 
   const response = await fetch(endpoint, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       contents: [{ role: 'user', parts: [{ text: promptText }] }],
-      generationConfig: {
-        temperature: 0.5,
-        responseMimeType: 'application/json',
-      },
+      generationConfig,
     }),
   });
 
   if (!response.ok) {
-    throw new Error(`Gemini HTTP ${response.status}`);
+    let detail = '';
+    try {
+      const errJson = await response.json();
+      detail = errJson?.error?.message || errJson?.error?.status || '';
+    } catch {
+      // Ignore non-JSON error bodies
+    }
+    throw new Error(
+      `Gemini ${modelName} HTTP ${response.status}${detail ? `: ${detail.slice(0, 140)}` : ''}`
+    );
   }
 
   const data = await response.json();
-  const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+  const parts = data?.candidates?.[0]?.content?.parts || [];
+  const rawText = parts
+    .filter((p) => !p.thought && typeof p.text === 'string')
+    .map((p) => p.text)
+    .join('\n')
+    .trim();
+
   if (!rawText) {
-    throw new Error('Empty Gemini response');
+    throw new Error(`Empty response from ${modelName}`);
   }
 
-  return JSON.parse(rawText);
+  return { parsed: extractJsonObject(rawText), modelUsed: modelName };
+}
+
+async function callGeminiJson(apiKey, promptText) {
+  const errors = [];
+  for (const modelName of MODEL_CANDIDATES) {
+    try {
+      return await callSingleGeminiModel(apiKey, modelName, promptText);
+    } catch (err) {
+      errors.push(err?.message || String(err));
+    }
+  }
+  throw new Error(errors.join(' | '));
 }
 
 function buildDiscoverPrompt({
@@ -133,11 +190,16 @@ export default async function handler(req, res) {
 
     if (action === 'discover') {
       const prompt = buildDiscoverPrompt(body);
-      const parsed = await callGeminiJson(apiKey, prompt);
+      const { parsed, modelUsed } = await callGeminiJson(apiKey, prompt);
       const ideas = Array.isArray(parsed?.ideas) ? parsed.ideas.slice(0, 3) : [];
 
       if (ideas.length === 0) {
-        return res.status(502).json({ ok: false, fallback: true, error: 'Invalid AI schema' });
+        return res.status(502).json({
+          ok: false,
+          fallback: true,
+          error: 'Invalid AI schema',
+          reason: `Model ${modelUsed} returned 0 ideas`,
+        });
       }
 
       // Normalize fields so UI never crashes on missing optional properties
@@ -178,16 +240,21 @@ export default async function handler(req, res) {
         packagingTipEn: String(item.packagingTipEn || ''),
       }));
 
-      return res.status(200).json({ ok: true, mode: 'ai', ideas: sanitized });
+      return res.status(200).json({ ok: true, mode: 'ai', model: modelUsed, ideas: sanitized });
     }
 
     return res.status(400).json({ ok: false, fallback: true, error: 'Unsupported action' });
   } catch (err) {
-    console.error('[api/ai] Upstream error:', err?.message || err);
+    // Strip any accidental key fragments before returning safe diagnostic text
+    const safeReason = String(err?.message || 'Unknown upstream error')
+      .replace(/AIza[0-9A-Za-z_-]{10,}/g, '[REDACTED]')
+      .slice(0, 300);
+    console.error('[api/ai] Upstream error:', safeReason);
     return res.status(502).json({
       ok: false,
       fallback: true,
       error: 'AI request failed; client should use offline fallback.',
+      reason: safeReason,
     });
   }
 }
