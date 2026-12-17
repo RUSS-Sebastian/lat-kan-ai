@@ -41,14 +41,20 @@ async function callGeminiJson(apiKey, promptText) {
     thinkingConfig: { thinkingLevel: 'MINIMAL' },
   };
 
-  const response = await fetch(endpoint, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ role: 'user', parts: [{ text: promptText }] }],
-      generationConfig,
-    }),
-  });
+  // Auto-retry once after 1.2s on transient HTTP 503 demand spikes
+  let response;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    response = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts: [{ text: promptText }] }],
+        generationConfig,
+      }),
+    });
+    if (response.status !== 503 || attempt === 1) break;
+    await new Promise((r) => setTimeout(r, 1200));
+  }
 
   if (!response.ok) {
     let detail = '';

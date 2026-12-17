@@ -724,34 +724,42 @@ export default function DiscoverFlow({ lang, isOnline, onSelectProduct }) {
               className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ${
                 resultSource === 'ai'
                   ? 'bg-[#62183A]/10 text-[#62183A] ring-[#62183A]/20'
-                  : 'bg-[#E27D86]/15 text-[#62183A] ring-[#E27D86]/40'
+                  : resultSource === 'curated'
+                    ? 'bg-[#FFF9F2] text-[#62183A] ring-[#D9822B]/40'
+                    : 'bg-[#E27D86]/15 text-[#62183A] ring-[#E27D86]/40'
               }`}
             >
               {resultSource === 'ai'
                 ? isMy
                   ? 'စိတ်ကြိုက်အကြံပြုချက်'
-                  : 'Smart Match'
-                : isMy
-                  ? 'အင်တာနက်မလို လမ်းညွှန်'
-                  : 'Offline Guide'}
+                  : 'AI Match'
+                : resultSource === 'curated'
+                  ? isMy
+                    ? 'သုတေသန လမ်းညွှန်'
+                    : 'Researched Guide'
+                  : isMy
+                    ? 'အင်တာနက်မလို လမ်းညွှန်'
+                    : 'Offline Guide'}
             </span>
-            <button
-              type="button"
-              onClick={() =>
-                runSearch({
-                  categoryId: chosenCategoryId,
-                  itemId: chosenItemId,
-                  skillId: chosenSkillId,
-                  note: customNote,
-                  skillText: customSkill,
-                  level: chosenLevel,
-                })
-              }
-              aria-label={isMy ? 'ပြန်ရှာမယ်' : 'Refresh'}
-              className="rounded-lg bg-white p-1.5 text-[#7D626E] shadow-sm ring-1 ring-[#E8DCD5] transition hover:text-[#62183A]"
-            >
-              <RefreshCw className="h-3.5 w-3.5" />
-            </button>
+            {resultSource !== 'curated' && (
+              <button
+                type="button"
+                onClick={() =>
+                  runSearch({
+                    categoryId: chosenCategoryId,
+                    itemId: chosenItemId,
+                    skillId: chosenSkillId,
+                    note: customNote,
+                    skillText: customSkill,
+                    level: chosenLevel,
+                  })
+                }
+                aria-label={isMy ? 'ပြန်ရှာမယ်' : 'Refresh'}
+                className="rounded-lg bg-white p-1.5 text-[#7D626E] shadow-sm ring-1 ring-[#E8DCD5] transition hover:text-[#62183A]"
+              >
+                <RefreshCw className="h-3.5 w-3.5" />
+              </button>
+            )}
           </div>
         )}
       </div>
@@ -798,30 +806,46 @@ export default function DiscoverFlow({ lang, isOnline, onSelectProduct }) {
             return (
               <article
                 key={key}
-                className="overflow-hidden rounded-3xl border border-[#E8DCD5] bg-white p-5 shadow-[0_4px_20px_-6px_rgba(98,24,58,0.1)] transition hover:border-[#E27D86]"
+                className="overflow-hidden rounded-3xl border border-[#E8DCD5] bg-white p-4 shadow-[0_4px_20px_-6px_rgba(98,24,58,0.1)] transition hover:border-[#E27D86]"
               >
-                {/* Line 1: Full-width concrete product title */}
-                <h2 className="text-[16px] font-bold leading-snug text-[#2A141F]">
-                  {isMy ? idea.nameMy : idea.nameEn}
-                </h2>
+                {/* Top block: Researched finished-product photo (when available) + Title + Time/Needs */}
+                <div className="flex items-start gap-3.5">
+                  {idea.image && (
+                    <div className="h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-[#FDF7F4] ring-1 ring-[#E8DCD5]">
+                      <img
+                        src={idea.image}
+                        alt={isMy ? idea.nameMy : idea.nameEn}
+                        width="80"
+                        height="80"
+                        loading="lazy"
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <h2 className="text-[16px] font-bold leading-snug text-[#2A141F]">
+                      {isMy ? idea.nameMy : idea.nameEn}
+                    </h2>
 
-                {/* Line 2: Honest time (incl. curing) • shelf life • standard local portion */}
-                <div className="mt-2.5 flex items-start gap-2 text-xs font-medium text-[#573E49]">
-                  <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D9822B]" />
-                  <p className="leading-relaxed">
-                    {[
-                      isMy ? idea.prepTimeMy : idea.prepTimeEn,
-                      isMy ? idea.shelfLifeMy : idea.shelfLifeEn,
-                      isMy ? idea.unitGuideMy : idea.unitGuideEn,
-                    ]
-                      .filter(Boolean)
-                      .join(' • ')}
-                  </p>
+                    {/* Honest time (incl. curing/sun-drying) • shelf life • local portion */}
+                    <div className="mt-1.5 flex items-start gap-1.5 text-xs font-medium text-[#573E49]">
+                      <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D9822B]" />
+                      <p className="leading-relaxed">
+                        {[
+                          isMy ? idea.prepTimeMy : idea.prepTimeEn,
+                          isMy ? idea.shelfLifeMy : idea.shelfLifeEn,
+                          isMy ? idea.unitGuideMy : idea.unitGuideEn,
+                        ]
+                          .filter(Boolean)
+                          .join(' • ')}
+                      </p>
+                    </div>
+                  </div>
                 </div>
 
-                {/* Line 3: Extra supplies & equipment check (prevents hidden cash/machine traps) */}
+                {/* Extra supplies & equipment check (prevents hidden cash/machine traps) */}
                 {(idea.extraNeedsMy || idea.extraNeedsEn) && (
-                  <div className="mt-1.5 flex items-start gap-2 text-xs text-[#6B4F5C]">
+                  <div className="mt-2.5 flex items-start gap-2 text-xs text-[#6B4F5C]">
                     <Package className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#62183A]" />
                     <p className="leading-relaxed">
                       <span className="font-semibold text-[#2A141F]">

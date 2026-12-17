@@ -8,9 +8,16 @@ import {
 const AI_TIMEOUT_MS = 20000;
 
 /**
- * Stage 1 AI Client with guaranteed Offline Fallback.
- * Online (Vercel /api/ai + GEMINI_API_KEY) -> live Gemini 3.5 Flash-Lite.
- * Offline, slow village network (>20s), or no API key -> deterministic Offline Village Guide.
+ * Smart Tap-vs-Voice Router for Stage 1 (Discover):
+ *
+ * 1. PREDEFINED TAP-ONLY PATH (no custom voice/text in Step 1 or Step 3):
+ *    -> Always returns our researched, photo-backed catalog instantly (both Online & Offline).
+ *    -> Zero latency, zero 503 failures, zero wasted API quota on common selections.
+ *
+ * 2. VOICE / CUSTOM TEXT PATH (customNote in Step 1 OR customSkill in Step 3):
+ *    -> ONLINE: Calls live Gemini 3.5 Flash-Lite via /api/ai so unique crafts are never limited.
+ *    -> OFFLINE (or API timeout/503): Automatically falls back to the closest researched cards
+ *       with an honest offline notice.
  */
 export async function fetchDiscoverIdeas({
   lang = 'my',
@@ -22,22 +29,41 @@ export async function fetchDiscoverIdeas({
   skillLevel = '',
   isOnline = true,
 }) {
+  const trimmedNote = (customNote || '').trim();
+  const trimmedSkill = (customSkill || '').trim();
+  const hasCustomInput = Boolean(trimmedNote || trimmedSkill);
+
+  // Path 1: Predefined taps only -> Instant researched cards (Online & Offline)
+  if (!hasCustomInput) {
+    return {
+      source: 'curated',
+      ideas: getOfflineDiscoverIdeas({
+        categoryId,
+        resources,
+        skills,
+        skillLevel,
+      }),
+    };
+  }
+
   const offlineFallback = () => ({
     source: 'offline',
     ideas: getOfflineDiscoverIdeas({
       categoryId,
       resources,
       skills,
-      customNote,
-      customSkill,
+      customNote: trimmedNote,
+      customSkill: trimmedSkill,
       skillLevel,
     }),
   });
 
+  // Path 2a: Custom voice/text while offline -> Researched fallback + honest offline note
   if (!isOnline) {
     return offlineFallback();
   }
 
+  // Path 2b: Custom voice/text while online -> Live Gemini AI
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), AI_TIMEOUT_MS);
 
@@ -50,9 +76,8 @@ export async function fetchDiscoverIdeas({
     const skillNames = skills.map(
       (id) => SELLER_SKILLS.find((s) => s.id === id)?.labelEn || id
     );
-    const trimmedCustomSkill = (customSkill || '').trim();
-    if (trimmedCustomSkill) {
-      skillNames.push(trimmedCustomSkill);
+    if (trimmedSkill) {
+      skillNames.push(trimmedSkill);
     }
 
     const response = await fetch('/api/ai', {
@@ -64,8 +89,8 @@ export async function fetchDiscoverIdeas({
         lang,
         resources: categoryName ? [categoryName, ...resourceNames] : resourceNames,
         skills: skillNames,
-        customNote,
-        customSkill: trimmedCustomSkill,
+        customNote: trimmedNote,
+        customSkill: trimmedSkill,
         skillLevel,
       }),
     });

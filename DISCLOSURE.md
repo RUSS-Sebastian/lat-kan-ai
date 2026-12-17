@@ -9,7 +9,7 @@
 | AI Tool | Role in Development | Human Oversight |
 |---|---|---|
 | **Antigravity (Google Deepmind AI Coding Assistant)** | Brainstorming refinement, system-flow structuring, scaffolding folder structure, writing modular React/Vite/Tailwind code, and drafting documentation. | Team selected the target user group, finalized the Lat-Kan AI concept, approved the system flow and tech stack, reviewed generated outputs, and conducts all testing & live demo verification. |
-| **Google Gemini API (`gemini-2.5-flash`)** *(In-Product AI — Planned in Next Step)* | Powers online product ideation (Stage 1), Burmese/English sales copywriting & packaging tips (Stage 2), and optional sales restock tips (Stage 3). | Strict human-in-the-loop confirmation before posting; visible AI-estimate & food-safety disclaimers; automatic deterministic offline fallback when offline or unavailable. |
+| **Google Gemini API (`gemini-3.5-flash-lite`)** *(In-Product AI — Implemented for Voice/Custom Stage 1; Planned for Stages 2–3)* | Powers online custom product ideation when the seller speaks or types an unlisted item/skill (Stage 1), plus Burmese/English sales copywriting (Stage 2) and optional sales restock tips (Stage 3). Predefined tap-only selections use our instant researched local catalog directly. | Strict human-in-the-loop confirmation before posting; visible source badges (`Researched Guide` / `AI Match` / `Offline Guide`); automatic 503 retry + deterministic offline fallback. |
 
 ---
 
@@ -31,7 +31,7 @@
 ## 3. Data & Synthetic Samples
 - **Zero real personal data** is included anywhere in this repository.
 - All demo seller names, phone numbers (`09-000-000-000`), sample sales records, and demo GPS-tagged JPEG photos are **100% synthetic**.
-- The 5 category thumbnails (`public/images/cat-*.jpg`) and 18 sub-item thumbnails (`public/images/item-*.jpg`) were generated with Nano Banana (Google image generation) specifically for this project and compressed locally (`256×256`, ~14–21 KB each) for offline-first rural Android performance.
+- The 5 category thumbnails (`public/images/cat-*.jpg`), 18 sub-item thumbnails (`public/images/item-*.jpg`), and 24 finished-product photos (`public/images/prod-*.jpg` for Crops & Sweets and Bamboo & Natural Crafts) were generated with Nano Banana (Google image generation) specifically for this project and compressed locally (`256×256` JPEG) for offline-first rural Android performance.
 - The 23 bundled offline Burmese voice pronunciation clips (`public/audio/my/*.mp3`) were generated via Google Translate TTS (`tl=my`) for reliable offline Burmese audio accessibility on low-end Android devices that lack system Burmese TTS voices.
 
 ---
