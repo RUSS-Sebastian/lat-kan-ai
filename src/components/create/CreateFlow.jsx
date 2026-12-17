@@ -849,41 +849,66 @@ export default function CreateFlow({
             </button>
           ) : (
             <div className="animate-fade-up editorial-card rounded-3xl p-4">
-              <div className="flex items-center justify-between gap-2">
-                <div>
-                  <span className="block text-xl font-extrabold text-[#7A2E4A]">
-                    {sellingPrice.toLocaleString()} {isMy ? 'ကျပ်' : 'MMK'}
+              <div className="flex flex-col items-center">
+                <div className="flex items-baseline justify-center gap-1.5">
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    aria-label={isMy ? 'ကိုယ်တိုင်သတ်မှတ်မယ့် ရောင်းဈေး (ကျပ်)' : 'Custom selling price in MMK'}
+                    value={sellingPrice === 0 ? '' : sellingPrice.toLocaleString()}
+                    onChange={(e) => {
+                      const normalized = e.target.value.replace(/[၀-၉]/g, (d) =>
+                        String(d.charCodeAt(0) - 0x1040)
+                      );
+                      const digits = normalized.replace(/[^0-9]/g, '');
+                      setSellingPrice(digits ? Math.min(500000, parseInt(digits, 10)) : 0);
+                    }}
+                    placeholder="0"
+                    className="w-36 border-b border-dashed border-[#D76B7F]/45 bg-transparent pb-0.5 text-center text-[28px] font-extrabold tracking-tight text-[#7A2E4A] focus:border-[#7A2E4A] focus:outline-none"
+                  />
+                  <span className="text-base font-bold text-[#7A2E4A]">
+                    {isMy ? 'ကျပ်' : 'MMK'}
                   </span>
-                  {!zeroCash && !isBelowCost && (
-                    <span className="block text-[11.5px] font-semibold text-emerald-700">
-                      {isMy
-                        ? `၁ ခု အမြတ် +${(sellingPrice - perUnitCost).toLocaleString()} ကျပ်`
-                        : `+${(sellingPrice - perUnitCost).toLocaleString()} MMK profit each`}
-                    </span>
-                  )}
                 </div>
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => setSellingPrice((p) => Math.max(500, p - 500))}
-                    className="flex h-11 items-center rounded-xl bg-[#FFFDF5] px-3.5 text-xs font-bold text-[#7A2E4A] ring-1 ring-[#EFE1D6] hover:ring-[#D76B7F] active:scale-95"
-                  >
-                    −500
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setSellingPrice((p) => p + 500)}
-                    className="flex h-11 items-center rounded-xl bg-[#FFFDF5] px-3.5 text-xs font-bold text-[#7A2E4A] ring-1 ring-[#EFE1D6] hover:ring-[#D76B7F] active:scale-95"
-                  >
-                    +500
-                  </button>
-                </div>
+
+                {!zeroCash && sellingPrice > 0 && !isBelowCost ? (
+                  <span className="mt-1 text-xs font-semibold text-emerald-700">
+                    {isMy
+                      ? `၁ ခု အမြတ် +${(sellingPrice - perUnitCost).toLocaleString()} ကျပ်`
+                      : `+${(sellingPrice - perUnitCost).toLocaleString()} MMK profit each`}
+                  </span>
+                ) : (
+                  <span className="mt-1 text-[11px] text-[#9A7A86]">
+                    {isMy ? 'နှိပ်ပြီး ရိုက်ထည့်လို့လည်း ရတယ်' : 'Tap amount to type'}
+                  </span>
+                )}
               </div>
 
-              {isBelowCost && (
+              <div className="mt-3.5 grid grid-cols-4 gap-2">
+                {[-1000, -500, 500, 1000].map((delta) => (
+                  <button
+                    key={delta}
+                    type="button"
+                    onClick={() =>
+                      setSellingPrice((p) => Math.max(0, Math.min(500000, p + delta)))
+                    }
+                    className={`flex h-11 items-center justify-center rounded-xl text-xs font-bold transition active:scale-95 ${
+                      delta < 0
+                        ? 'bg-[#FFFDF5] text-[#7A2E4A] ring-1 ring-[#EFE1D6] hover:ring-[#D76B7F]'
+                        : 'border border-[#D76B7F]/40 bg-[#FFF7E6] text-[#7A2E4A] hover:border-[#D76B7F] hover:bg-[#D76B7F] hover:text-white'
+                    }`}
+                  >
+                    {delta < 0
+                      ? `−${Math.abs(delta).toLocaleString()}`
+                      : `+${delta.toLocaleString()}`}
+                  </button>
+                ))}
+              </div>
+
+              {isBelowCost && sellingPrice > 0 && (
                 <div
                   role="alert"
-                  className="mt-2.5 flex items-start gap-2 rounded-xl bg-[#E7B14A]/20 px-3 py-2 text-xs font-bold text-[#7A2E4A] ring-1 ring-[#E7B14A]"
+                  className="mt-3 flex items-start gap-2 rounded-xl bg-[#E7B14A]/20 px-3 py-2 text-xs font-bold text-[#7A2E4A] ring-1 ring-[#E7B14A]"
                 >
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>
@@ -896,11 +921,16 @@ export default function CreateFlow({
 
               <button
                 type="button"
+                disabled={sellingPrice <= 0}
                 onClick={() => {
                   persistCurrentPrice(sellingPrice, 'custom');
                   setStep('photo');
                 }}
-                className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#D76B7F] text-sm font-bold text-white shadow-[0_8px_20px_-8px_rgba(215,107,127,0.75)] transition hover:bg-[#BE566A] active:scale-[0.99]"
+                className={`mt-3.5 flex h-12 w-full items-center justify-center gap-2 rounded-full text-sm font-bold transition ${
+                  sellingPrice <= 0
+                    ? 'cursor-not-allowed bg-[#EFE1D6] text-[#9E8490]'
+                    : 'bg-[#D76B7F] text-white shadow-[0_8px_20px_-8px_rgba(215,107,127,0.75)] hover:bg-[#BE566A] active:scale-[0.99]'
+                }`}
               >
                 <span>{isMy ? 'ဒီဈေးနဲ့ ဆက်မယ်' : 'Use this price'}</span>
                 <ArrowRight className="h-4 w-4" />
