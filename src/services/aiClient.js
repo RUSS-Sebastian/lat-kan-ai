@@ -5,14 +5,15 @@ import {
   SELLER_SKILLS,
 } from '../data/discoverCatalog.js';
 
-const AI_TIMEOUT_MS = 12000;
+const AI_TIMEOUT_MS = 20000;
 
 /**
  * Stage 1 AI Client with guaranteed Offline Fallback.
- * Online (Vercel /api/ai + GEMINI_API_KEY) -> live Gemini 2.5 Flash.
- * Offline, slow village network (>8.5s), or no API key -> deterministic Offline Village Guide.
+ * Online (Vercel /api/ai + GEMINI_API_KEY) -> live Gemini 3.5 Flash-Lite.
+ * Offline, slow village network (>20s), or no API key -> deterministic Offline Village Guide.
  */
 export async function fetchDiscoverIdeas({
+  lang = 'my',
   categoryId = '',
   resources = [],
   skills = [],
@@ -60,6 +61,7 @@ export async function fetchDiscoverIdeas({
       signal: controller.signal,
       body: JSON.stringify({
         action: 'discover',
+        lang,
         resources: categoryName ? [categoryName, ...resourceNames] : resourceNames,
         skills: skillNames,
         customNote,

@@ -1,19 +1,14 @@
 /**
  * Vercel Serverless Function: POST /api/ai
  *
- * SECURITY:
+ * SECURITY & PERFORMANCE:
  * - Reads GEMINI_API_KEY strictly from server environment variables (never exposed to browser/GitHub).
- * - Validates and bounds incoming payload sizes to prevent abuse.
- * - Returns clean { ok: false, fallback: true } on missing key or upstream failure so the
- *   client seamlessly activates its Offline Fallback Engine with zero user-facing crash.
+ * - Uses `gemini-3.5-flash-lite` with `thinkingLevel: "MINIMAL"` and single-language compact JSON
+ *   so responses finish in ~2-4 seconds even for Myanmar Unicode.
+ * - Returns clean { ok: false, fallback: true } on failure so client seamlessly uses Offline Guide.
  */
 
-const MODEL_CANDIDATES = [
-  process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
-  'gemini-3.5-flash',
-  'gemini-3-flash-preview',
-  'gemini-2.5-flash',
-].filter((v, i, arr) => v && arr.indexOf(v) === i);
+const PRIMARY_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 
 function extractJsonObject(rawText) {
   const cleaned = String(rawText || '')
@@ -34,14 +29,16 @@ function extractJsonObject(rawText) {
   }
 }
 
-async function callSingleGeminiModel(apiKey, modelName, promptText) {
+async function callGeminiJson(apiKey, promptText) {
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-    modelName
+    PRIMARY_MODEL
   )}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
   const generationConfig = {
-    temperature: 0.5,
+    temperature: 0.4,
+    maxOutputTokens: 1200,
     responseMimeType: 'application/json',
+    thinkingConfig: { thinkingLevel: 'MINIMAL' },
   };
 
   const response = await fetch(endpoint, {
@@ -62,7 +59,7 @@ async function callSingleGeminiModel(apiKey, modelName, promptText) {
       // Ignore non-JSON error bodies
     }
     throw new Error(
-      `Gemini ${modelName} HTTP ${response.status}${detail ? `: ${detail.slice(0, 140)}` : ''}`
+      `Gemini ${PRIMARY_MODEL} HTTP ${response.status}${detail ? `: ${detail.slice(0, 160)}` : ''}`
     );
   }
 
@@ -75,95 +72,99 @@ async function callSingleGeminiModel(apiKey, modelName, promptText) {
     .trim();
 
   if (!rawText) {
-    throw new Error(`Empty response from ${modelName}`);
+    throw new Error(`Empty response from ${PRIMARY_MODEL}`);
   }
 
-  return { parsed: extractJsonObject(rawText), modelUsed: modelName };
-}
-
-async function callGeminiJson(apiKey, promptText) {
-  const errors = [];
-  for (const modelName of MODEL_CANDIDATES) {
-    try {
-      return await callSingleGeminiModel(apiKey, modelName, promptText);
-    } catch (err) {
-      errors.push(err?.message || String(err));
-    }
-  }
-  throw new Error(errors.join(' | '));
+  return { parsed: extractJsonObject(rawText), modelUsed: PRIMARY_MODEL };
 }
 
 function buildDiscoverPrompt({
+  lang = 'my',
   resources,
   skills,
-  timeAvailable,
   customNote,
   customSkill,
   skillLevel,
 }) {
+  const isMy = lang !== 'en';
   const resText = (resources || []).slice(0, 5).join(', ') || 'local rural produce';
   const combinedSkills = [
     ...(Array.isArray(skills) ? skills.slice(0, 3) : []),
-    ...(customSkill ? [String(customSkill).slice(0, 240)] : []),
+    ...(customSkill ? [String(customSkill).slice(0, 200)] : []),
   ];
   const skillText = [...new Set(combinedSkills)].join(', ') || 'home cooking or crafts';
-  const timeText = timeAvailable || 'flexible';
-  const noteText = (customNote || '').slice(0, 240);
+  const noteText = (customNote || '').slice(0, 200);
   const levelGuide =
     skillLevel === 'starter'
-      ? 'Beginner / wants simple, low-capital starter items that need no expensive machines'
+      ? 'Beginner (simple, low-capital, no expensive machines)'
       : skillLevel === 'experienced'
-        ? 'Experienced / comfortable making neatly finished, higher-value, gift-ready items'
-        : 'Mixed comfort level';
+        ? 'Experienced (neatly finished, higher-value gift quality)'
+        : 'Practical starter';
 
-  return `You are Lat-Kan AI, a respectful livelihood assistant for rural Myanmar women micro-sellers.
-Suggest 3 realistic, safe, concrete home products she can make and sell locally or online.
+  const langRule = isMy
+    ? 'Write ALL text fields strictly in plain, warm everyday Myanmar Unicode (Burmese). Do NOT use English words like FB, Viber, ml, or MMK — use ကျပ်သား, ဘူးသေး, ထုပ်, ဇွန်း.'
+    : 'Write ALL text fields strictly in plain, concise English using Myanmar local portions (e.g. ticals, small jar, pack).';
 
-Seller Inputs:
-- Local resources: ${resText}
-- Skills: ${skillText}
-- Comfort / experience level: ${levelGuide}
-- Daily available time (around household care): ${timeText}
-- Extra note: ${noteText || 'none'}
-
-Rules:
-- Keep Burmese (Myanmar Unicode) natural, warm, plain, and short (NO English words like FB/Viber/ml/MMK inside Burmese strings; use ကျပ်သား / ဘူးသေး / ထုပ်).
-- ONE concrete product per card (avoid slash combos like "A / B").
-- DO NOT invent fixed MMK selling prices! Local ingredient & fuel costs fluctuate — instead provide "capitalTier" ("low" or "medium"), honest "extraNeedsMy" (mention if no machine is needed or if a grinder/oven is required), honest "prepTimeMy" (include curing/soaking days if any), "shelfLifeMy", "unitGuideMy" (local Myanmar weight/portion), and "costChecklistMy" (3–5 items to include in her batch cost).
-- Never invent fake statistics or make medical/health claims.
-- "unit" MUST be one of: "pack", "jar", "viss", "piece".
-
-Return STRICT JSON matching this exact shape:
-{
+  const example = isMy
+    ? `{
   "ideas": [
     {
-      "id": "short-slug",
-      "nameMy": "Single concrete Burmese product name",
-      "nameEn": "Single concrete English product name",
-      "unit": "pack",
+      "id": "coconut-soap",
+      "name": "သဘာဝ အုန်းဆီဆပ်ပြာခဲ",
+      "unit": "piece",
       "capitalTier": "low",
-      "unitGuideMy": "၁ ထုပ် (၁၀ ကျပ်သားခန့်)",
-      "unitGuideEn": "1 pack (~10 ticals)",
-      "prepTimeMy": "၁ နာရီ",
-      "prepTimeEn": "~1 hour",
-      "shelfLifeMy": "၂ ပတ်ခံ",
-      "shelfLifeEn": "Keeps 2 wks",
-      "extraNeedsMy": "ထန်းလျက်၊ လေလုံအိတ် (စက်မလို)",
-      "extraNeedsEn": "Jaggery, sealed bags (no machine)",
-      "costChecklistMy": ["မြေပဲ", "ထန်းလျက်", "ထင်း/မီး", "လေလုံအိတ်"],
-      "costChecklistEn": ["Peanuts", "Jaggery", "Fuel", "Sealed bags"],
-      "typicalBatchCount": 5,
+      "unitGuide": "၁ ခဲ (၅ ကျပ်သားခန့်)",
+      "prepTime": "၁ နာရီ",
+      "shelfLife": "၆ လခံ",
+      "extraNeeds": "ဆပ်ပြာခွက်ပုံစံ၊ အိတ်သန့် (စက်မလို)",
+      "costChecklist": ["အုန်းဆီ", "ဆပ်ပြာအခြေခံ", "ထုပ်ပိုးအိတ်"],
+      "typicalBatchCount": 6,
       "zeroCashFriendly": false,
       "prepMinutes": 60,
-      "batchRatioMy": "၅ ထုပ်စာ — မြေပဲ ၃၀ ကျပ်သား • ထန်းလျက် ၂၀ ကျပ်သား • အိတ် ၅ အိတ်",
-      "batchRatioEn": "For 5 packs — 30 ticals peanuts • 20 ticals jaggery • 5 bags",
-      "stepsMy": ["Step 1 Burmese", "Step 2 Burmese", "Step 3 Burmese"],
-      "stepsEn": ["Step 1 English", "Step 2 English", "Step 3 English"],
-      "packagingTipMy": "1 short Burmese packaging/hygiene tip",
-      "packagingTipEn": "1 short English packaging/hygiene tip"
+      "batchRatio": "၆ ခဲစာ — အုန်းဆီ ၂၀ ကျပ်သား • ဆပ်ပြာအခြေခံ ၃၀ ကျပ်သား • ပုံစံခွက် ၆ ခု",
+      "steps": ["အဆင့် ၁ တိုတို", "အဆင့် ၂ တိုတို", "အဆင့် ၃ တိုတို"],
+      "packagingTip": "တိုတို ထုပ်ပိုးနည်း ၁ ကြောင်း"
+    }
+  ]
+}`
+    : `{
+  "ideas": [
+    {
+      "id": "coconut-soap",
+      "name": "Natural Coconut Oil Soap Bar",
+      "unit": "piece",
+      "capitalTier": "low",
+      "unitGuide": "1 bar (~5 ticals)",
+      "prepTime": "~1 hour",
+      "shelfLife": "Keeps 6 mos",
+      "extraNeeds": "Soap mold, clean wrap (no machine)",
+      "costChecklist": ["Coconut oil", "Soap base", "Clean wrap"],
+      "typicalBatchCount": 6,
+      "zeroCashFriendly": false,
+      "prepMinutes": 60,
+      "batchRatio": "For 6 bars — 20 ticals coconut oil • 30 ticals soap base • 6 molds",
+      "steps": ["Short step 1", "Short step 2", "Short step 3"],
+      "packagingTip": "1 short hygiene/packing tip"
     }
   ]
 }`;
+
+  return `You are Lat-Kan AI, a livelihood helper for rural Myanmar women micro-sellers.
+Suggest 3 realistic, safe, concrete home products tailored directly to these inputs:
+- Resources: ${resText}
+- Skill / voice request: ${skillText}
+- Level: ${levelGuide}
+- Extra item note: ${noteText || 'none'}
+
+Rules:
+- ${langRule}
+- ONE concrete product per card (no "A / B" combos). Keep every line ultra-short and scannable.
+- NEVER include fixed MMK prices.
+- "unit" must be one of: "pack", "jar", "viss", "piece". "capitalTier" must be "low" or "medium".
+- Always honor the seller's specific voice/skill request directly.
+
+Return STRICT JSON matching this exact shape (3 items in "ideas"):
+${example}`;
 }
 
 export default async function handler(req, res) {
@@ -198,50 +199,61 @@ export default async function handler(req, res) {
         });
       }
 
-      // Normalize fields so UI never crashes on missing optional properties
-      const sanitized = ideas.map((item, idx) => ({
-        id: String(item.id || `ai-idea-${idx + 1}`),
-        nameMy: String(item.nameMy || item.nameEn || 'အိမ်လုပ်ထုတ်ကုန်'),
-        nameEn: String(item.nameEn || item.nameMy || 'Homemade Product'),
-        unit: ['pack', 'jar', 'viss', 'piece'].includes(item.unit) ? item.unit : 'pack',
-        capitalTier: item.capitalTier === 'medium' ? 'medium' : 'low',
-        unitGuideMy: String(item.unitGuideMy || '၁ ထုပ် (၁၀ ကျပ်သားခန့်)'),
-        unitGuideEn: String(item.unitGuideEn || '1 pack'),
-        prepTimeMy: String(item.prepTimeMy || '၁ နာရီ'),
-        prepTimeEn: String(item.prepTimeEn || '~1 hour'),
-        shelfLifeMy: String(item.shelfLifeMy || 'ရက်ရှည်ခံ'),
-        shelfLifeEn: String(item.shelfLifeEn || 'Keeps well'),
-        extraNeedsMy: String(item.extraNeedsMy || 'သန့်ရှင်းသော အိတ်/ဘူး'),
-        extraNeedsEn: String(item.extraNeedsEn || 'Clean bags or jars'),
-        costChecklistMy: Array.isArray(item.costChecklistMy)
-          ? item.costChecklistMy.slice(0, 5).map(String)
-          : ['ကုန်ကြမ်း', 'ထင်း/ဆီ', 'ထုပ်ပိုးအိတ်'],
-        costChecklistEn: Array.isArray(item.costChecklistEn)
-          ? item.costChecklistEn.slice(0, 5).map(String)
-          : ['Ingredients', 'Fuel/oil', 'Packaging'],
-        typicalBatchCount:
-          Number.isFinite(Number(item.typicalBatchCount)) && Number(item.typicalBatchCount) > 0
-            ? Math.min(20, Math.max(1, Math.round(Number(item.typicalBatchCount))))
-            : 5,
-        zeroCashFriendly: Boolean(item.zeroCashFriendly),
-        prepMinutes:
-          Number.isFinite(Number(item.prepMinutes)) && Number(item.prepMinutes) > 0
-            ? Math.round(Number(item.prepMinutes))
-            : 60,
-        batchRatioMy: String(item.batchRatioMy || ''),
-        batchRatioEn: String(item.batchRatioEn || ''),
-        stepsMy: Array.isArray(item.stepsMy) ? item.stepsMy.slice(0, 3).map(String) : [],
-        stepsEn: Array.isArray(item.stepsEn) ? item.stepsEn.slice(0, 3).map(String) : [],
-        packagingTipMy: String(item.packagingTipMy || ''),
-        packagingTipEn: String(item.packagingTipEn || ''),
-      }));
+      // Mirror single-language AI fields onto *My and *En so UI renders safely in either toggle
+      const sanitized = ideas.map((item, idx) => {
+        const name = String(item.name || item.nameMy || item.nameEn || 'အိမ်လုပ်ထုတ်ကုန်');
+        const unitGuide = String(item.unitGuide || item.unitGuideMy || '၁ ထုပ်');
+        const prepTime = String(item.prepTime || item.prepTimeMy || '၁ နာရီ');
+        const shelfLife = String(item.shelfLife || item.shelfLifeMy || 'ရက်ရှည်ခံ');
+        const extraNeeds = String(item.extraNeeds || item.extraNeedsMy || 'သန့်ရှင်းသော အိတ်/ဘူး');
+        const batchRatio = String(item.batchRatio || item.batchRatioMy || '');
+        const packagingTip = String(item.packagingTip || item.packagingTipMy || '');
+        const costChecklist = Array.isArray(item.costChecklist || item.costChecklistMy)
+          ? (item.costChecklist || item.costChecklistMy).slice(0, 5).map(String)
+          : ['ကုန်ကြမ်း', 'ထင်း/ဆီ', 'ထုပ်ပိုးအိတ်'];
+        const steps = Array.isArray(item.steps || item.stepsMy)
+          ? (item.steps || item.stepsMy).slice(0, 3).map(String)
+          : [];
+
+        return {
+          id: String(item.id || `ai-idea-${idx + 1}`),
+          nameMy: name,
+          nameEn: name,
+          unit: ['pack', 'jar', 'viss', 'piece'].includes(item.unit) ? item.unit : 'pack',
+          capitalTier: item.capitalTier === 'medium' ? 'medium' : 'low',
+          unitGuideMy: unitGuide,
+          unitGuideEn: unitGuide,
+          prepTimeMy: prepTime,
+          prepTimeEn: prepTime,
+          shelfLifeMy: shelfLife,
+          shelfLifeEn: shelfLife,
+          extraNeedsMy: extraNeeds,
+          extraNeedsEn: extraNeeds,
+          costChecklistMy: costChecklist,
+          costChecklistEn: costChecklist,
+          typicalBatchCount:
+            Number.isFinite(Number(item.typicalBatchCount)) && Number(item.typicalBatchCount) > 0
+              ? Math.min(20, Math.max(1, Math.round(Number(item.typicalBatchCount))))
+              : 5,
+          zeroCashFriendly: Boolean(item.zeroCashFriendly),
+          prepMinutes:
+            Number.isFinite(Number(item.prepMinutes)) && Number(item.prepMinutes) > 0
+              ? Math.round(Number(item.prepMinutes))
+              : 60,
+          batchRatioMy: batchRatio,
+          batchRatioEn: batchRatio,
+          stepsMy: steps,
+          stepsEn: steps,
+          packagingTipMy: packagingTip,
+          packagingTipEn: packagingTip,
+        };
+      });
 
       return res.status(200).json({ ok: true, mode: 'ai', model: modelUsed, ideas: sanitized });
     }
 
     return res.status(400).json({ ok: false, fallback: true, error: 'Unsupported action' });
   } catch (err) {
-    // Strip any accidental key fragments before returning safe diagnostic text
     const safeReason = String(err?.message || 'Unknown upstream error')
       .replace(/AIza[0-9A-Za-z_-]{10,}/g, '[REDACTED]')
       .slice(0, 300);

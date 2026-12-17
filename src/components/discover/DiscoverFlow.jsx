@@ -97,6 +97,7 @@ export default function DiscoverFlow({ lang, isOnline, onSelectProduct }) {
     setLoading(true);
     try {
       const result = await fetchDiscoverIdeas({
+        lang,
         categoryId: categoryId || '',
         resources: itemId ? [itemId] : [],
         skills: skillId ? [skillId] : [],
