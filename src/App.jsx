@@ -436,7 +436,7 @@ export default function App() {
             lang={lang}
             order={buyerPreviewOrder}
             onOpenSellerLedger={() => {
-              if (window.location.hash.includes('order=')) {
+              if (window.location.hash.startsWith('#o')) {
                 window.history.replaceState(null, '', window.location.pathname);
               }
               setScreen('sell');

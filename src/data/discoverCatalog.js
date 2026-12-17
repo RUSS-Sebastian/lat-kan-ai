@@ -1472,6 +1472,11 @@ const VILLAGE_IDEA_BANK = [
   },
 ];
 
+export function findCatalogProductById(id) {
+  if (!id) return null;
+  return VILLAGE_IDEA_BANK.find((item) => item.id === id) || null;
+}
+
 /**
  * Deterministic Researched Matcher:
  * Scores every curated product against the chosen item, category, skill,

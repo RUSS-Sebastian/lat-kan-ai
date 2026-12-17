@@ -188,34 +188,34 @@ export async function renderSellingPosterPng({
   ctx.textAlign = 'left';
   ctx.fillText(priceText, pillX + 36, pillY + 57);
 
-  // 5. Bottom Details Left Column + Scannable Order QR Right Column
+  // 5. Bottom Details Left Column + Large Sharp Scannable Order QR Right Column
   const detailsTop = 876;
-  const leftMaxW = 600;
+  const leftMaxW = 530;
 
   ctx.fillStyle = '#2A141F';
-  ctx.font = `800 44px ${fontStack}`;
+  ctx.font = `800 42px ${fontStack}`;
   ctx.textAlign = 'left';
   const titleLines = wrapText(ctx, productName, leftMaxW, 2);
   titleLines.forEach((line, idx) => {
-    ctx.fillText(line, 86, detailsTop + idx * 58);
+    ctx.fillText(line, 86, detailsTop + idx * 54);
   });
 
-  const afterTitleY = detailsTop + titleLines.length * 58 + 14;
+  const afterTitleY = detailsTop + titleLines.length * 54 + 16;
 
   // Portion / Unit Guide
   if (unitGuide) {
     ctx.fillStyle = '#6B4F5C';
-    ctx.font = `600 28px ${fontStack}`;
+    ctx.font = `600 26px ${fontStack}`;
     ctx.fillText(unitGuide, 86, afterTitleY);
   }
 
   // Care-Time Pickup Window Pill
-  const pickupY = afterTitleY + 42;
+  const pickupY = afterTitleY + 38;
   const pickupLabel = `${isMy ? 'ယူနိုင်ချိန်' : 'Pickup'} • ${pickupWindow}`;
-  ctx.font = `700 26px ${fontStack}`;
-  const pickupW = Math.min(leftMaxW, ctx.measureText(pickupLabel).width + 48);
+  ctx.font = `700 24px ${fontStack}`;
+  const pickupW = Math.min(leftMaxW, ctx.measureText(pickupLabel).width + 44);
 
-  drawRoundedRect(ctx, 86, pickupY, pickupW, 56, 18);
+  drawRoundedRect(ctx, 86, pickupY, pickupW, 54, 18);
   ctx.fillStyle = '#FDF7F4';
   ctx.fill();
   ctx.strokeStyle = '#E27D86';
@@ -223,13 +223,13 @@ export async function renderSellingPosterPng({
   ctx.stroke();
 
   ctx.fillStyle = '#62183A';
-  ctx.fillText(pickupLabel, 110, pickupY + 37);
+  ctx.fillText(pickupLabel, 108, pickupY + 35);
 
   // Optional Public Phone (OFF by default for safety)
   if (showPhonePublicly && contactPhone.trim()) {
     ctx.fillStyle = '#2A141F';
-    ctx.font = `700 26px ${fontStack}`;
-    ctx.fillText(`Tel: ${contactPhone.trim()}`, 86, pickupY + 104);
+    ctx.font = `700 25px ${fontStack}`;
+    ctx.fillText(`Tel: ${contactPhone.trim()}`, 86, pickupY + 98);
   }
 
   // Subtle Privacy-Checked Footer Mark
@@ -238,37 +238,42 @@ export async function renderSellingPosterPng({
   ctx.fillText(
     isMy ? 'နေရပ်တည်နေရာ စစ်ဆေးဖျက်ပြီး' : 'Location metadata stripped (0 bytes EXIF)',
     86,
-    H - 92
+    H - 88
   );
 
-  // 6. Scannable Stateless Order QR Card (Bottom-Right)
-  const qrBoxSize = 264;
-  const qrBoxX = W - 86 - qrBoxSize;
-  const qrBoxY = 860;
+  // 6. Large, High-Contrast Pure Black-on-White Scannable Order QR (Bottom-Right)
+  const qrBoxW = 356;
+  const qrBoxH = 408;
+  const qrBoxX = W - 82 - qrBoxW;
+  const qrBoxY = 852;
 
-  drawRoundedRect(ctx, qrBoxX, qrBoxY, qrBoxSize, qrBoxSize + 66, 26);
-  ctx.fillStyle = '#FDF7F4';
+  drawRoundedRect(ctx, qrBoxX, qrBoxY, qrBoxW, qrBoxH, 26);
+  ctx.fillStyle = '#FFFFFF';
   ctx.fill();
-  ctx.strokeStyle = '#E8DCD5';
-  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = '#62183A';
+  ctx.lineWidth = 3;
   ctx.stroke();
 
   if (qrDataUrl) {
     try {
       const qrImg = await loadImage(qrDataUrl);
-      ctx.drawImage(qrImg, qrBoxX + 18, qrBoxY + 18, qrBoxSize - 36, qrBoxSize - 36);
+      // Disable image smoothing so QR modules stay razor-sharp with zero blur
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(qrImg, qrBoxX + 14, qrBoxY + 14, qrBoxW - 28, qrBoxW - 28);
+      ctx.restore();
     } catch {
       // Skip if QR fails
     }
   }
 
   ctx.fillStyle = '#62183A';
-  ctx.font = `700 22px ${fontStack}`;
+  ctx.font = `700 23px ${fontStack}`;
   ctx.textAlign = 'center';
   ctx.fillText(
     isMy ? 'စကင်ဖတ်ပြီး အမြန်မှာမယ်' : 'Scan to Quick-Order',
-    qrBoxX + qrBoxSize / 2,
-    qrBoxY + qrBoxSize + 36
+    qrBoxX + qrBoxW / 2,
+    qrBoxY + qrBoxW + 24
   );
 
   return canvas.toDataURL('image/png');

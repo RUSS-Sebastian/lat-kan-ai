@@ -274,10 +274,12 @@ export default function CreateFlow({
 
     try {
       const nextOrderUrl = buildOrderShareUrl({
+        productId: selectedProduct?.id || '',
         nameMy: activeName,
         nameEn: activeName,
         unitGuideMy: unitGuide,
         priceMmk: sellingPrice,
+        pickupId,
         pickupWindowMy: pickupText,
         sellerName,
         contactPhone,

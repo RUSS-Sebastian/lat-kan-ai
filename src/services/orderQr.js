@@ -1,13 +1,36 @@
 import QRCode from 'qrcode';
+import { findCatalogProductById } from '../data/discoverCatalog.js';
 
 /**
- * Stateless Order QR Payload Encoder/Decoder (`#order=...`).
+ * Ultra-Compact Stateless Order QR Encoder/Decoder (`#o=...`).
  *
- * WHY STATELESS:
- * - Zero backend database required ($0 hosting cost, works offline to generate).
- * - Scanning the QR on any phone camera opens the live website directly to
- *   a pre-filled Buyer Quick-Order Card with product, unit, price, and pickup window.
+ * WHY ULTRA-COMPACT:
+ * - Long Burmese UTF-8 JSON URLs create dense 65x65 QR codes that blur on small
+ *   screens or after Facebook/Viber photo compression.
+ * - Encoding short ASCII catalog IDs + 1-letter pickup codes (`m`/`a`/`e`) shrinks
+ *   the URL from ~310 chars down to ~65-95 chars -> large, chunky Version 4 QR
+ *   squares that scan instantly even on low-end Android cameras.
  */
+
+const PICKUP_CODE_MAP = {
+  morning: { code: 'm', my: 'မနက် ၇–၁၀ နာရီ', en: 'Morning 7–10 AM' },
+  afternoon: { code: 'a', my: 'နေ့လယ် ၁–၄ နာရီ', en: 'Afternoon 1–4 PM' },
+  evening: { code: 'e', my: 'ညနေ ၅–၇ နာရီ', en: 'Evening 5–7 PM' },
+};
+
+function pickupIdToCode(pickupId, pickupWindowMy = '') {
+  if (PICKUP_CODE_MAP[pickupId]) return PICKUP_CODE_MAP[pickupId].code;
+  if (pickupWindowMy.includes('မနက်') || /morning/i.test(pickupWindowMy)) return 'm';
+  if (pickupWindowMy.includes('နေ့လယ်') || /afternoon/i.test(pickupWindowMy)) return 'a';
+  return 'e';
+}
+
+function pickupCodeToLabel(code, lang = 'my') {
+  const entry =
+    Object.values(PICKUP_CODE_MAP).find((v) => v.code === code) ||
+    PICKUP_CODE_MAP.evening;
+  return lang === 'en' ? entry.en : entry.my;
+}
 
 function toBase64Url(str) {
   const bytes = new TextEncoder().encode(str);
@@ -30,61 +53,131 @@ function fromBase64Url(encoded) {
 }
 
 export function buildOrderShareUrl({
-  nameMy,
-  nameEn,
-  unitGuideMy,
-  priceMmk,
-  pickupWindowMy,
+  productId = '',
+  nameMy = '',
+  nameEn = '',
+  unitGuideMy = '',
+  priceMmk = 3000,
+  pickupId = 'evening',
+  pickupWindowMy = '',
   sellerName = '',
   contactPhone = '',
 }) {
-  const payload = {
-    n: (nameMy || nameEn || 'အိမ်လုပ်ထုတ်ကုန်').slice(0, 60),
-    u: (unitGuideMy || '၁ ထုပ်').slice(0, 32),
-    p: Math.max(500, Math.round(Number(priceMmk) || 3000)),
-    w: (pickupWindowMy || 'ညနေ ၅–၇').slice(0, 30),
-    s: (sellerName || '').trim().slice(0, 30),
-    c: (contactPhone || '').replace(/[^\d+ -]/g, '').trim().slice(0, 20),
-  };
-
-  const encoded = toBase64Url(JSON.stringify(payload));
+  const price = Math.max(500, Math.round(Number(priceMmk) || 3000));
+  const wCode = pickupIdToCode(pickupId, pickupWindowMy);
+  const seller = (sellerName || '').trim().slice(0, 20);
+  const phone = (contactPhone || '').replace(/[^\d+]/g, '').slice(0, 15);
   const base =
     typeof window !== 'undefined'
       ? `${window.location.origin}${window.location.pathname}`
       : 'https://lat-kan-ai.vercel.app/';
 
-  return `${base}#order=${encoded}`;
+  // Ultra-short ASCII hash when product exists in catalog (and name wasn't heavily customized)
+  const catalogMatch = findCatalogProductById(productId);
+  const cleanName = (nameMy || nameEn || '').trim();
+  const isCatalogName =
+    catalogMatch &&
+    (!cleanName || cleanName === catalogMatch.nameMy || cleanName === catalogMatch.nameEn);
+
+  if (isCatalogName) {
+    // Format: #o=id.price.w[.phone][.b64seller]  (~65 chars total!)
+    const parts = [catalogMatch.id, String(price), wCode];
+    if (phone || seller) {
+      parts.push(phone);
+      if (seller) parts.push(toBase64Url(seller));
+    }
+    return `${base}#o=${parts.join('.')}`;
+  }
+
+  // Compact custom format for voice/AI products
+  const compact = [
+    cleanName.slice(0, 40) || 'အိမ်လုပ်ထုတ်ကုန်',
+    (unitGuideMy || '၁ ထုပ်').slice(0, 22),
+    String(price),
+    wCode,
+    phone,
+    seller,
+  ].join('|');
+
+  return `${base}#oc=${toBase64Url(compact)}`;
 }
 
-export function parseOrderFromHash(hashString) {
-  if (!hashString || !hashString.includes('order=')) return null;
-  try {
-    const match = hashString.match(/order=([A-Za-z0-9_-]+)/);
-    if (!match?.[1]) return null;
-    const raw = fromBase64Url(match[1]);
-    const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object' || !parsed.n) return null;
+export function parseOrderFromHash(hashString, lang = 'my') {
+  if (!hashString) return null;
 
-    return {
-      productName: String(parsed.n),
-      unitGuide: String(parsed.u || '၁ ထုပ်'),
-      priceMmk: Math.max(500, Number(parsed.p) || 3000),
-      pickupWindow: String(parsed.w || 'ညနေ ၅–၇'),
-      sellerName: String(parsed.s || ''),
-      contactPhone: String(parsed.c || ''),
-    };
-  } catch {
-    return null;
+  // 1. Ultra-compact catalog QR format: #o=id.price.w[.phone][.b64seller]
+  const shortMatch = hashString.match(/#o=([^&]+)/);
+  if (shortMatch?.[1]) {
+    try {
+      const [id, priceStr, wCode, phone = '', b64Seller = ''] = shortMatch[1].split('.');
+      const prod = findCatalogProductById(id);
+      if (!prod) return null;
+      const sellerName = b64Seller ? fromBase64Url(b64Seller) : '';
+      return {
+        productName: lang === 'en' ? prod.nameEn : prod.nameMy,
+        productNameMy: prod.nameMy,
+        productNameEn: prod.nameEn,
+        unitGuide: lang === 'en' ? prod.unitGuideEn : prod.unitGuideMy,
+        priceMmk: Math.max(500, Number(priceStr) || 3000),
+        pickupWindow: pickupCodeToLabel(wCode, lang),
+        sellerName,
+        contactPhone: phone,
+      };
+    } catch {
+      return null;
+    }
   }
+
+  // 2. Compact custom QR format: #oc=base64url(name|unit|price|w|phone|seller)
+  const customMatch = hashString.match(/#oc=([A-Za-z0-9_-]+)/);
+  if (customMatch?.[1]) {
+    try {
+      const [name, unit, priceStr, wCode, phone = '', seller = ''] = fromBase64Url(
+        customMatch[1]
+      ).split('|');
+      if (!name) return null;
+      return {
+        productName: name,
+        unitGuide: unit || '၁ ထုပ်',
+        priceMmk: Math.max(500, Number(priceStr) || 3000),
+        pickupWindow: pickupCodeToLabel(wCode, lang),
+        sellerName: seller,
+        contactPhone: phone,
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  // 3. Backwards-compatible legacy format: #order=...
+  const legacyMatch = hashString.match(/order=([A-Za-z0-9_-]+)/);
+  if (legacyMatch?.[1]) {
+    try {
+      const parsed = JSON.parse(fromBase64Url(legacyMatch[1]));
+      if (!parsed?.n) return null;
+      return {
+        productName: String(parsed.n),
+        unitGuide: String(parsed.u || '၁ ထုပ်'),
+        priceMmk: Math.max(500, Number(parsed.p) || 3000),
+        pickupWindow: String(parsed.w || 'ညနေ ၅–၇ နာရီ'),
+        sellerName: String(parsed.s || ''),
+        contactPhone: String(parsed.c || ''),
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  return null;
 }
 
 export async function generateOrderQrDataUrl(orderUrl) {
   return QRCode.toDataURL(orderUrl, {
-    width: 320,
-    margin: 2,
-    errorCorrectionLevel: 'M',
+    width: 640,
+    margin: 3,
+    errorCorrectionLevel: 'L',
     color: {
-      dark: '#62183A',
+      dark: '#000000',
       light: '#FFFFFF',
     },
   });
