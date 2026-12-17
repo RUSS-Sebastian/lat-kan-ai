@@ -5,9 +5,9 @@
 @layer base {
   html {
     font-family: 'Noto Sans Myanmar', 'Myanmar Text', Pyidaungsu, system-ui, -apple-system, sans-serif;
-    line-height: 1.6;
-    background-color: #FAF6F0;
-    color: #1C1917;
+    line-height: 1.65;
+    background-color: #FDF7F4;
+    color: #2A141F;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -15,23 +15,30 @@
   input:focus-visible,
   textarea:focus-visible,
   select:focus-visible {
-    outline: 2px solid #C88A1E;
+    outline: 2px solid #D9822B;
     outline-offset: 2px;
   }
 }
 
-/* Subtle warm Myanmar-silk ambient canvas */
+/* Soft Blush Cream (#FDF7F4) canvas with delicate Royal Plum & Rose ambient warmth */
 .latkan-canvas {
-  background-color: #FAF6F0;
+  background-color: #FDF7F4;
   background-image:
-    radial-gradient(ellipse 80% 35% at 50% 0%, rgba(107, 29, 69, 0.08), transparent 70%),
-    radial-gradient(ellipse 60% 25% at 90% 10%, rgba(217, 155, 38, 0.09), transparent 65%);
+    radial-gradient(ellipse 85% 30% at 50% 0%, rgba(98, 24, 58, 0.08), transparent 72%),
+    radial-gradient(ellipse 55% 26% at 92% 6%, rgba(226, 125, 134, 0.14), transparent 65%),
+    radial-gradient(rgba(98, 24, 58, 0.04) 0.75px, transparent 0.75px);
+  background-size: 100% 100%, 100% 100%, 22px 22px;
 }
 
-/* Delicate handloom woven-diamond motif for hero accent */
+/* Subtle woven dot motif on Royal Plum banner */
 .latkan-weave {
-  background-image: radial-gradient(rgba(255, 253, 247, 0.14) 1px, transparent 1px);
-  background-size: 16px 16px;
+  background-image: radial-gradient(rgba(253, 247, 244, 0.14) 1px, transparent 1px);
+  background-size: 15px 15px;
+}
+
+/* Top brand accent hairline: Royal Plum -> Sunlit Amber -> Soft Rose */
+.latkan-gold-bar {
+  background: linear-gradient(90deg, #62183A 0%, #D9822B 45%, #E27D86 75%, #62183A 100%);
 }
 
 @keyframes fadeUp {

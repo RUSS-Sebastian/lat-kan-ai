@@ -4,15 +4,23 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Brand palette matching the Lat-Kan AI visual identity
+        // Locked Madi Letkan / Lat-Kan AI Brand Theme Palette
         brand: {
-          maroon: '#6B1D45',
-          'maroon-dark': '#4E1331',
-          teal: '#0F766E',
-          'teal-dark': '#115E59',
-          gold: '#D99B26',
-          cream: '#FFFDF7',
-          sand: '#F5EFE2',
+          plum: '#62183A',         // Primary / Brand — Royal Burmese Plum
+          'plum-dark': '#49102A',  // Deep Plum hover
+          amber: '#D9822B',        // Secondary / CTA — Sunlit Golden Amber
+          'amber-dark': '#BE6E1E', // Amber hover
+          rose: '#E27D86',         // Accent / Highlights — Soft Rose Blush
+          cream: '#FDF7F4',        // Base / Background — Blush Cream
+          ink: '#2A141F',          // Typography / Text — Plum Charcoal
+          border: '#E8DCD5',       // Borders & Cards — Almond Rose
+          // Legacy aliases kept mapped cleanly
+          maroon: '#62183A',
+          'maroon-dark': '#49102A',
+          teal: '#0E6B64',
+          'teal-dark': '#0A524C',
+          gold: '#D9822B',
+          sand: '#E8DCD5',
         },
       },
       fontFamily: {

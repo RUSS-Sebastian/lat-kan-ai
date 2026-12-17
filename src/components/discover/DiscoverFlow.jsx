@@ -1,54 +1,49 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
-  ChefHat,
   ChevronDown,
   ChevronRight,
   ChevronUp,
-  Leaf,
+  Clock,
   Loader2,
   Mic,
   MicOff,
   Package,
   RefreshCw,
-  Scissors,
-  Sparkles,
-  Trees,
-  Wheat,
+  Volume2,
 } from 'lucide-react';
-import { LOCAL_RESOURCES, SELLER_SKILLS } from '../../data/discoverCatalog.js';
+import {
+  RESOURCE_CATEGORIES,
+  SELLER_SKILLS,
+} from '../../data/discoverCatalog.js';
 import { fetchDiscoverIdeas } from '../../services/aiClient.js';
+import { speakLabel, stopSpeaking } from '../../services/speechPlayer.js';
 import { useSpeechInput } from '../../hooks/useSpeechInput.js';
 
-const RESOURCE_META = {
-  'peanuts-sesame': { icon: Wheat, tint: 'bg-amber-50 text-amber-800 ring-amber-200/70' },
-  'chilies-veggies': { icon: Leaf, tint: 'bg-emerald-50 text-emerald-800 ring-emerald-200/70' },
-  'coconut-jaggery': { icon: Package, tint: 'bg-orange-50 text-orange-800 ring-orange-200/70' },
-  'bamboo-cotton': { icon: Trees, tint: 'bg-teal-50 text-teal-800 ring-teal-200/70' },
-};
-
-const SKILL_META = {
-  cooking: { icon: ChefHat, tint: 'bg-rose-50 text-brand-maroon ring-rose-200/70' },
-  preserving: { icon: Package, tint: 'bg-amber-50 text-amber-800 ring-amber-200/70' },
-  weaving: { icon: Sparkles, tint: 'bg-teal-50 text-brand-teal ring-teal-200/70' },
-  sewing: { icon: Scissors, tint: 'bg-stone-100 text-stone-700 ring-stone-200/80' },
-};
-
 /**
- * Stage 1 (Discover) — Same Ultra-Simple 2-Tap UX, Elevated Editorial Polish.
- * Step 1: 4 clean resource cards (1 tap -> auto-next)
- * Step 2: 4 clean skill cards (1 tap -> instant 3 ideas)
- * Step 3: 3 crisp product cards with smooth 1-tap handoff
+ * Stage 1 (Discover) — 5-Category Photo-First + Tap-to-Speak Flow.
+ *
+ * ACCESSIBILITY & CLARITY FOR RURAL WOMEN:
+ * - Every category (5) AND every sub-item (18) displays a crisp, locally bundled
+ *   Myanmar photograph (~14-21 KB each, works 100% offline).
+ * - Tapping any category or item immediately pronounces its name in Burmese
+ *   (bundled offline MP3 clips) or English (Web Speech API).
+ * - Each card also includes a clean speaker button so users can listen before choosing.
  */
 export default function DiscoverFlow({ lang, isOnline, onSelectProduct }) {
   const isMy = lang === 'my';
 
-  const [step, setStep] = useState('resource'); // 'resource' | 'skill' | 'results'
-  const [chosenResource, setChosenResource] = useState(null);
-  const [chosenSkill, setChosenSkill] = useState(null);
+  const [step, setStep] = useState('category'); // 'category' | 'item' | 'skill' | 'level' | 'results'
+  const [chosenCategoryId, setChosenCategoryId] = useState(null);
+  const [chosenItemId, setChosenItemId] = useState(null);
+  const [chosenSkillId, setChosenSkillId] = useState(null);
+  const [chosenLevel, setChosenLevel] = useState(''); // 'starter' | 'experienced'
   const [showOther, setShowOther] = useState(false);
   const [customNote, setCustomNote] = useState('');
+  const [showOtherSkill, setShowOtherSkill] = useState(false);
+  const [customSkill, setCustomSkill] = useState('');
+  const [speakingId, setSpeakingId] = useState(null);
 
   const [loading, setLoading] = useState(false);
   const [ideas, setIdeas] = useState([]);
@@ -56,21 +51,58 @@ export default function DiscoverFlow({ lang, isOnline, onSelectProduct }) {
   const [expandedId, setExpandedId] = useState(null);
   const [errorMsg, setErrorMsg] = useState('');
 
+  useEffect(() => {
+    return () => stopSpeaking();
+  }, []);
+
   const speech = useSpeechInput({
     lang,
     onResult: (transcript) => setCustomNote(transcript),
   });
 
-  const runSearch = async ({ resourceId, skillId, note }) => {
+  // Separate voice hook for Step 3 so custom item & custom skill never overwrite each other
+  const skillSpeech = useSpeechInput({
+    lang,
+    onResult: (transcript) => setCustomSkill(transcript),
+  });
+
+  const chosenCategory = RESOURCE_CATEGORIES.find((c) => c.id === chosenCategoryId);
+  const chosenItem = chosenCategory?.items.find((i) => i.id === chosenItemId);
+
+  const triggerSpeak = (obj) => {
+    if (!obj) return;
+    setSpeakingId(obj.id);
+    speakLabel({
+      id: obj.id,
+      textMy: obj.labelMy,
+      textEn: obj.labelEn,
+      lang,
+    });
+    setTimeout(() => {
+      setSpeakingId((curr) => (curr === obj.id ? null : curr));
+    }, 1500);
+  };
+
+  const runSearch = async ({
+    categoryId,
+    itemId,
+    skillId,
+    note,
+    skillText,
+    level,
+  }) => {
     setStep('results');
     setErrorMsg('');
     setExpandedId(null);
     setLoading(true);
     try {
       const result = await fetchDiscoverIdeas({
-        resources: resourceId ? [resourceId] : [],
+        categoryId: categoryId || '',
+        resources: itemId ? [itemId] : [],
         skills: skillId ? [skillId] : [],
         customNote: (note || '').trim(),
+        customSkill: (skillText || '').trim(),
+        skillLevel: level || '',
         isOnline,
       });
       setIdeas(result.ideas || []);
@@ -82,119 +114,237 @@ export default function DiscoverFlow({ lang, isOnline, onSelectProduct }) {
     }
   };
 
-  const handlePickResource = (resourceId) => {
-    setChosenResource(resourceId);
+  const handlePickCategory = (cat) => {
+    triggerSpeak(cat);
+    setChosenCategoryId(cat.id);
+    setChosenItemId(null);
     setShowOther(false);
+    setShowOtherSkill(false);
+    setStep('item');
+  };
+
+  const handlePickItem = (item) => {
+    triggerSpeak(item);
+    setChosenItemId(item.id);
+    setShowOtherSkill(false);
     setStep('skill');
   };
 
   const handlePickSkill = (skillId) => {
-    setChosenSkill(skillId);
+    setChosenSkillId(skillId);
+    setCustomSkill('');
+    setStep('level');
+  };
+
+  const handleSubmitCustomSkill = (e) => {
+    if (e) e.preventDefault();
+    skillSpeech.stopListening();
+    const cleaned = customSkill.trim();
+    if (!cleaned) return;
+    setChosenSkillId(null);
+    setStep('level');
+  };
+
+  const handlePickLevel = (levelId) => {
+    setChosenLevel(levelId);
     runSearch({
-      resourceId: chosenResource,
-      skillId,
+      categoryId: chosenCategoryId,
+      itemId: chosenItemId,
+      skillId: chosenSkillId,
       note: customNote,
+      skillText: customSkill,
+      level: levelId,
     });
   };
 
+  const progressBar = (activeCount) => (
+    <div className="mb-4 flex items-center gap-2" aria-hidden="true">
+      {[1, 2, 3, 4].map((n) => (
+        <span
+          key={n}
+          className={`h-1.5 flex-1 rounded-full transition-all ${
+            n < activeCount
+              ? 'bg-[#62183A]'
+              : n === activeCount
+                ? 'bg-gradient-to-r from-[#62183A] via-[#E27D86] to-[#D9822B]'
+                : 'bg-[#E8DCD5]'
+          }`}
+        />
+      ))}
+    </div>
+  );
+
   // =========================================================================
-  // STEP 1: 4 CLEAN RESOURCE OPTIONS (1 TAP -> NEXT)
+  // STEP 1: 5 PHOTO-FIRST VILLAGE CATEGORIES + TAP-TO-SPEAK
   // =========================================================================
-  if (step === 'resource') {
+  if (step === 'category') {
     return (
       <section className="animate-fade-up pt-1">
-        {/* Sleek 2-Segment Progress Bar */}
-        <div className="mb-4 flex items-center gap-2" aria-label={isMy ? 'အဆင့် ၁ / ၂' : 'Step 1 of 2'}>
-          <span className="h-1.5 flex-1 rounded-full bg-brand-maroon" />
-          <span className="h-1.5 flex-1 rounded-full bg-stone-200/90" />
-        </div>
+        {progressBar(1)}
 
-        <h1 className="text-2xl font-bold tracking-tight text-stone-900">
-          {isMy ? 'အိမ်မှာ ဘာရှိလဲ?' : 'What do you have at home?'}
+        <h1 className="text-2xl font-bold tracking-tight text-[#62183A]">
+          {isMy ? 'အိမ်မှာ ဘာအမျိုးအစား ရှိလဲ?' : 'What category do you have?'}
         </h1>
 
-        <div className="mt-5 space-y-3">
-          {LOCAL_RESOURCES.map((item) => {
-            const meta = RESOURCE_META[item.id] || {
-              icon: Leaf,
-              tint: 'bg-stone-100 text-stone-700 ring-stone-200',
-            };
-            const Icon = meta.icon;
-            return (
+        <div className="mt-4 space-y-2.5">
+          {RESOURCE_CATEGORIES.map((cat) => (
+            <div
+              key={cat.id}
+              className="group flex w-full items-center gap-2 rounded-2xl border border-[#E8DCD5] bg-white p-2.5 pr-3 shadow-[0_3px_14px_-4px_rgba(98,24,58,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D9822B]/75 hover:shadow-[0_10px_22px_-8px_rgba(98,24,58,0.16)]"
+            >
               <button
-                key={item.id}
                 type="button"
-                onClick={() => handlePickResource(item.id)}
-                className="group flex w-full items-center gap-4 rounded-2xl border border-stone-200/80 bg-white/95 px-4 py-4 text-left shadow-[0_2px_12px_-4px_rgba(107,29,69,0.07)] transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-maroon/35 hover:shadow-[0_10px_22px_-8px_rgba(107,29,69,0.14)] active:translate-y-0 active:scale-[0.99]"
+                onClick={() => handlePickCategory(cat)}
+                className="flex min-w-0 flex-1 items-center gap-3.5 text-left active:scale-[0.99]"
               >
-                <div
-                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ring-1 transition-transform duration-200 group-hover:scale-105 ${meta.tint}`}
-                >
-                  <Icon className="h-5 w-5" />
+                <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-[#FDF7F4] ring-1 ring-[#E8DCD5]">
+                  <img
+                    src={cat.image}
+                    alt={isMy ? cat.labelMy : cat.labelEn}
+                    width="56"
+                    height="56"
+                    loading="eager"
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  />
                 </div>
-                <span className="flex-1 text-base font-bold text-stone-900">
-                  {isMy ? item.labelMy : item.labelEn}
-                </span>
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-stone-100 text-stone-400 transition group-hover:bg-brand-maroon/10 group-hover:text-brand-maroon">
-                  <ChevronRight className="h-4 w-4" />
+                <div className="min-w-0 flex-1">
+                  <span className="block text-[15px] font-bold leading-snug text-[#2A141F]">
+                    {isMy ? cat.labelMy : cat.labelEn}
+                  </span>
+                  <span className="mt-0.5 block truncate text-xs text-[#7D626E]">
+                    {isMy ? cat.examplesMy : cat.examplesEn}
+                  </span>
                 </div>
               </button>
-            );
-          })}
+
+              {/* Dedicated Listen Button (lets low-literacy users hear before selecting) */}
+              <button
+                type="button"
+                onClick={() => triggerSpeak(cat)}
+                aria-label={
+                  isMy
+                    ? `${cat.labelMy} အသံနားထောင်ရန်`
+                    : `Listen to ${cat.labelEn}`
+                }
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ring-1 transition ${
+                  speakingId === cat.id
+                    ? 'bg-[#D9822B] text-white ring-[#D9822B]'
+                    : 'bg-[#FDF7F4] text-[#62183A] ring-[#E8DCD5] hover:bg-[#D9822B]/15 hover:text-[#D9822B]'
+                }`}
+              >
+                <Volume2 className="h-4 w-4" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handlePickCategory(cat)}
+                aria-label={isMy ? 'ရွေးချယ်ရန်' : 'Select'}
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FDF7F4] text-[#9E7F8C] ring-1 ring-[#E8DCD5] transition group-hover:bg-[#62183A] group-hover:text-white group-hover:ring-[#62183A]"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+          ))}
         </div>
 
-        {/* Quiet Optional Voice / Other Trigger */}
-        <div className="mt-5">
+        {/* Prominent Voice / Text Card so rural users immediately notice they can speak */}
+        <div className="mt-4">
           {!showOther ? (
             <button
               type="button"
               onClick={() => setShowOther(true)}
-              className="inline-flex items-center gap-2 rounded-xl px-2 py-1.5 text-sm font-medium text-stone-500 transition hover:text-brand-maroon"
+              className="group flex w-full items-center gap-3.5 rounded-2xl border border-[#D9822B]/50 bg-[#FFF9F2] p-3 text-left shadow-[0_3px_14px_-4px_rgba(217,130,43,0.16)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D9822B] hover:shadow-[0_10px_22px_-8px_rgba(217,130,43,0.25)] active:scale-[0.99]"
             >
-              <Mic className="h-4 w-4" />
-              <span>{isMy ? 'အခြားပစ္စည်း (အသံနဲ့ပြော)' : 'Other item (speak or type)'}</span>
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#D9822B] text-white shadow-sm">
+                <Mic className="h-5 w-5" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <span className="block text-[15px] font-bold leading-snug text-[#62183A]">
+                  {isMy
+                    ? 'အခြားပစ္စည်း (အသံနဲ့ပြော / ရေးမယ်)'
+                    : 'Other item (speak or type)'}
+                </span>
+                <span className="mt-0.5 block text-xs text-[#7D626E]">
+                  {isMy
+                    ? 'တိုတိုနဲ့ ရှင်းရှင်း ပြောပေးပါ'
+                    : 'Keep it short and clear'}
+                </span>
+              </div>
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-[#D9822B] ring-1 ring-[#D9822B]/30 transition group-hover:bg-[#D9822B] group-hover:text-white">
+                <ChevronRight className="h-4 w-4" />
+              </div>
             </button>
           ) : (
-            <div className="animate-fade-up rounded-2xl border border-stone-200/90 bg-white p-3.5 shadow-sm">
+            <div className="animate-fade-up rounded-2xl border border-[#D9822B]/50 bg-white p-4 shadow-sm">
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <p className="text-xs font-semibold text-[#62183A]">
+                  {isMy
+                    ? 'တိုတိုနဲ့ ရှင်းရှင်း ပြောပေးပါ (ဥပမာ - မန်ကျည်းသီး)'
+                    : 'Keep it short & clear (e.g., Tamarind, soybeans)'}
+                </p>
+              </div>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={speech.isListening ? speech.stopListening : speech.startListening}
                   aria-label={isMy ? 'အသံနဲ့ပြောမယ်' : 'Speak'}
-                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white shadow-sm transition ${
+                  className={`inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl px-3.5 text-sm font-bold text-white shadow-sm transition ${
                     speech.isListening
-                      ? 'animate-pulse bg-rose-600'
-                      : 'bg-gradient-to-br from-[#6B1D45] to-[#8A2658]'
+                      ? 'animate-pulse bg-[#E27D86]'
+                      : 'bg-[#D9822B] hover:bg-[#BE6E1E]'
                   }`}
                 >
-                  {speech.isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+                  {speech.isListening ? (
+                    <MicOff className="h-4 w-4" />
+                  ) : (
+                    <Mic className="h-4 w-4" />
+                  )}
+                  <span>
+                    {speech.isListening
+                      ? isMy
+                        ? 'ရပ်မယ်'
+                        : 'Stop'
+                      : isMy
+                        ? 'ပြောမယ်'
+                        : 'Speak'}
+                  </span>
                 </button>
                 <input
                   type="text"
                   value={customNote}
                   onChange={(e) => setCustomNote(e.target.value)}
-                  maxLength={80}
-                  placeholder={isMy ? 'ဥပမာ - မန်ကျည်းသီး' : 'e.g., Tamarind'}
-                  className="h-11 flex-1 rounded-xl bg-stone-50 px-3.5 text-sm text-stone-900 ring-1 ring-stone-200 focus:bg-white"
+                  maxLength={160}
+                  placeholder={isMy ? 'ဥပမာ - မန်ကျည်းသီး၊ ပဲပုပ်' : 'e.g., Tamarind, soybeans'}
+                  className="h-11 min-w-0 flex-1 rounded-xl bg-[#FDF7F4] px-3 text-sm text-[#2A141F] ring-1 ring-[#E8DCD5] focus:bg-white"
                 />
                 <button
                   type="button"
                   disabled={!customNote.trim()}
                   onClick={() => {
-                    setChosenResource(null);
+                    speech.stopListening();
+                    setChosenCategoryId(null);
+                    setChosenItemId(null);
                     setStep('skill');
                   }}
-                  className={`flex h-11 items-center rounded-xl px-4 text-sm font-semibold transition ${
+                  aria-label={isMy ? 'ရှေ့ဆက်မယ်' : 'Next'}
+                  className={`flex h-11 shrink-0 items-center rounded-xl px-3.5 text-sm font-semibold transition ${
                     customNote.trim()
-                      ? 'bg-brand-maroon text-white shadow-sm hover:bg-brand-maroon-dark'
-                      : 'cursor-not-allowed bg-stone-200 text-stone-400'
+                      ? 'bg-[#62183A] text-white shadow-sm hover:bg-[#4A112B]'
+                      : 'cursor-not-allowed bg-[#E8DCD5] text-[#9E8490]'
                   }`}
                 >
                   <ArrowRight className="h-4 w-4" />
                 </button>
               </div>
+              {speech.isListening && (
+                <p role="status" className="mt-2.5 text-xs font-medium text-[#62183A]">
+                  {isMy
+                    ? 'နားထောင်နေပါတယ်... တိုတိုလေး ပြောပေးပါ (ပြောပြီးရင် ခဏစောင့်ပါ သို့မဟုတ် ရပ်မယ် နှိပ်ပါ)'
+                    : 'Listening... keep it short (pause when done or tap Stop)'}
+                </p>
+              )}
               {speech.error && (
-                <p role="alert" className="mt-2 text-xs text-amber-700">
+                <p role="alert" className="mt-2 text-xs text-[#D9822B]">
                   {speech.error}
                 </p>
               )}
@@ -206,80 +356,362 @@ export default function DiscoverFlow({ lang, isOnline, onSelectProduct }) {
   }
 
   // =========================================================================
-  // STEP 2: 4 CLEAN SKILL OPTIONS (1 TAP -> INSTANT IDEAS)
+  // STEP 2: SPECIFIC ITEMS WITH RESPECTIVE PHOTOS + TAP-TO-SPEAK
   // =========================================================================
-  if (step === 'skill') {
-    const pickedResourceObj = LOCAL_RESOURCES.find((r) => r.id === chosenResource);
-    const pickedLabel = pickedResourceObj
-      ? isMy
-        ? pickedResourceObj.labelMy
-        : pickedResourceObj.labelEn
-      : customNote;
-
+  if (step === 'item' && chosenCategory) {
     return (
       <section className="animate-fade-up pt-1">
-        {/* Sleek 2-Segment Progress Bar (Both Active) */}
-        <div className="mb-4 flex items-center gap-2" aria-label={isMy ? 'အဆင့် ၂ / ၂' : 'Step 2 of 2'}>
-          <span className="h-1.5 flex-1 rounded-full bg-brand-maroon" />
-          <span className="h-1.5 flex-1 rounded-full bg-brand-maroon" />
-        </div>
+        {progressBar(2)}
 
         <button
           type="button"
-          onClick={() => setStep('resource')}
-          className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-semibold text-stone-600 shadow-sm ring-1 ring-stone-200/80 transition hover:text-brand-maroon"
+          onClick={() => setStep('category')}
+          className="mb-3 inline-flex items-center gap-2 rounded-full bg-white py-1 pl-1.5 pr-3 text-xs font-semibold text-[#62183A] shadow-sm ring-1 ring-[#E8DCD5] transition hover:ring-[#D9822B]"
         >
+          <img
+            src={chosenCategory.image}
+            alt=""
+            className="h-5 w-5 rounded-full object-cover"
+          />
           <ArrowLeft className="h-3.5 w-3.5" />
-          <span>{pickedLabel}</span>
+          <span>{isMy ? chosenCategory.labelMy : chosenCategory.labelEn}</span>
         </button>
 
-        <h1 className="text-2xl font-bold tracking-tight text-stone-900">
-          {isMy ? 'ဘာလုပ်တတ်လဲ?' : 'What can you make?'}
+        <h1 className="text-2xl font-bold tracking-tight text-[#62183A]">
+          {isMy ? 'ဘယ်ပစ္စည်း အဓိကရှိလဲ?' : 'Which item do you have?'}
         </h1>
 
-        <div className="mt-5 space-y-3">
-          {SELLER_SKILLS.map((skill) => {
-            const meta = SKILL_META[skill.id] || {
-              icon: Sparkles,
-              tint: 'bg-stone-100 text-stone-700 ring-stone-200',
-            };
-            const Icon = meta.icon;
-            return (
+        <div className="mt-5 space-y-2.5">
+          {chosenCategory.items.map((item) => (
+            <div
+              key={item.id}
+              className="group flex w-full items-center gap-2 rounded-2xl border border-[#E8DCD5] bg-white p-2.5 pr-3 shadow-[0_3px_14px_-4px_rgba(98,24,58,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D9822B]/80 hover:shadow-[0_10px_22px_-8px_rgba(98,24,58,0.15)]"
+            >
               <button
-                key={skill.id}
                 type="button"
-                onClick={() => handlePickSkill(skill.id)}
-                className="group flex w-full items-center gap-4 rounded-2xl border border-stone-200/80 bg-white/95 px-4 py-4 text-left shadow-[0_2px_12px_-4px_rgba(107,29,69,0.07)] transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-maroon/35 hover:shadow-[0_10px_22px_-8px_rgba(107,29,69,0.14)] active:translate-y-0 active:scale-[0.99]"
+                onClick={() => handlePickItem(item)}
+                className="flex min-w-0 flex-1 items-center gap-3.5 text-left active:scale-[0.99]"
               >
-                <div
-                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ring-1 transition-transform duration-200 group-hover:scale-105 ${meta.tint}`}
-                >
-                  <Icon className="h-5 w-5" />
+                <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-[#FDF7F4] ring-1 ring-[#E8DCD5]">
+                  <img
+                    src={item.image}
+                    alt={isMy ? item.labelMy : item.labelEn}
+                    width="56"
+                    height="56"
+                    loading="eager"
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  />
                 </div>
-                <span className="flex-1 text-base font-bold text-stone-900">
-                  {isMy ? skill.labelMy : skill.labelEn}
+                <span className="flex-1 text-base font-bold text-[#2A141F]">
+                  {isMy ? item.labelMy : item.labelEn}
                 </span>
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-stone-100 text-stone-400 transition group-hover:bg-brand-maroon/10 group-hover:text-brand-maroon">
-                  <ChevronRight className="h-4 w-4" />
-                </div>
               </button>
-            );
-          })}
+
+              <button
+                type="button"
+                onClick={() => triggerSpeak(item)}
+                aria-label={
+                  isMy
+                    ? `${item.labelMy} အသံနားထောင်ရန်`
+                    : `Listen to ${item.labelEn}`
+                }
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ring-1 transition ${
+                  speakingId === item.id
+                    ? 'bg-[#D9822B] text-white ring-[#D9822B]'
+                    : 'bg-[#FDF7F4] text-[#62183A] ring-[#E8DCD5] hover:bg-[#D9822B]/15 hover:text-[#D9822B]'
+                }`}
+              >
+                <Volume2 className="h-4 w-4" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handlePickItem(item)}
+                aria-label={isMy ? 'ရွေးချယ်ရန်' : 'Select'}
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FDF7F4] text-[#9E7F8C] ring-1 ring-[#E8DCD5] transition group-hover:bg-[#62183A] group-hover:text-white group-hover:ring-[#62183A]"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+          ))}
         </div>
       </section>
     );
   }
 
   // =========================================================================
-  // STEP 3: 3 REFINED PRODUCT CARDS
+  // STEP 3: SMART-FILTERED SKILLS (2–3 RELEVANT OPTIONS -> INSTANT 3 IDEAS)
+  // =========================================================================
+  if (step === 'skill') {
+    const allowedSkillIds = chosenCategory?.skillIds || [
+      'cooking',
+      'preserving',
+      'weaving',
+      'sewing',
+    ];
+    const filteredSkills = SELLER_SKILLS.filter((s) => allowedSkillIds.includes(s.id));
+    const backLabel = chosenItem
+      ? isMy
+        ? chosenItem.labelMy
+        : chosenItem.labelEn
+      : customNote;
+
+    return (
+      <section className="animate-fade-up pt-1">
+        {progressBar(3)}
+
+        <button
+          type="button"
+          onClick={() => setStep(chosenCategory ? 'item' : 'category')}
+          className="mb-3 inline-flex items-center gap-2 rounded-full bg-white py-1 pl-1.5 pr-3 text-xs font-semibold text-[#62183A] shadow-sm ring-1 ring-[#E8DCD5] transition hover:ring-[#D9822B]"
+        >
+          {chosenItem?.image && (
+            <img
+              src={chosenItem.image}
+              alt=""
+              className="h-5 w-5 rounded-full object-cover"
+            />
+          )}
+          <ArrowLeft className="h-3.5 w-3.5" />
+          <span>{backLabel}</span>
+        </button>
+
+        <h1 className="text-2xl font-bold tracking-tight text-[#62183A]">
+          {isMy ? 'ဘာလုပ်တတ်လဲ?' : 'What can you make?'}
+        </h1>
+
+        <div className="mt-5 space-y-2.5">
+          {filteredSkills.map((skill) => (
+            <button
+              key={skill.id}
+              type="button"
+              onClick={() => handlePickSkill(skill.id)}
+              className="group flex w-full items-center justify-between rounded-2xl border border-[#E8DCD5] bg-white px-4 py-4 text-left shadow-[0_3px_14px_-4px_rgba(98,24,58,0.07)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D9822B]/80 hover:shadow-[0_10px_22px_-8px_rgba(98,24,58,0.14)] active:translate-y-0 active:scale-[0.99]"
+            >
+              <span className="text-base font-bold text-[#2A141F]">
+                {isMy ? skill.labelMy : skill.labelEn}
+              </span>
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FDF7F4] text-[#9E7F8C] ring-1 ring-[#E8DCD5] transition group-hover:bg-[#62183A] group-hover:text-white group-hover:ring-[#62183A]">
+                <ChevronRight className="h-4 w-4" />
+              </div>
+            </button>
+          ))}
+        </div>
+
+        {/* Prominent Voice / Text Card so users immediately notice they can speak or type */}
+        <div className="mt-4">
+          {!showOtherSkill ? (
+            <button
+              type="button"
+              onClick={() => setShowOtherSkill(true)}
+              className="group flex w-full items-center gap-3.5 rounded-2xl border border-[#D9822B]/50 bg-[#FFF9F2] p-3.5 text-left shadow-[0_3px_14px_-4px_rgba(217,130,43,0.16)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D9822B] hover:shadow-[0_10px_22px_-8px_rgba(217,130,43,0.25)] active:scale-[0.99]"
+            >
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#D9822B] text-white shadow-sm">
+                <Mic className="h-5 w-5" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <span className="block text-[15px] font-bold leading-snug text-[#62183A]">
+                  {isMy
+                    ? 'အခြားလုပ်တတ်တာ (အသံနဲ့ပြော / ရေးမယ်)'
+                    : 'Other skill (speak or type)'}
+                </span>
+                <span className="mt-0.5 block text-xs text-[#7D626E]">
+                  {isMy
+                    ? 'တိုတိုနဲ့ ရှင်းရှင်း ပြောပေးပါ'
+                    : 'Keep it short and clear'}
+                </span>
+              </div>
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-[#D9822B] ring-1 ring-[#D9822B]/30 transition group-hover:bg-[#D9822B] group-hover:text-white">
+                <ChevronRight className="h-4 w-4" />
+              </div>
+            </button>
+          ) : (
+            <form
+              onSubmit={handleSubmitCustomSkill}
+              className="animate-fade-up rounded-2xl border border-[#D9822B]/50 bg-white p-4 shadow-sm"
+            >
+              <label
+                htmlFor="custom-skill-input"
+                className="mb-2.5 block text-xs font-semibold leading-relaxed text-[#62183A]"
+              >
+                {isMy
+                  ? 'တိုတိုနဲ့ ရှင်းရှင်း ပြောပြ သို့မဟုတ် ရေးပေးပါ (ဥပမာ - ဆပ်ပြာလုပ်၊ ပန်းထိုး)'
+                  : 'Keep it short & clear — speak or type your skill (e.g., Soap making, embroidery)'}
+              </label>
+
+              <textarea
+                id="custom-skill-input"
+                rows={2}
+                value={customSkill}
+                onChange={(e) => setCustomSkill(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    handleSubmitCustomSkill();
+                  }
+                }}
+                maxLength={220}
+                placeholder={
+                  isMy
+                    ? 'ဥပမာ - ဆပ်ပြာလုပ်၊ ပန်းထိုး၊ မုန့်လုပ်'
+                    : 'e.g., Soap making, embroidery, snacks'
+                }
+                className="w-full resize-none rounded-xl bg-[#FDF7F4] px-3.5 py-2.5 text-sm leading-relaxed text-[#2A141F] ring-1 ring-[#E8DCD5] focus:bg-white"
+              />
+
+              <div className="mt-3 flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={
+                    skillSpeech.isListening
+                      ? skillSpeech.stopListening
+                      : skillSpeech.startListening
+                  }
+                  aria-label={
+                    skillSpeech.isListening
+                      ? isMy
+                        ? 'အသံဖမ်းတာ ရပ်မယ်'
+                        : 'Stop listening'
+                      : isMy
+                        ? 'အသံနဲ့ပြောမယ်'
+                        : 'Speak skill'
+                  }
+                  className={`inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold text-white shadow-sm transition ${
+                    skillSpeech.isListening
+                      ? 'animate-pulse bg-[#E27D86]'
+                      : 'bg-[#D9822B] hover:bg-[#BE6E1E]'
+                  }`}
+                >
+                  {skillSpeech.isListening ? (
+                    <MicOff className="h-4 w-4" />
+                  ) : (
+                    <Mic className="h-4 w-4" />
+                  )}
+                  <span>
+                    {skillSpeech.isListening
+                      ? isMy
+                        ? 'ရပ်မယ်'
+                        : 'Stop'
+                      : isMy
+                        ? 'အသံနဲ့ပြောမယ်'
+                        : 'Tap to speak'}
+                  </span>
+                </button>
+
+                <button
+                  type="submit"
+                  disabled={!customSkill.trim()}
+                  className={`inline-flex h-11 items-center justify-center gap-1.5 rounded-xl px-5 text-sm font-bold transition ${
+                    customSkill.trim()
+                      ? 'bg-[#62183A] text-white shadow-sm hover:bg-[#4A112B]'
+                      : 'cursor-not-allowed bg-[#E8DCD5] text-[#9E8490]'
+                  }`}
+                >
+                  <span>{isMy ? 'ရှာမယ်' : 'Find'}</span>
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              </div>
+
+              {skillSpeech.isListening && (
+                <p role="status" className="mt-2.5 text-xs font-medium text-[#62183A]">
+                  {isMy
+                    ? 'နားထောင်နေပါတယ်... တိုတိုလေး ပြောပေးပါ (ပြောပြီးရင် ခဏစောင့်ပါ သို့မဟုတ် ရပ်မယ် နှိပ်ပါ)'
+                    : 'Listening... keep it short (pause when done or tap Stop)'}
+                </p>
+              )}
+              {skillSpeech.error && (
+                <p role="alert" className="mt-2 text-xs text-[#D9822B]">
+                  {skillSpeech.error}
+                </p>
+              )}
+            </form>
+          )}
+        </div>
+      </section>
+    );
+  }
+
+  // =========================================================================
+  // STEP 4: COMFORT LEVEL (2 WARM CHOICES -> INSTANT 3 TAILORED IDEAS)
+  // =========================================================================
+  if (step === 'level') {
+    const chosenSkillObj = SELLER_SKILLS.find((s) => s.id === chosenSkillId);
+    const skillBackLabel = chosenSkillObj
+      ? isMy
+        ? chosenSkillObj.labelMy
+        : chosenSkillObj.labelEn
+      : customSkill.trim();
+
+    const levels = [
+      {
+        id: 'starter',
+        titleMy: 'အလွယ်လေး စလုပ်ချင်တယ်',
+        titleEn: 'Start with something easy',
+        hintMy: 'အချိန်တိုတိုနဲ့ အရင်းနည်းနည်း စမ်းလုပ်ဖို့',
+        hintEn: 'Quick, simple, and low-risk for a first batch',
+      },
+      {
+        id: 'experienced',
+        titleMy: 'ပုံမှန် / သေသေသပ်သပ် လုပ်တတ်တယ်',
+        titleEn: 'Experienced & detail-ready',
+        hintMy: 'အမြတ်ပိုရတဲ့ လက်ဆောင်အဆင့် ရောင်းကုန်လုပ်ဖို့',
+        hintEn: 'Higher-value, neatly finished products',
+      },
+    ];
+
+    return (
+      <section className="animate-fade-up pt-1">
+        {progressBar(4)}
+
+        <button
+          type="button"
+          onClick={() => setStep('skill')}
+          className="mb-3 inline-flex max-w-full items-center gap-2 rounded-full bg-white py-1.5 pl-2.5 pr-3 text-xs font-semibold text-[#62183A] shadow-sm ring-1 ring-[#E8DCD5] transition hover:ring-[#D9822B]"
+        >
+          <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
+          <span className="truncate">{skillBackLabel}</span>
+        </button>
+
+        <h1 className="text-2xl font-bold tracking-tight text-[#62183A]">
+          {isMy ? 'ဘယ်လိုပုံစံ လုပ်ချင်လဲ?' : 'How comfortable do you feel?'}
+        </h1>
+
+        <div className="mt-5 space-y-3">
+          {levels.map((lvl) => (
+            <button
+              key={lvl.id}
+              type="button"
+              onClick={() => handlePickLevel(lvl.id)}
+              className="group flex w-full items-center justify-between gap-3 rounded-2xl border border-[#E8DCD5] bg-white px-4 py-4 text-left shadow-[0_3px_14px_-4px_rgba(98,24,58,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D9822B]/80 hover:shadow-[0_10px_22px_-8px_rgba(98,24,58,0.15)] active:translate-y-0 active:scale-[0.99]"
+            >
+              <div className="min-w-0 flex-1">
+                <span className="block text-[15px] font-bold leading-snug text-[#2A141F]">
+                  {isMy ? lvl.titleMy : lvl.titleEn}
+                </span>
+                <span className="mt-1 block text-xs leading-relaxed text-[#7D626E]">
+                  {isMy ? lvl.hintMy : lvl.hintEn}
+                </span>
+              </div>
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FDF7F4] text-[#9E7F8C] ring-1 ring-[#E8DCD5] transition group-hover:bg-[#62183A] group-hover:text-white group-hover:ring-[#62183A]">
+                <ChevronRight className="h-4 w-4" />
+              </div>
+            </button>
+          ))}
+        </div>
+      </section>
+    );
+  }
+
+  // =========================================================================
+  // STEP 5: 3 REFINED PRODUCT CARDS (Plum Headings + Sunlit Amber CTA)
   // =========================================================================
   return (
     <section className="animate-fade-up pt-1">
       <div className="mb-3 flex items-center justify-between">
         <button
           type="button"
-          onClick={() => setStep('resource')}
-          className="inline-flex items-center gap-1 text-xs font-semibold text-stone-500 transition hover:text-brand-maroon"
+          onClick={() => setStep('category')}
+          className="inline-flex items-center gap-1 text-xs font-semibold text-[#7D626E] transition hover:text-[#62183A]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>{isMy ? 'ပြန်ရွေးမယ်' : 'Start over'}</span>
@@ -290,14 +722,14 @@ export default function DiscoverFlow({ lang, isOnline, onSelectProduct }) {
             <span
               className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ${
                 resultSource === 'ai'
-                  ? 'bg-emerald-50 text-emerald-800 ring-emerald-200/80'
-                  : 'bg-amber-50/90 text-amber-900 ring-amber-200/80'
+                  ? 'bg-[#62183A]/10 text-[#62183A] ring-[#62183A]/20'
+                  : 'bg-[#E27D86]/15 text-[#62183A] ring-[#E27D86]/40'
               }`}
             >
               {resultSource === 'ai'
                 ? isMy
-                  ? 'AI အကြံပြုချက်'
-                  : 'AI Live'
+                  ? 'စိတ်ကြိုက်အကြံပြုချက်'
+                  : 'Smart Match'
                 : isMy
                   ? 'အင်တာနက်မလို လမ်းညွှန်'
                   : 'Offline Guide'}
@@ -306,13 +738,16 @@ export default function DiscoverFlow({ lang, isOnline, onSelectProduct }) {
               type="button"
               onClick={() =>
                 runSearch({
-                  resourceId: chosenResource,
-                  skillId: chosenSkill,
+                  categoryId: chosenCategoryId,
+                  itemId: chosenItemId,
+                  skillId: chosenSkillId,
                   note: customNote,
+                  skillText: customSkill,
+                  level: chosenLevel,
                 })
               }
               aria-label={isMy ? 'ပြန်ရှာမယ်' : 'Refresh'}
-              className="rounded-lg bg-white p-1.5 text-stone-400 shadow-sm ring-1 ring-stone-200/80 transition hover:text-brand-maroon"
+              className="rounded-lg bg-white p-1.5 text-[#7D626E] shadow-sm ring-1 ring-[#E8DCD5] transition hover:text-[#62183A]"
             >
               <RefreshCw className="h-3.5 w-3.5" />
             </button>
@@ -320,30 +755,40 @@ export default function DiscoverFlow({ lang, isOnline, onSelectProduct }) {
         )}
       </div>
 
-      <h1 className="mb-4 text-2xl font-bold tracking-tight text-stone-900">
+      <h1 className="mb-4 text-2xl font-bold tracking-tight text-[#62183A]">
         {isMy ? 'ရောင်းဖို့ ၁ ခု ရွေးပါ' : 'Choose 1 product'}
       </h1>
 
       {loading && (
         <div
           role="status"
-          className="flex flex-col items-center justify-center gap-3 rounded-3xl border border-stone-200/80 bg-white py-14 text-center shadow-sm"
+          className="flex flex-col items-center justify-center gap-3 rounded-3xl border border-[#E8DCD5] bg-white py-14 text-center shadow-sm"
         >
-          <Loader2 className="h-7 w-7 animate-spin text-brand-maroon" />
-          <p className="text-sm font-medium text-stone-600">
+          <Loader2 className="h-7 w-7 animate-spin text-[#62183A]" />
+          <p className="text-sm font-medium text-[#7D626E]">
             {isMy ? 'ရှာပေးနေပါတယ်...' : 'Finding ideas...'}
           </p>
         </div>
       )}
 
       {!loading && errorMsg && (
-        <div role="alert" className="rounded-3xl border border-rose-200 bg-white p-6 text-center shadow-sm">
-          <p className="text-sm font-medium text-rose-700">{errorMsg}</p>
+        <div
+          role="alert"
+          className="rounded-3xl border border-[#E27D86] bg-white p-6 text-center shadow-sm"
+        >
+          <p className="text-sm font-medium text-[#62183A]">{errorMsg}</p>
         </div>
       )}
 
       {!loading && ideas.length > 0 && (
         <div className="space-y-3.5">
+          {resultSource === 'offline' && (customSkill.trim() || customNote.trim()) && (
+            <p className="rounded-2xl border border-[#D9822B]/35 bg-[#FFF9F2] px-4 py-2.5 text-xs leading-relaxed text-[#62183A]">
+              {isMy
+                ? 'အင်တာနက်မရှိသေးလို့ အနီးစပ်ဆုံး သိမ်းထားတဲ့ ရွာသုံးလမ်းညွှန်များ ပြပေးထားပါတယ် — အင်တာနက်ရှိရင် သင့်အသံအတိုင်း စိတ်ကြိုက်ရှာပေးပါမယ်။'
+                : 'Offline right now — showing closest saved village guides. Connect online for custom AI ideas tailored to your voice input.'}
+            </p>
+          )}
           {ideas.map((idea, idx) => {
             const key = idea.id || String(idx);
             const isOpen = expandedId === key;
@@ -352,34 +797,49 @@ export default function DiscoverFlow({ lang, isOnline, onSelectProduct }) {
             return (
               <article
                 key={key}
-                className="overflow-hidden rounded-3xl border border-stone-200/80 bg-white p-5 shadow-[0_4px_20px_-6px_rgba(107,29,69,0.1)] transition hover:border-brand-maroon/30"
+                className="overflow-hidden rounded-3xl border border-[#E8DCD5] bg-white p-5 shadow-[0_4px_20px_-6px_rgba(98,24,58,0.1)] transition hover:border-[#E27D86]"
               >
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <h2 className="text-base font-bold text-stone-900">
-                      {isMy ? idea.nameMy : idea.nameEn}
-                    </h2>
-                    <p className="mt-0.5 text-xs text-stone-400">
-                      {isMy ? idea.prepTimeMy : idea.prepTimeEn}
-                    </p>
-                  </div>
-                  <span className="shrink-0 rounded-xl bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-800 ring-1 ring-emerald-200/70">
-                    {isMy ? idea.priceRangeMy : idea.priceRangeEn}
-                  </span>
+                {/* Line 1: Full-width concrete product title */}
+                <h2 className="text-[16px] font-bold leading-snug text-[#2A141F]">
+                  {isMy ? idea.nameMy : idea.nameEn}
+                </h2>
+
+                {/* Line 2: Honest time (incl. curing) • shelf life • standard local portion */}
+                <div className="mt-2.5 flex items-start gap-2 text-xs font-medium text-[#573E49]">
+                  <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D9822B]" />
+                  <p className="leading-relaxed">
+                    {[
+                      isMy ? idea.prepTimeMy : idea.prepTimeEn,
+                      isMy ? idea.shelfLifeMy : idea.shelfLifeEn,
+                      isMy ? idea.unitGuideMy : idea.unitGuideEn,
+                    ]
+                      .filter(Boolean)
+                      .join(' • ')}
+                  </p>
                 </div>
 
-                <p className="mt-2.5 text-sm leading-relaxed text-stone-600">
-                  {isMy ? idea.whyItSellsMy : idea.whyItSellsEn}
-                </p>
+                {/* Line 3: Extra supplies & equipment check (prevents hidden cash/machine traps) */}
+                {(idea.extraNeedsMy || idea.extraNeedsEn) && (
+                  <div className="mt-1.5 flex items-start gap-2 text-xs text-[#6B4F5C]">
+                    <Package className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#62183A]" />
+                    <p className="leading-relaxed">
+                      <span className="font-semibold text-[#2A141F]">
+                        {isMy ? 'ထပ်လို - ' : 'Needs: '}
+                      </span>
+                      {isMy ? idea.extraNeedsMy : idea.extraNeedsEn}
+                    </p>
+                  </div>
+                )}
 
+                {/* Line 4: Collapsed 3-step guide + labeled packaging/hygiene tip */}
                 {steps?.length > 0 && (
                   <div className="mt-3">
                     <button
                       type="button"
                       onClick={() => setExpandedId(isOpen ? null : key)}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-stone-500 transition hover:text-brand-maroon"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#7D626E] transition hover:text-[#62183A]"
                     >
-                      <span>{isMy ? 'ပြုလုပ်နည်း' : 'How to make'}</span>
+                      <span>{isMy ? 'ပြုလုပ်နည်း ကြည့်မယ်' : 'How to make'}</span>
                       {isOpen ? (
                         <ChevronUp className="h-3.5 w-3.5" />
                       ) : (
@@ -388,14 +848,25 @@ export default function DiscoverFlow({ lang, isOnline, onSelectProduct }) {
                     </button>
 
                     {isOpen && (
-                      <div className="animate-fade-up mt-2.5 rounded-2xl bg-[#FAF6F0] p-3.5 text-xs text-stone-700 ring-1 ring-stone-200/60">
-                        <ol className="list-decimal space-y-1.5 pl-4">
+                      <div className="animate-fade-up mt-2.5 rounded-2xl bg-[#FDF7F4] p-3.5 text-xs text-[#2A141F] ring-1 ring-[#E8DCD5]">
+                        {(idea.batchRatioMy || idea.batchRatioEn) && (
+                          <p className="mb-2.5 rounded-xl bg-white px-3 py-2 leading-relaxed text-[#2A141F] ring-1 ring-[#E8DCD5]">
+                            <span className="font-bold text-[#62183A]">
+                              {isMy ? 'ခန့်မှန်း အချိုး - ' : 'Starter batch: '}
+                            </span>
+                            {isMy ? idea.batchRatioMy : idea.batchRatioEn}
+                          </p>
+                        )}
+                        <ol className="list-decimal space-y-1.5 pl-4 leading-relaxed">
                           {steps.map((s, i) => (
                             <li key={i}>{s}</li>
                           ))}
                         </ol>
                         {(idea.packagingTipMy || idea.packagingTipEn) && (
-                          <p className="mt-2.5 border-t border-stone-200/80 pt-2 text-stone-600">
+                          <p className="mt-2.5 border-t border-[#E8DCD5] pt-2 leading-relaxed text-[#6B4F5C]">
+                            <span className="font-semibold text-[#62183A]">
+                              {isMy ? 'သန့်ရှင်း/ထုပ်ပိုးရန် - ' : 'Hygiene & pack: '}
+                            </span>
                             {isMy ? idea.packagingTipMy : idea.packagingTipEn}
                           </p>
                         )}
@@ -404,10 +875,11 @@ export default function DiscoverFlow({ lang, isOnline, onSelectProduct }) {
                   </div>
                 )}
 
+                {/* Line 5: Thumb-friendly CTA -> Stage 2 Fair Price Builder */}
                 <button
                   type="button"
                   onClick={() => onSelectProduct(idea)}
-                  className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#6B1D45] to-[#832555] text-sm font-bold text-white shadow-sm shadow-brand-maroon/20 transition hover:brightness-110 active:scale-[0.99]"
+                  className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#D9822B] text-sm font-bold text-white shadow-sm shadow-[#D9822B]/30 transition hover:bg-[#BE6E1E] active:scale-[0.99]"
                 >
                   <span>{isMy ? 'ဒါကို ရွေးမယ်' : 'Choose This'}</span>
                   <ArrowRight className="h-4 w-4" />
@@ -416,10 +888,10 @@ export default function DiscoverFlow({ lang, isOnline, onSelectProduct }) {
             );
           })}
 
-          <p className="pt-1 text-center text-[11px] text-stone-400">
+          <p className="pt-1 text-center text-xs leading-relaxed text-[#7D626E]">
             {isMy
-              ? '* ခန့်မှန်းဈေးနှုန်းသာဖြစ်သည် — ဒေသပေါက်ဈေးနှင့် သန့်ရှင်းမှုကို ကိုယ်တိုင်စစ်ဆေးပါ။'
-              : '* Prices are estimates — verify local costs & food safety before selling.'}
+              ? 'ဒေသအလိုက် ကုန်ကျစရိတ်နဲ့ မရှုံးမယ့်ရောင်းဈေးကို နောက်တစ်ဆင့်မှာ တွက်ပေးပါမယ်။'
+              : 'In the next step, we calculate your local cost and a fair, profit-safe price.'}
           </p>
         </div>
       )}

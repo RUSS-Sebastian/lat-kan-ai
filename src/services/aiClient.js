@@ -1,25 +1,36 @@
-import { getOfflineDiscoverIdeas, LOCAL_RESOURCES, SELLER_SKILLS } from '../data/discoverCatalog.js';
+import {
+  ALL_RESOURCE_ITEMS,
+  getOfflineDiscoverIdeas,
+  RESOURCE_CATEGORIES,
+  SELLER_SKILLS,
+} from '../data/discoverCatalog.js';
 
 const AI_TIMEOUT_MS = 8500;
 
 /**
  * Stage 1 AI Client with guaranteed Offline Fallback.
- *
- * WHY THIS MATTERS:
- * - Online (with Vercel /api/ai + GEMINI_API_KEY): calls live Gemini 2.5 Flash.
- * - Offline, slow village network (>8.5s timeout), or local dev without API key:
- *   automatically returns curated offline village ideas with transparent `source: 'offline'`.
+ * Online (Vercel /api/ai + GEMINI_API_KEY) -> live Gemini 2.5 Flash.
+ * Offline, slow village network (>8.5s), or no API key -> deterministic Offline Village Guide.
  */
 export async function fetchDiscoverIdeas({
+  categoryId = '',
   resources = [],
   skills = [],
-  timeAvailable = 'flexible',
   customNote = '',
+  customSkill = '',
+  skillLevel = '',
   isOnline = true,
 }) {
   const offlineFallback = () => ({
     source: 'offline',
-    ideas: getOfflineDiscoverIdeas({ resources, skills, customNote }),
+    ideas: getOfflineDiscoverIdeas({
+      categoryId,
+      resources,
+      skills,
+      customNote,
+      customSkill,
+      skillLevel,
+    }),
   });
 
   if (!isOnline) {
@@ -30,12 +41,18 @@ export async function fetchDiscoverIdeas({
   const timeoutId = setTimeout(() => controller.abort(), AI_TIMEOUT_MS);
 
   try {
+    const categoryName =
+      RESOURCE_CATEGORIES.find((c) => c.id === categoryId)?.labelEn || '';
     const resourceNames = resources.map(
-      (id) => LOCAL_RESOURCES.find((r) => r.id === id)?.labelEn || id
+      (id) => ALL_RESOURCE_ITEMS.find((r) => r.id === id)?.labelEn || id
     );
     const skillNames = skills.map(
       (id) => SELLER_SKILLS.find((s) => s.id === id)?.labelEn || id
     );
+    const trimmedCustomSkill = (customSkill || '').trim();
+    if (trimmedCustomSkill) {
+      skillNames.push(trimmedCustomSkill);
+    }
 
     const response = await fetch('/api/ai', {
       method: 'POST',
@@ -43,10 +60,11 @@ export async function fetchDiscoverIdeas({
       signal: controller.signal,
       body: JSON.stringify({
         action: 'discover',
-        resources: resourceNames,
+        resources: categoryName ? [categoryName, ...resourceNames] : resourceNames,
         skills: skillNames,
-        timeAvailable,
         customNote,
+        customSkill: trimmedCustomSkill,
+        skillLevel,
       }),
     });
 
