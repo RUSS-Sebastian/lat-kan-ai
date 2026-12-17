@@ -1,0 +1,39 @@
+# DISCLOSURE.md — AI Usage, Libraries, Licenses & Work Attribution
+
+> Prepared in accordance with **APTYPS 2026 Hackathon Responsible AI & Disclosure Rules**.
+
+---
+
+## 1. AI Tools Used & Roles
+
+| AI Tool | Role in Development | Human Oversight |
+|---|---|---|
+| **Antigravity (Google Deepmind AI Coding Assistant)** | Brainstorming refinement, system-flow structuring, scaffolding folder structure, writing modular React/Vite/Tailwind code, and drafting documentation. | Team selected the target user group, finalized the Lat-Kan AI concept, approved the system flow and tech stack, reviewed generated outputs, and conducts all testing & live demo verification. |
+| **Google Gemini API (`gemini-2.5-flash`)** *(In-Product AI — Planned in Next Step)* | Powers online product ideation (Stage 1), Burmese/English sales copywriting & packaging tips (Stage 2), and optional sales restock tips (Stage 3). | Strict human-in-the-loop confirmation before posting; visible AI-estimate & food-safety disclaimers; automatic deterministic offline fallback when offline or unavailable. |
+
+---
+
+## 2. Open-Source Libraries & Assets
+
+| Package / Asset | Version | Source | License | Purpose |
+|---|---|---|---|---|
+| `react` / `react-dom` | `^18.3.1` | npm (Meta) | MIT | Component UI framework |
+| `vite` | `^6.0.7` | npm | MIT | Fast build tool & dev server |
+| `@vitejs/plugin-react` | `^4.3.4` | npm | MIT | Vite React fast refresh & JSX transform |
+| `tailwindcss` | `^3.4.17` | npm | MIT | Utility-first mobile-responsive CSS |
+| `postcss` / `autoprefixer` | `^8.4.49` / `^10.4.20` | npm | MIT | CSS processing |
+| `lucide-react` | `^0.469.0` | npm | ISC | Accessible vector UI icons |
+| `qrcode` | `^1.5.4` | npm | MIT | Client-side Order QR generation |
+| `Noto Sans Myanmar` | Webfont (optional online) | Google Fonts | OFL 1.1 | Clean Myanmar Unicode rendering (falls back to system fonts offline) |
+
+---
+
+## 3. Data & Synthetic Samples
+- **Zero real personal data** is included anywhere in this repository.
+- All demo seller names, phone numbers (`09-000-000-000`), sample sales records, and demo GPS-tagged JPEG photos are **100% synthetic**.
+
+---
+
+## 4. Pre-Existing vs. New Work
+- **Pre-Existing:** Only the standard open-source libraries listed in Section 2 and public hackathon briefing materials.
+- **New Work (Built During Hackathon):** All application architecture, `SYSTEM_FLOW.md`, bilingual copy, EXIF/GPS Privacy Shield logic, Canvas Poster & Stateless QR modules, PIN Sales Ledger, Offline Fallback catalog, and documentation were authored newly for APTYPS 2026.

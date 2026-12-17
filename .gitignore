@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-ssr/
+
+# Secrets & local environment files (NEVER commit API keys)
+.env
+.env.*
+!.env.example
+
+# Vercel & local tool caches
+.vercel/
+.vite/
+*.local
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.log
+
+# Internal hackathon briefing media & early ideation drafts (keep public repo clean)
+hackathon about data imgs and pdfs/
+HUMAN_RULES.md
+IDEAS.md
+IDEAS.pdf
+LAT_KAN_DETAILS.pdf
+SU_POUNG_DETAILS.pdf
+LAT_KAN_SU_POUNG_MERGED.pdf
+SU_POUNG_VS_LAT_KAN.md
+MYANMAR_RURAL_WOMEN_PROBLEMS_RANKED.md
