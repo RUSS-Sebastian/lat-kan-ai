@@ -1,10 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   ArrowLeft,
-  BookOpen,
-  ChevronRight,
-  ImagePlus,
-  Sparkles,
+  ArrowRight,
   WifiOff,
 } from 'lucide-react';
 import { useOnlineStatus } from './hooks/useOnlineStatus.js';
@@ -13,10 +10,6 @@ import CreateFlow from './components/create/CreateFlow.jsx';
 import BuyerOrderView from './components/sell/BuyerOrderView.jsx';
 import SellLedgerFlow from './components/sell/SellLedgerFlow.jsx';
 import { parseOrderFromHash } from './services/orderQr.js';
-import {
-  AcheikWaveBorder,
-  PagodaSilhouette,
-} from './components/layout/BurmeseMotifs.jsx';
 
 const SAVED_IDEAS_KEY = 'latkan_saved_ideas_v1';
 const LEGACY_PRODUCT_KEY = 'latkan_selected_product_v1';
@@ -220,73 +213,37 @@ export default function App() {
     [selectedProduct?.id]
   );
 
-  const createSubMy =
-    savedIdeas.length > 1
-      ? `သိမ်းထားပြီး ${savedIdeas.length} ခု • ${selectedProduct?.nameMy || ''}`
-      : selectedProduct
-        ? `သိမ်းထားပြီး • ${selectedProduct.nameMy}`
-        : 'ဓာတ်ပုံ + ဈေး + အမှာကုဒ်';
+  const savedCountLabelMy =
+    savedIdeas.length > 0
+      ? `သိမ်းထားပြီး ${savedIdeas.length} ခု`
+      : 'ဓာတ်ပုံ • ဈေး • အမှာကုဒ်';
 
-  const createSubEn =
-    savedIdeas.length > 1
-      ? `${savedIdeas.length} saved • ${selectedProduct?.nameEn || ''}`
-      : selectedProduct
-        ? `Saved • ${selectedProduct.nameEn}`
-        : 'Safe photo, price & Order QR';
-
-  const homeActions = [
-    {
-      id: 'discover',
-      icon: Sparkles,
-      titleMy: 'ဘာရောင်းမလဲ ရှာမယ်',
-      titleEn: 'Find What to Sell',
-      subMy: 'အိမ်ရှိပစ္စည်းနဲ့ ရောင်းစရာရွေး',
-      subEn: 'Turn local items into products',
-      iconBg:
-        'bg-[#7A2E4A] text-[#FFFDF5] shadow-sm shadow-[#7A2E4A]/25',
-    },
-    {
-      id: 'create',
-      icon: ImagePlus,
-      titleMy: 'ရောင်းဖို့ပုံ လုပ်မယ်',
-      titleEn: 'Make Selling Picture',
-      subMy: createSubMy,
-      subEn: createSubEn,
-      iconBg:
-        'bg-[#E7B14A] text-[#3B1A26] shadow-sm shadow-[#E7B14A]/30',
-    },
-    {
-      id: 'sell',
-      icon: BookOpen,
-      titleMy: 'အရောင်း မှတ်မယ်',
-      titleEn: 'My Sales Record',
-      subMy: 'ကိုယ်ပိုင်ဝင်ငွေစာရင်း (လျှို့ဝှက်နံပါတ်)',
-      subEn: 'Private income record (PIN)',
-      iconBg:
-        'bg-[#D76B7F] text-white shadow-sm shadow-[#D76B7F]/30',
-    },
-  ];
+  const savedCountLabelEn =
+    savedIdeas.length > 0
+      ? `${savedIdeas.length} saved ready`
+      : 'Safe photo & Order QR';
 
   return (
-    <div className="latkan-canvas min-h-screen text-[#3B1A26]">
-      {/* Soft Plum Top App Bar (matches Madi Letkan AI brand shell) */}
-      <div className="bg-[#7A2E4A] text-white shadow-[0_6px_22px_-8px_rgba(122,46,74,0.45)]">
-        <header className="mx-auto flex max-w-md items-center justify-between px-5 py-3.5">
+    <div className="latkan-stage min-h-screen sm:flex sm:items-start sm:justify-center sm:px-4 sm:py-6">
+      {/* Realistic Mobile App Canvas (Full-bleed on phones, dignified framed sheet on desktop/projector) */}
+      <div className="latkan-paper relative flex min-h-screen w-full flex-col overflow-x-clip text-[#3B1A26] sm:min-h-[820px] sm:max-w-[430px] sm:overflow-hidden sm:rounded-[34px] sm:shadow-[0_28px_70px_-22px_rgba(92,38,56,0.34)] sm:ring-1 sm:ring-[#7A2E4A]/15">
+        {/* Seamless Soft Plum App Header */}
+        <header className="relative z-30 flex items-center justify-between bg-[#7A2E4A] px-5 py-3.5 text-[#FFFDF7]">
           {screen === 'home' ? (
             <div className="flex items-center gap-2.5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#FFFDF5] p-1 shadow-sm ring-1 ring-[#E7B14A]/50">
+              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#FFFDF7] p-1 shadow-sm">
                 <img
                   src="/images/logo/မဒီလက်ကမ်းlogo.svg"
                   alt={isMy ? 'လက်ကမ်း AI' : 'Lat-Kan AI'}
                   className="h-full w-full object-contain"
                 />
               </div>
-              <div>
-                <span className="block text-base font-bold leading-tight tracking-tight text-[#FFFDF5]">
+              <div className="leading-none">
+                <span className="block text-[15px] font-bold tracking-wide text-[#FFFDF7]">
                   {isMy ? 'လက်ကမ်း AI' : 'Lat-Kan AI'}
                 </span>
-                <span className="block text-[11px] font-medium text-[#F3D6DD]">
-                  {isMy ? 'အိမ်တွင်းလက်ရာမှ ဈေးကွက်ဆီသို့' : 'Her Skills. Her Income. Her Future.'}
+                <span className="mt-1 block text-[10px] font-medium tracking-wide text-[#F3D6DD]">
+                  {isMy ? 'အိမ်တွင်းလက်ရာမှ ဈေးကွက်ဆီသို့' : 'Her Skills. Her Income.'}
                 </span>
               </div>
             </div>
@@ -294,7 +251,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setScreen('home')}
-              className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1.5 text-sm font-semibold text-[#FFFDF5] ring-1 ring-white/25 transition hover:bg-white/25"
+              className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3 py-1.5 text-[13px] font-semibold text-[#FFFDF7] transition hover:bg-white/22"
             >
               <ArrowLeft className="h-4 w-4" />
               <span>{isMy ? 'မူလစာမျက်နှာ' : 'Home'}</span>
@@ -305,7 +262,7 @@ export default function App() {
             {!isOnline && (
               <span
                 title={isMy ? 'အင်တာနက်မရှိပါ' : 'Offline'}
-                className="inline-flex items-center gap-1 rounded-full bg-[#E7B14A]/25 px-2.5 py-1 text-[11px] font-semibold text-[#FFFDF5] ring-1 ring-[#E7B14A]/60"
+                className="inline-flex items-center gap-1 rounded-full bg-[#E7B14A]/25 px-2.5 py-1 text-[11px] font-semibold text-[#FFFDF7]"
               >
                 <WifiOff className="h-3 w-3" />
                 <span>{isMy ? 'လိုင်းမရှိ' : 'Offline'}</span>
@@ -315,130 +272,226 @@ export default function App() {
               type="button"
               onClick={() => setLang(isMy ? 'en' : 'my')}
               aria-label="Switch language"
-              className="rounded-full bg-[#FFFDF5] px-3 py-1.5 text-xs font-bold text-[#7A2E4A] shadow-sm transition hover:bg-[#F3D6DD]"
+              className="rounded-full bg-[#FFFDF7]/95 px-3 py-1 text-[11px] font-bold tracking-wide text-[#7A2E4A] transition hover:bg-white"
             >
               {isMy ? 'EN' : 'မြန်မာ'}
             </button>
           </div>
         </header>
-        <div className="h-1 w-full bg-gradient-to-r from-[#E7B14A] via-[#D76B7F] to-[#E7B14A]" />
-      </div>
 
-      <main className="mx-auto max-w-md px-5 pb-12 pt-5">
-        {/* HOME SCREEN */}
+        {/* HOME SCREEN — Editorial Boutique Composition (Zero AI List Clutter) */}
         {screen === 'home' && (
-          <section className="animate-fade-up">
-            {/* Warm Luminous Ivory & Sunflower-Gold Greeting Card (Inspired by Mockup) */}
-            <div className="latkan-hero-ivory relative overflow-hidden rounded-[28px] border border-[#F3D6DD] px-6 pb-7 pt-6 shadow-[0_12px_30px_-14px_rgba(122,46,74,0.2)]">
-              <div className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-[#E7B14A]/25 blur-2xl" />
-              <div className="pointer-events-none absolute -bottom-10 left-0 h-28 w-44 rounded-full bg-[#F3D6DD]/55 blur-2xl" />
+          <main className="animate-fade-up flex flex-1 flex-col">
+            {/* Full-Bleed Sunlit Greeting Scene Flowing Straight Out of the Plum Header */}
+            <section className="relative overflow-hidden bg-gradient-to-r from-[#FDF2E6] via-[#FCF0E2] to-[#FBE3CB]">
+              <div className="relative flex min-h-[214px] items-center">
+                {/* Left Editorial Typography */}
+                <div className="relative z-20 w-[59%] pb-10 pl-5 pr-2 pt-7">
+                  <h1
+                    className={`font-bold leading-[1.2] tracking-tight text-[#521A2F] ${
+                      isMy ? 'text-[27px]' : 'font-editorial text-[30px]'
+                    }`}
+                  >
+                    {isMy ? 'မင်္ဂလာပါရှင်!' : 'Welcome!'}
+                  </h1>
+                  <p className="mt-3 text-[13.5px] font-medium leading-[1.65] text-[#6A3949]">
+                    {isMy
+                      ? 'သင့်ရဲ့အိမ်မက်တွေကို အကောင်အထည်ဖော်ပါစို့။'
+                      : 'Turn everyday home skills into safe, independent income.'}
+                  </p>
+                </div>
 
-              <PagodaSilhouette className="pointer-events-none absolute bottom-0 right-1 h-24 w-48 text-[#E7B14A]/30" />
-
-              <div className="relative z-10">
-                <span className="inline-block rounded-full bg-[#FFF7E6] px-3 py-0.5 text-xs font-bold text-[#7A2E4A] ring-1 ring-[#E7B14A]/60">
-                  {isMy ? 'မင်္ဂလာပါရှင်!' : 'Welcome!'}
-                </span>
-                <h1 className="mt-2.5 text-[24px] font-bold leading-snug tracking-tight text-[#7A2E4A]">
-                  {isMy ? 'ဒီနေ့ ဘာလုပ်မလဲ?' : 'What would you like to do?'}
-                </h1>
-                <p className="mt-1.5 max-w-[88%] text-xs leading-relaxed text-[#7B5B67]">
-                  {isMy
-                    ? 'သင့်ရဲ့စွမ်းရည်နဲ့ အိမ်ရှိပစ္စည်းတွေကို လုံခြုံစွာ ရောင်းချပြီး ဝင်ငွေရှာပါ'
-                    : 'Turn home skills into safe digital sales and private income'}
-                </p>
+                {/* Right Myanmar Woman Editorial Portrait (Full-bleed, seamlessly blended) */}
+                <div className="pointer-events-none absolute bottom-0 right-0 top-0 w-[49%]">
+                  <img
+                    src="/images/hero-woman.jpg"
+                    alt={isMy ? 'မြန်မာအမျိုးသမီး ဖုန်းအသုံးပြုနေပုံ' : 'Myanmar woman entrepreneur'}
+                    className="h-full w-full object-cover object-bottom"
+                  />
+                  <div className="absolute inset-y-0 left-0 w-12 bg-gradient-to-r from-[#FCF0E2] to-transparent" />
+                </div>
               </div>
 
-              <AcheikWaveBorder className="pointer-events-none absolute bottom-0 left-0 h-2.5 w-full text-[#D76B7F]/35" />
-            </div>
+              {/* Gentle Organic Curved Horizon Separating Banner from Ivory Paper Canvas */}
+              <svg
+                viewBox="0 0 430 26"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+                className="relative z-20 -mt-5 block h-6 w-full"
+              >
+                <path
+                  d="M0 26 L0 16 Q215 -4 430 16 L430 26 Z"
+                  fill="#FFFDF7"
+                />
+              </svg>
+            </section>
 
-            <div className="mt-5 space-y-3">
-              {homeActions.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => {
-                      if (item.id === 'create') setCreateFromHome(true);
-                      setScreen(item.id);
-                    }}
-                    className="group flex w-full items-center gap-4 rounded-2xl border border-[#F3D6DD] bg-white p-4 text-left shadow-[0_4px_16px_-6px_rgba(122,46,74,0.1)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D76B7F] hover:shadow-[0_10px_24px_-8px_rgba(122,46,74,0.18)] active:translate-y-0 active:scale-[0.99]"
-                  >
-                    <div
-                      className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${item.iconBg}`}
-                    >
-                      <Icon className="h-5 w-5" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <span className="block text-[15px] font-bold leading-snug text-[#3B1A26]">
-                        {isMy ? item.titleMy : item.titleEn}
-                      </span>
-                      <span className="mt-0.5 block truncate text-xs text-[#7B5B67]">
-                        {isMy ? item.subMy : item.subEn}
-                      </span>
-                    </div>
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FFFDF5] text-[#7A2E4A] ring-1 ring-[#F3D6DD] transition group-hover:bg-[#7A2E4A] group-hover:text-white group-hover:ring-[#7A2E4A]">
-                      <ChevronRight className="h-4 w-4" />
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
+            {/* Asymmetric Handcrafted Bento Actions */}
+            <section className="flex flex-1 flex-col px-5 pb-7 pt-2">
+              {/* Primary Spotlight Card: Discover */}
+              <button
+                type="button"
+                onClick={() => setScreen('discover')}
+                className="editorial-card group relative flex w-full items-center justify-between overflow-hidden rounded-[26px] px-5 py-5 text-left transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.99]"
+              >
+                {/* Warm sunlit glow tucked subtly behind artwork */}
+                <div className="pointer-events-none absolute -right-6 -top-6 h-32 w-32 rounded-full bg-[#E7B14A]/18 blur-2xl" />
+
+                <div className="relative z-10 min-w-0 flex-1 pr-2">
+                  <span className="block text-[18px] font-bold leading-snug text-[#521A2F]">
+                    {isMy ? 'ဘာရောင်းမလဲ ရှာမယ်' : 'Find What to Sell'}
+                  </span>
+                  <span className="mt-1 block text-[12.5px] leading-relaxed text-[#7B5B67]">
+                    {isMy
+                      ? 'အိမ်ရှိပစ္စည်းနဲ့ လက်ရာကို ရောင်းကုန်အဖြစ် ပြောင်းမယ်'
+                      : 'Match home ingredients & crafts into real products'}
+                  </span>
+                  <span className="mt-3.5 inline-flex items-center gap-1.5 rounded-full bg-[#D76B7F] px-4 py-1.5 text-xs font-bold text-white shadow-[0_6px_14px_-6px_rgba(215,107,127,0.7)] transition group-hover:bg-[#BE566A]">
+                    <span>{isMy ? 'စတင်ရှာမယ်' : 'Start Now'}</span>
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                  </span>
+                </div>
+
+                {/* Floating Watercolor Basket Artwork (No boxy border — painted directly on paper!) */}
+                <div className="relative z-10 h-24 w-24 shrink-0">
+                  <img
+                    src="/images/home-discover.jpg"
+                    alt=""
+                    width="96"
+                    height="96"
+                    loading="eager"
+                    className="h-full w-full object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105"
+                  />
+                </div>
+              </button>
+
+              {/* Secondary 2-Column Editorial Tiles: Create & Sell */}
+              <div className="mt-3.5 grid grid-cols-2 gap-3.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCreateFromHome(true);
+                    setScreen('create');
+                  }}
+                  className="editorial-card group relative flex flex-col items-center rounded-[26px] px-3.5 pb-4 pt-4 text-center transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98]"
+                >
+                  {savedIdeas.length > 0 && (
+                    <span className="absolute right-3 top-3 h-2 w-2 rounded-full bg-[#E7B14A] ring-4 ring-[#FFF5DC]" />
+                  )}
+                  <div className="h-20 w-20">
+                    <img
+                      src="/images/home-create.jpg"
+                      alt=""
+                      width="80"
+                      height="80"
+                      loading="eager"
+                      className="h-full w-full object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105"
+                    />
+                  </div>
+                  <span className="mt-2.5 block text-[14.5px] font-bold leading-snug text-[#521A2F]">
+                    {isMy ? 'ရောင်းဖို့ပုံ လုပ်မယ်' : 'Selling Picture'}
+                  </span>
+                  <span className="mt-1 block text-[11px] leading-snug text-[#7B5B67]">
+                    {isMy ? savedCountLabelMy : savedCountLabelEn}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setScreen('sell')}
+                  className="editorial-card group relative flex flex-col items-center rounded-[26px] px-3.5 pb-4 pt-4 text-center transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98]"
+                >
+                  <div className="h-20 w-20">
+                    <img
+                      src="/images/home-sell.jpg"
+                      alt=""
+                      width="80"
+                      height="80"
+                      loading="eager"
+                      className="h-full w-full object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105"
+                    />
+                  </div>
+                  <span className="mt-2.5 block text-[14.5px] font-bold leading-snug text-[#521A2F]">
+                    {isMy ? 'အရောင်း မှတ်မယ်' : 'Sales Record'}
+                  </span>
+                  <span className="mt-1 block text-[11px] leading-snug text-[#7B5B67]">
+                    {isMy ? 'ကိုယ်ပိုင်ဝင်ငွေ • လျှို့ဝှက်နံပါတ်' : 'Private PIN ledger'}
+                  </span>
+                </button>
+              </div>
+
+              {/* Quiet Handcrafted Burmese Jasmine Signature Footer */}
+              <div className="mt-auto flex flex-col items-center pt-7 text-center">
+                <img
+                  src="/images/home-floral.jpg"
+                  alt=""
+                  width="56"
+                  height="56"
+                  aria-hidden="true"
+                  className="h-14 w-14 object-contain opacity-90 mix-blend-multiply"
+                />
+                <p className="mt-1 text-[11px] font-medium tracking-wide text-[#8C6B77]">
+                  {isMy
+                    ? 'လက်ကမ်း AI • ကိုယ်ပိုင်လက်ရာမှ ကိုယ်ပိုင်ဝင်ငွေသို့'
+                    : 'Lat-Kan AI • Her Skills. Her Safety. Her Income.'}
+                </p>
+              </div>
+            </section>
+          </main>
         )}
 
-        {/* STAGE 1: DISCOVER */}
-        {screen === 'discover' && (
-          <DiscoverFlow
-            lang={lang}
-            isOnline={isOnline}
-            savedIdeaIds={savedIdeaIds}
-            onToggleSaveIdea={handleToggleSaveIdea}
-            onSelectProduct={handleSelectProduct}
-          />
-        )}
+        {/* INNER SCREENS (Discover / Create / Buyer / Sell) */}
+        {screen !== 'home' && (
+          <main className="flex-1 px-5 pb-10 pt-5">
+            {screen === 'discover' && (
+              <DiscoverFlow
+                lang={lang}
+                isOnline={isOnline}
+                savedIdeaIds={savedIdeaIds}
+                onToggleSaveIdea={handleToggleSaveIdea}
+                onSelectProduct={handleSelectProduct}
+              />
+            )}
 
-        {/* STAGE 2: CREATE (Calm 1-Question-Per-Screen Flow) */}
-        {screen === 'create' && (
-          <CreateFlow
-            lang={lang}
-            isOnline={isOnline}
-            savedIdeas={savedIdeas}
-            selectedProduct={selectedProduct}
-            startAtPick={createFromHome}
-            onSelectSavedId={(id) => setActiveProductId(id)}
-            onRemoveSavedId={handleRemoveSavedIdea}
-            onPricingUpdate={handlePricingUpdate}
-            onGoDiscover={() => setScreen('discover')}
-            onOpenBuyerPreview={handleOpenBuyerPreview}
-          />
-        )}
+            {screen === 'create' && (
+              <CreateFlow
+                lang={lang}
+                isOnline={isOnline}
+                savedIdeas={savedIdeas}
+                selectedProduct={selectedProduct}
+                startAtPick={createFromHome}
+                onSelectSavedId={(id) => setActiveProductId(id)}
+                onRemoveSavedId={handleRemoveSavedIdea}
+                onPricingUpdate={handlePricingUpdate}
+                onGoDiscover={() => setScreen('discover')}
+                onOpenBuyerPreview={handleOpenBuyerPreview}
+              />
+            )}
 
-        {/* STAGE 3A: STATELESS BUYER QUICK-ORDER VIEW (#order=... QR Scan or Preview) */}
-        {screen === 'buyer' && (
-          <BuyerOrderView
-            lang={lang}
-            order={buyerPreviewOrder}
-            onOpenSellerLedger={() => {
-              if (window.location.hash.startsWith('#o')) {
-                window.history.replaceState(null, '', window.location.pathname);
-              }
-              setScreen('sell');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-          />
-        )}
+            {screen === 'buyer' && (
+              <BuyerOrderView
+                lang={lang}
+                order={buyerPreviewOrder}
+                onOpenSellerLedger={() => {
+                  if (window.location.hash.startsWith('#o')) {
+                    window.history.replaceState(null, '', window.location.pathname);
+                  }
+                  setScreen('sell');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+              />
+            )}
 
-        {/* STAGE 3B: 4-DIGIT PIN PRIVATE SALES LEDGER */}
-        {screen === 'sell' && (
-          <SellLedgerFlow
-            lang={lang}
-            isOnline={isOnline}
-            selectedProduct={selectedProduct}
-          />
+            {screen === 'sell' && (
+              <SellLedgerFlow
+                lang={lang}
+                isOnline={isOnline}
+                selectedProduct={selectedProduct}
+              />
+            )}
+          </main>
         )}
-      </main>
+      </div>
     </div>
   );
 }

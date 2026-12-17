@@ -31,7 +31,7 @@
 ## 3. Data & Synthetic Samples
 - **Zero real personal data** is included anywhere in this repository.
 - All demo seller names, phone numbers (`09-000-000-000`), sample sales records, and demo GPS-tagged JPEG photos are **100% synthetic**.
-- The 5 category thumbnails (`public/images/cat-*.jpg`), 18 sub-item thumbnails (`public/images/item-*.jpg`), and 24 finished-product photos (`public/images/prod-*.jpg` for Crops & Sweets and Bamboo & Natural Crafts) were generated with Nano Banana (Google image generation) specifically for this project and compressed locally (`256×256` JPEG) for offline-first rural Android performance.
+- The Home hero artwork (`public/images/hero-woman.jpg`) was adapted from team-provided brand artwork; the 3 Home editorial card illustrations (`public/images/home-*.jpg`), 5 category thumbnails (`public/images/cat-*.jpg`), 18 sub-item thumbnails (`public/images/item-*.jpg`), and 24 finished-product photos (`public/images/prod-*.jpg`) were generated with Nano Banana (Google image generation) specifically for this project and compressed locally for offline-first rural Android performance.
 - The 23 bundled offline Burmese voice pronunciation clips (`public/audio/my/*.mp3`) were generated via Google Translate TTS (`tl=my`) for reliable offline Burmese audio accessibility on low-end Android devices that lack system Burmese TTS voices.
 
 ---

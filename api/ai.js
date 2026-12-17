@@ -108,49 +108,53 @@ function buildDiscoverPrompt({
         : 'Practical starter';
 
   const langRule = isMy
-    ? 'Write ALL text fields strictly in plain, warm everyday Myanmar Unicode (Burmese). Do NOT use English words like FB, Viber, ml, or MMK — use ကျပ်သား, ဘူးသေး, ထုပ်, ဇွန်း.'
-    : 'Write ALL text fields strictly in plain, concise English using Myanmar local portions (e.g. ticals, small jar, pack).';
+    ? 'Write ALL text strictly in warm, everyday spoken village Burmese (ပြောစကား — use နဲ့, ပြီး, တဲ့, နည်းနည်း, လောက်; NEVER literary ဖြင့်, ၍, ကာ, သော, အနည်းငယ်, ခန့်, အစိုဓာတ်, သုတေသန). NEVER use English words (no FB, Viber, ml, g, kg, cm, oven, microwave, soap base), NEVER use %, decimals (write ၁ ဇွန်းခွဲ not 1.5), or colon ratios (2:1). Use real Myanmar village units: ကျပ်သား, လက်ဖက်ရည်ဇွန်း, ထမင်းစားဇွန်း, ဘူးသေး, ထုပ်, ၁ ပေလောက်. Recommend ONLY tools available in a rural village home (pan, charcoal/wood stove, mortar, knife, sun-drying).'
+    : 'Write ALL text fields strictly in plain, concise English using Myanmar local portions (ticals, small jar, pack) and village-accessible home tools only (no oven/microwave/urban bases).';
 
   const example = isMy
     ? `{
   "ideas": [
     {
-      "id": "coconut-soap",
-      "name": "သဘာဝ အုန်းဆီဆပ်ပြာခဲ",
-      "unit": "piece",
+      "id": "tamarind-candy",
+      "name": "အိမ်လုပ် မန်ကျည်းယို (ထန်းလျက်)",
+      "unit": "pack",
       "capitalTier": "low",
-      "unitGuide": "၁ ခဲ (၅ ကျပ်သားခန့်)",
+      "unitGuide": "၁ ထုပ် (၁၀ ကျပ်သားလောက်)",
       "prepTime": "၁ နာရီ",
-      "shelfLife": "၆ လခံ",
-      "extraNeeds": "ဆပ်ပြာခွက်ပုံစံ၊ အိတ်သန့် (စက်မလို)",
-      "costChecklist": ["အုန်းဆီ", "ဆပ်ပြာအခြေခံ", "ထုပ်ပိုးအိတ်"],
-      "typicalBatchCount": 6,
+      "shelfLife": "၁ လ အထားခံ",
+      "extraNeeds": "ထန်းလျက်၊ ဆား၊ လေလုံအိတ် (စက်မလို)",
+      "costChecklist": ["မန်ကျည်းမှည့်", "ထန်းလျက်/သကြား", "ထင်း/မီး", "လေလုံအိတ်"],
+      "typicalBatchCount": 5,
       "zeroCashFriendly": false,
       "prepMinutes": 60,
-      "batchRatio": "၆ ခဲစာ — အုန်းဆီ ၂၀ ကျပ်သား • ဆပ်ပြာအခြေခံ ၃၀ ကျပ်သား • ပုံစံခွက် ၆ ခု",
-      "steps": ["အဆင့် ၁ တိုတို", "အဆင့် ၂ တိုတို", "အဆင့် ၃ တိုတို"],
-      "packagingTip": "တိုတို ထုပ်ပိုးနည်း ၁ ကြောင်း"
+      "batchRatio": "၅ ထုပ်စာ — မန်ကျည်းမှည့် ၃၀ ကျပ်သား၊ ထန်းလျက် ၂၀ ကျပ်သား၊ ဆား လက်ဖက်ရည်ဇွန်း ၁ ဇွန်း၊ အိတ် ၅ အိတ်",
+      "steps": [
+        "မန်ကျည်းမှည့်ကို အစေ့နဲ့ အမျှင်သန့်အောင် ဖယ်ထားပါ။",
+        "ထန်းလျက်နဲ့ ဆားနည်းနည်းထည့်ပြီး မီးအေးအေးနဲ့ အိုးမကပ်အောင် ထိုးပါ။",
+        "အေးသွားမှ အလုံးလေးတွေလုံးပြီး လေလုံအိတ်ထဲ ထည့်ပိတ်ပါ။"
+      ],
+      "packagingTip": "အလုံးချင်းမကပ်အောင် သကြားမှုန့်ပါးပါးလူးပြီး အိတ်အကြည်ထဲ ထုပ်ပေးပါ။"
     }
   ]
 }`
     : `{
   "ideas": [
     {
-      "id": "coconut-soap",
-      "name": "Natural Coconut Oil Soap Bar",
-      "unit": "piece",
+      "id": "tamarind-candy",
+      "name": "Homemade Jaggery Tamarind Bites",
+      "unit": "pack",
       "capitalTier": "low",
-      "unitGuide": "1 bar (~5 ticals)",
+      "unitGuide": "1 pack (~10 ticals)",
       "prepTime": "~1 hour",
-      "shelfLife": "Keeps 6 mos",
-      "extraNeeds": "Soap mold, clean wrap (no machine)",
-      "costChecklist": ["Coconut oil", "Soap base", "Clean wrap"],
-      "typicalBatchCount": 6,
+      "shelfLife": "Keeps 1 month",
+      "extraNeeds": "Jaggery, salt, airtight bags (no machine)",
+      "costChecklist": ["Ripe tamarind", "Jaggery", "Fuel", "Airtight bags"],
+      "typicalBatchCount": 5,
       "zeroCashFriendly": false,
       "prepMinutes": 60,
-      "batchRatio": "For 6 bars — 20 ticals coconut oil • 30 ticals soap base • 6 molds",
-      "steps": ["Short step 1", "Short step 2", "Short step 3"],
-      "packagingTip": "1 short hygiene/packing tip"
+      "batchRatio": "For 5 packs — 30 ticals tamarind, 20 ticals jaggery, 1 tsp salt, 5 bags",
+      "steps": ["Remove seeds and fibers cleanly.", "Simmer slowly with jaggery and salt until thick.", "Cool, roll bite-sized pieces, and seal in clean bags."],
+      "packagingTip": "Dust lightly so pieces stay separate inside clear pouches."
     }
   ]
 }`;

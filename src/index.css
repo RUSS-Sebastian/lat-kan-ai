@@ -6,7 +6,7 @@
   html {
     font-family: 'Noto Sans Myanmar', 'Myanmar Text', Pyidaungsu, system-ui, -apple-system, sans-serif;
     line-height: 1.65;
-    background-color: #FFFDF5;
+    background-color: #F4EAE1;
     color: #3B1A26;
     -webkit-tap-highlight-color: transparent;
   }
@@ -20,29 +20,46 @@
   }
 }
 
-/* Warm Ivory (#FFFDF5) canvas with soft Sunflower Yellow (#E7B14A) & Dusty Rose (#F3D6DD) glow */
-.latkan-canvas {
-  background-color: #FFFDF5;
+/* Warm silk desktop backdrop that frames the mobile app cleanly on laptops & projectors */
+.latkan-stage {
+  background-color: #F3E8DF;
   background-image:
-    radial-gradient(ellipse 90% 34% at 50% 0%, rgba(243, 214, 221, 0.42), transparent 72%),
-    radial-gradient(ellipse 60% 28% at 95% 12%, rgba(231, 177, 74, 0.22), transparent 68%),
-    radial-gradient(ellipse 55% 26% at 5% 92%, rgba(243, 214, 221, 0.35), transparent 68%);
+    radial-gradient(ellipse 70% 50% at 15% 10%, rgba(231, 177, 74, 0.16), transparent 65%),
+    radial-gradient(ellipse 65% 55% at 88% 85%, rgba(215, 107, 127, 0.14), transparent 65%);
 }
 
-/* Soft Plum -> Sunflower Yellow -> Rose Blush top hairline */
-.latkan-gold-bar {
-  background: linear-gradient(90deg, #7A2E4A 0%, #E7B14A 50%, #D76B7F 82%, #7A2E4A 100%);
+/* Tactile warm ivory mulberry-paper canvas inside the app shell */
+.latkan-paper {
+  background-color: #FFFDF7;
+  background-image:
+    radial-gradient(ellipse 100% 35% at 50% 0%, rgba(252, 240, 226, 0.55), transparent 70%),
+    radial-gradient(ellipse 65% 25% at 100% 100%, rgba(243, 214, 221, 0.28), transparent 70%);
 }
 
-/* Subtle warm wave accent at hero bottom */
-.latkan-hero-ivory {
-  background: linear-gradient(145deg, #FFFFFF 0%, #FFFDF5 58%, #FFF4DC 100%);
+/* Handcrafted boutique card shadow & warm sandstone hairline */
+.editorial-card {
+  background-color: #FFFCF6;
+  border: 1px solid #EFE1D6;
+  box-shadow:
+    0 1px 2px rgba(90, 42, 58, 0.04),
+    0 10px 26px -14px rgba(122, 46, 74, 0.16);
+}
+
+.editorial-card:hover {
+  border-color: #E2BEBF;
+  box-shadow:
+    0 2px 6px rgba(90, 42, 58, 0.06),
+    0 16px 32px -14px rgba(122, 46, 74, 0.22);
+}
+
+.font-editorial {
+  font-family: 'Playfair Display', 'Noto Sans Myanmar', Georgia, serif;
 }
 
 @keyframes fadeUp {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(7px);
   }
   to {
     opacity: 1;
@@ -51,5 +68,5 @@
 }
 
 .animate-fade-up {
-  animation: fadeUp 0.24s ease-out both;
+  animation: fadeUp 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
 }

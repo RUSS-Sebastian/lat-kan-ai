@@ -54,7 +54,7 @@ export default function BuyerOrderView({
 
   return (
     <section className="animate-fade-up space-y-4 pt-1">
-      <div className="overflow-hidden rounded-3xl border border-[#F3D6DD] bg-white shadow-[0_6px_24px_-8px_rgba(122,46,74,0.14)]">
+      <div className="overflow-hidden rounded-3xl border border-[#EFE1D6] bg-white shadow-[0_6px_24px_-8px_rgba(122,46,74,0.14)]">
         {/* Royal Plum Header */}
         <div className="bg-gradient-to-br from-[#7A2E4A] to-[#61223A] px-5 py-4 text-white">
           <div className="flex items-center gap-2 text-[#E7B14A]">
@@ -74,7 +74,7 @@ export default function BuyerOrderView({
 
         <div className="space-y-4 p-5">
           {/* Unit Price & Care-Time Pickup Window */}
-          <div className="flex items-center justify-between rounded-2xl bg-[#FFFDF5] px-4 py-3 ring-1 ring-[#F3D6DD]">
+          <div className="flex items-center justify-between rounded-2xl bg-[#FFFDF5] px-4 py-3 ring-1 ring-[#EFE1D6]">
             <div>
               <span className="block text-[11px] font-semibold text-[#7B5B67]">
                 {isMy ? '၁ ခု ဈေးနှုန်း' : 'Unit price'}
@@ -110,7 +110,7 @@ export default function BuyerOrderView({
                 type="button"
                 aria-label={isMy ? 'လျှော့မယ်' : 'Decrease quantity'}
                 onClick={() => setQty((q) => Math.max(1, q - 1))}
-                className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#FFFDF5] text-[#7A2E4A] ring-1 ring-[#F3D6DD] hover:ring-[#D76B7F]"
+                className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#FFFDF5] text-[#7A2E4A] ring-1 ring-[#EFE1D6] hover:ring-[#D76B7F]"
               >
                 <Minus className="h-4 w-4" />
               </button>
@@ -121,7 +121,7 @@ export default function BuyerOrderView({
                 type="button"
                 aria-label={isMy ? 'တိုးမယ်' : 'Increase quantity'}
                 onClick={() => setQty((q) => Math.min(30, q + 1))}
-                className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#FFFDF5] text-[#7A2E4A] ring-1 ring-[#F3D6DD] hover:ring-[#D76B7F]"
+                className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#FFFDF5] text-[#7A2E4A] ring-1 ring-[#EFE1D6] hover:ring-[#D76B7F]"
               >
                 <Plus className="h-4 w-4" />
               </button>
@@ -145,12 +145,12 @@ export default function BuyerOrderView({
               value={buyerNote}
               onChange={(e) => setBuyerNote(e.target.value)}
               placeholder={isMy ? 'ဥပမာ - မမေ (၅:၃၀ လာယူမယ်)' : 'e.g., Ma May (coming at 5:30)'}
-              className="h-10 w-full rounded-xl bg-[#FFFDF5] px-3.5 text-sm text-[#3B1A26] ring-1 ring-[#F3D6DD] focus:bg-white"
+              className="h-10 w-full rounded-xl bg-[#FFFDF5] px-3.5 text-sm text-[#3B1A26] ring-1 ring-[#EFE1D6] focus:bg-white"
             />
           </div>
 
           {/* Live Order Message Preview */}
-          <div className="rounded-2xl border border-[#F3D6DD] bg-[#FFF7E6] p-3 text-xs leading-relaxed text-[#3B1A26]">
+          <div className="rounded-2xl border border-[#EFE1D6] bg-[#FFF7E6] p-3 text-xs leading-relaxed text-[#3B1A26]">
             <p className="mb-1 text-[10px] font-bold uppercase tracking-wide text-[#D76B7F]">
               {isMy ? 'ပို့မည့် အမှာစာ' : 'Order message'}
             </p>
@@ -161,7 +161,7 @@ export default function BuyerOrderView({
           <div className="space-y-2">
             <a
               href={viberHref}
-              className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#D76B7F] text-sm font-bold text-white shadow-sm shadow-[#D76B7F]/30 transition hover:bg-[#BE566A]"
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#D76B7F] text-sm font-bold text-white shadow-[0_8px_20px_-8px_rgba(215,107,127,0.75)] transition hover:bg-[#BE566A]"
             >
               <Send className="h-4 w-4" />
               <span>{isMy ? 'Viber နဲ့ အမြန်မှာမယ်' : 'Send Order via Viber'}</span>
@@ -170,7 +170,7 @@ export default function BuyerOrderView({
             <div className="grid grid-cols-2 gap-2">
               <a
                 href={smsHref}
-                className="flex h-11 items-center justify-center gap-1.5 rounded-xl border border-[#F3D6DD] bg-[#FFFDF5] text-xs font-bold text-[#7A2E4A] transition hover:border-[#D76B7F]"
+                className="flex h-11 items-center justify-center gap-1.5 rounded-xl border border-[#EFE1D6] bg-[#FFFDF5] text-xs font-bold text-[#7A2E4A] transition hover:border-[#D76B7F]"
               >
                 <MessageSquare className="h-3.5 w-3.5 text-[#D76B7F]" />
                 <span>{isMy ? 'SMS ပို့မယ်' : 'Send SMS'}</span>
@@ -179,7 +179,7 @@ export default function BuyerOrderView({
               <button
                 type="button"
                 onClick={handleCopy}
-                className="flex h-11 items-center justify-center gap-1.5 rounded-xl border border-[#F3D6DD] bg-[#FFFDF5] text-xs font-bold text-[#7A2E4A] transition hover:border-[#D76B7F]"
+                className="flex h-11 items-center justify-center gap-1.5 rounded-xl border border-[#EFE1D6] bg-[#FFFDF5] text-xs font-bold text-[#7A2E4A] transition hover:border-[#D76B7F]"
               >
                 {copied ? (
                   <Check className="h-3.5 w-3.5 text-emerald-700" />

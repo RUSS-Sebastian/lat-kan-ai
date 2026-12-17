@@ -117,7 +117,9 @@ export default function DiscoverFlow({
       setIdeas(result.ideas || []);
       setResultSource(result.source || 'offline');
     } catch {
-      setErrorMsg(isMy ? 'ထပ်မံကြိုးစားကြည့်ပါ' : 'Please try again.');
+      setErrorMsg(
+        isMy ? 'နောက်တစ်ခါ ပြန်နှိပ်ကြည့်ပါနော်' : 'Please try again.'
+      );
     } finally {
       setLoading(false);
     }
@@ -176,7 +178,7 @@ export default function DiscoverFlow({
               ? 'bg-[#7A2E4A]'
               : n === activeCount
                 ? 'bg-gradient-to-r from-[#7A2E4A] via-[#E7B14A] to-[#D76B7F]'
-                : 'bg-[#F3D6DD]'
+                : 'bg-[#EFE1D6]'
           }`}
         />
       ))}
@@ -199,14 +201,14 @@ export default function DiscoverFlow({
           {RESOURCE_CATEGORIES.map((cat) => (
             <div
               key={cat.id}
-              className="group flex w-full items-center gap-2 rounded-2xl border border-[#F3D6DD] bg-white p-2.5 pr-3 shadow-[0_3px_14px_-4px_rgba(122,46,74,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D76B7F]/75 hover:shadow-[0_10px_22px_-8px_rgba(122,46,74,0.16)]"
+              className="group flex w-full items-center gap-2 rounded-2xl border border-[#EFE1D6] bg-white p-2.5 pr-3 shadow-[0_3px_14px_-4px_rgba(122,46,74,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D76B7F]/75 hover:shadow-[0_10px_22px_-8px_rgba(122,46,74,0.16)]"
             >
               <button
                 type="button"
                 onClick={() => handlePickCategory(cat)}
                 className="flex min-w-0 flex-1 items-center gap-3.5 text-left active:scale-[0.99]"
               >
-                <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-[#FFFDF5] ring-1 ring-[#F3D6DD]">
+                <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-[#FFFDF5] ring-1 ring-[#EFE1D6]">
                   <img
                     src={cat.image}
                     alt={isMy ? cat.labelMy : cat.labelEn}
@@ -238,7 +240,7 @@ export default function DiscoverFlow({
                 className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ring-1 transition ${
                   speakingId === cat.id
                     ? 'bg-[#D76B7F] text-white ring-[#D76B7F]'
-                    : 'bg-[#FFFDF5] text-[#7A2E4A] ring-[#F3D6DD] hover:bg-[#D76B7F]/15 hover:text-[#D76B7F]'
+                    : 'bg-[#FFFDF5] text-[#7A2E4A] ring-[#EFE1D6] hover:bg-[#D76B7F]/15 hover:text-[#D76B7F]'
                 }`}
               >
                 <Volume2 className="h-4 w-4" />
@@ -248,7 +250,7 @@ export default function DiscoverFlow({
                 type="button"
                 onClick={() => handlePickCategory(cat)}
                 aria-label={isMy ? 'ရွေးချယ်ရန်' : 'Select'}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FFFDF5] text-[#9D7B87] ring-1 ring-[#F3D6DD] transition group-hover:bg-[#7A2E4A] group-hover:text-white group-hover:ring-[#7A2E4A]"
+                className="flex h-7 w-7 shrink-0 items-center justify-center text-[#B2959F] transition group-hover:translate-x-0.5 group-hover:text-[#7A2E4A]"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
@@ -324,7 +326,7 @@ export default function DiscoverFlow({
                   onChange={(e) => setCustomNote(e.target.value)}
                   maxLength={160}
                   placeholder={isMy ? 'ဥပမာ - မန်ကျည်းသီး၊ ပဲပုပ်' : 'e.g., Tamarind, soybeans'}
-                  className="h-11 min-w-0 flex-1 rounded-xl bg-[#FFFDF5] px-3 text-sm text-[#3B1A26] ring-1 ring-[#F3D6DD] focus:bg-white"
+                  className="h-11 min-w-0 flex-1 rounded-xl bg-[#FFFDF5] px-3 text-sm text-[#3B1A26] ring-1 ring-[#EFE1D6] focus:bg-white"
                 />
                 <button
                   type="button"
@@ -339,7 +341,7 @@ export default function DiscoverFlow({
                   className={`flex h-11 shrink-0 items-center rounded-xl px-3.5 text-sm font-semibold transition ${
                     customNote.trim()
                       ? 'bg-[#7A2E4A] text-white shadow-sm hover:bg-[#61223A]'
-                      : 'cursor-not-allowed bg-[#F3D6DD] text-[#9E8490]'
+                      : 'cursor-not-allowed bg-[#EFE1D6] text-[#9E8490]'
                   }`}
                 >
                   <ArrowRight className="h-4 w-4" />
@@ -375,7 +377,7 @@ export default function DiscoverFlow({
         <button
           type="button"
           onClick={() => setStep('category')}
-          className="mb-3 inline-flex items-center gap-2 rounded-full bg-white py-1 pl-1.5 pr-3 text-xs font-semibold text-[#7A2E4A] shadow-sm ring-1 ring-[#F3D6DD] transition hover:ring-[#D76B7F]"
+          className="mb-3 inline-flex items-center gap-2 rounded-full bg-white py-1 pl-1.5 pr-3 text-xs font-semibold text-[#7A2E4A] shadow-sm ring-1 ring-[#EFE1D6] transition hover:ring-[#D76B7F]"
         >
           <img
             src={chosenCategory.image}
@@ -394,14 +396,14 @@ export default function DiscoverFlow({
           {chosenCategory.items.map((item) => (
             <div
               key={item.id}
-              className="group flex w-full items-center gap-2 rounded-2xl border border-[#F3D6DD] bg-white p-2.5 pr-3 shadow-[0_3px_14px_-4px_rgba(122,46,74,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D76B7F]/80 hover:shadow-[0_10px_22px_-8px_rgba(122,46,74,0.15)]"
+              className="group flex w-full items-center gap-2 rounded-2xl border border-[#EFE1D6] bg-white p-2.5 pr-3 shadow-[0_3px_14px_-4px_rgba(122,46,74,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D76B7F]/80 hover:shadow-[0_10px_22px_-8px_rgba(122,46,74,0.15)]"
             >
               <button
                 type="button"
                 onClick={() => handlePickItem(item)}
                 className="flex min-w-0 flex-1 items-center gap-3.5 text-left active:scale-[0.99]"
               >
-                <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-[#FFFDF5] ring-1 ring-[#F3D6DD]">
+                <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-[#FFFDF5] ring-1 ring-[#EFE1D6]">
                   <img
                     src={item.image}
                     alt={isMy ? item.labelMy : item.labelEn}
@@ -427,7 +429,7 @@ export default function DiscoverFlow({
                 className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ring-1 transition ${
                   speakingId === item.id
                     ? 'bg-[#D76B7F] text-white ring-[#D76B7F]'
-                    : 'bg-[#FFFDF5] text-[#7A2E4A] ring-[#F3D6DD] hover:bg-[#D76B7F]/15 hover:text-[#D76B7F]'
+                    : 'bg-[#FFFDF5] text-[#7A2E4A] ring-[#EFE1D6] hover:bg-[#D76B7F]/15 hover:text-[#D76B7F]'
                 }`}
               >
                 <Volume2 className="h-4 w-4" />
@@ -437,7 +439,7 @@ export default function DiscoverFlow({
                 type="button"
                 onClick={() => handlePickItem(item)}
                 aria-label={isMy ? 'ရွေးချယ်ရန်' : 'Select'}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FFFDF5] text-[#9D7B87] ring-1 ring-[#F3D6DD] transition group-hover:bg-[#7A2E4A] group-hover:text-white group-hover:ring-[#7A2E4A]"
+                className="flex h-7 w-7 shrink-0 items-center justify-center text-[#B2959F] transition group-hover:translate-x-0.5 group-hover:text-[#7A2E4A]"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
@@ -472,7 +474,7 @@ export default function DiscoverFlow({
         <button
           type="button"
           onClick={() => setStep(chosenCategory ? 'item' : 'category')}
-          className="mb-3 inline-flex items-center gap-2 rounded-full bg-white py-1 pl-1.5 pr-3 text-xs font-semibold text-[#7A2E4A] shadow-sm ring-1 ring-[#F3D6DD] transition hover:ring-[#D76B7F]"
+          className="mb-3 inline-flex items-center gap-2 rounded-full bg-white py-1 pl-1.5 pr-3 text-xs font-semibold text-[#7A2E4A] shadow-sm ring-1 ring-[#EFE1D6] transition hover:ring-[#D76B7F]"
         >
           {chosenItem?.image && (
             <img
@@ -495,12 +497,12 @@ export default function DiscoverFlow({
               key={skill.id}
               type="button"
               onClick={() => handlePickSkill(skill.id)}
-              className="group flex w-full items-center justify-between rounded-2xl border border-[#F3D6DD] bg-white px-4 py-4 text-left shadow-[0_3px_14px_-4px_rgba(122,46,74,0.07)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D76B7F]/80 hover:shadow-[0_10px_22px_-8px_rgba(122,46,74,0.14)] active:translate-y-0 active:scale-[0.99]"
+              className="group flex w-full items-center justify-between rounded-2xl border border-[#EFE1D6] bg-white px-4 py-4 text-left shadow-[0_3px_14px_-4px_rgba(122,46,74,0.07)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D76B7F]/80 hover:shadow-[0_10px_22px_-8px_rgba(122,46,74,0.14)] active:translate-y-0 active:scale-[0.99]"
             >
               <span className="text-base font-bold text-[#3B1A26]">
                 {isMy ? skill.labelMy : skill.labelEn}
               </span>
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FFFDF5] text-[#9D7B87] ring-1 ring-[#F3D6DD] transition group-hover:bg-[#7A2E4A] group-hover:text-white group-hover:ring-[#7A2E4A]">
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center text-[#B2959F] transition group-hover:translate-x-0.5 group-hover:text-[#7A2E4A]">
                 <ChevronRight className="h-4 w-4" />
               </div>
             </button>
@@ -565,7 +567,7 @@ export default function DiscoverFlow({
                     ? 'ဥပမာ - ဆပ်ပြာလုပ်၊ ပန်းထိုး၊ မုန့်လုပ်'
                     : 'e.g., Soap making, embroidery, snacks'
                 }
-                className="w-full resize-none rounded-xl bg-[#FFFDF5] px-3.5 py-2.5 text-sm leading-relaxed text-[#3B1A26] ring-1 ring-[#F3D6DD] focus:bg-white"
+                className="w-full resize-none rounded-xl bg-[#FFFDF5] px-3.5 py-2.5 text-sm leading-relaxed text-[#3B1A26] ring-1 ring-[#EFE1D6] focus:bg-white"
               />
 
               <div className="mt-3 flex items-center gap-2.5">
@@ -613,7 +615,7 @@ export default function DiscoverFlow({
                   className={`inline-flex h-11 items-center justify-center gap-1.5 rounded-xl px-5 text-sm font-bold transition ${
                     customSkill.trim()
                       ? 'bg-[#7A2E4A] text-white shadow-sm hover:bg-[#61223A]'
-                      : 'cursor-not-allowed bg-[#F3D6DD] text-[#9E8490]'
+                      : 'cursor-not-allowed bg-[#EFE1D6] text-[#9E8490]'
                   }`}
                 >
                   <span>{isMy ? 'ရှာမယ်' : 'Find'}</span>
@@ -675,7 +677,7 @@ export default function DiscoverFlow({
         <button
           type="button"
           onClick={() => setStep('skill')}
-          className="mb-3 inline-flex max-w-full items-center gap-2 rounded-full bg-white py-1.5 pl-2.5 pr-3 text-xs font-semibold text-[#7A2E4A] shadow-sm ring-1 ring-[#F3D6DD] transition hover:ring-[#D76B7F]"
+          className="mb-3 inline-flex max-w-full items-center gap-2 rounded-full bg-white py-1.5 pl-2.5 pr-3 text-xs font-semibold text-[#7A2E4A] shadow-sm ring-1 ring-[#EFE1D6] transition hover:ring-[#D76B7F]"
         >
           <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
           <span className="truncate">{skillBackLabel}</span>
@@ -691,7 +693,7 @@ export default function DiscoverFlow({
               key={lvl.id}
               type="button"
               onClick={() => handlePickLevel(lvl.id)}
-              className="group flex w-full items-center justify-between gap-3 rounded-2xl border border-[#F3D6DD] bg-white px-4 py-4 text-left shadow-[0_3px_14px_-4px_rgba(122,46,74,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D76B7F]/80 hover:shadow-[0_10px_22px_-8px_rgba(122,46,74,0.15)] active:translate-y-0 active:scale-[0.99]"
+              className="group flex w-full items-center justify-between gap-3 rounded-2xl border border-[#EFE1D6] bg-white px-4 py-4 text-left shadow-[0_3px_14px_-4px_rgba(122,46,74,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D76B7F]/80 hover:shadow-[0_10px_22px_-8px_rgba(122,46,74,0.15)] active:translate-y-0 active:scale-[0.99]"
             >
               <div className="min-w-0 flex-1">
                 <span className="block text-[15px] font-bold leading-snug text-[#3B1A26]">
@@ -701,7 +703,7 @@ export default function DiscoverFlow({
                   {isMy ? lvl.hintMy : lvl.hintEn}
                 </span>
               </div>
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FFFDF5] text-[#9D7B87] ring-1 ring-[#F3D6DD] transition group-hover:bg-[#7A2E4A] group-hover:text-white group-hover:ring-[#7A2E4A]">
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center text-[#B2959F] transition group-hover:translate-x-0.5 group-hover:text-[#7A2E4A]">
                 <ChevronRight className="h-4 w-4" />
               </div>
             </button>
@@ -716,37 +718,37 @@ export default function DiscoverFlow({
   // =========================================================================
   return (
     <section className="animate-fade-up pt-1">
-      <div className="mb-3 flex items-center justify-between">
+      <div className="mb-3 flex items-center justify-between gap-2">
         <button
           type="button"
           onClick={() => setStep('category')}
           className="inline-flex items-center gap-1 text-xs font-semibold text-[#7B5B67] transition hover:text-[#7A2E4A]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          <span>{isMy ? 'ပြန်ရွေးမယ်' : 'Start over'}</span>
+          <span>{isMy ? 'အစက ပြန်ရွေးမယ်' : 'Start over'}</span>
         </button>
 
         {!loading && (
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <span
               className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ring-1 ${
                 resultSource === 'ai'
                   ? 'bg-[#E7B14A] text-[#3B1A26] ring-[#E7B14A]'
                   : resultSource === 'curated'
                     ? 'bg-[#FFF7E6] text-[#7A2E4A] ring-[#E7B14A]/65'
-                    : 'bg-[#F3D6DD]/60 text-[#7A2E4A] ring-[#D76B7F]/40'
+                    : 'bg-[#EFE1D6]/60 text-[#7A2E4A] ring-[#D76B7F]/40'
               }`}
             >
               {resultSource === 'ai'
                 ? isMy
-                  ? 'စိတ်ကြိုက်အကြံပြုချက်'
+                  ? 'ပြောတဲ့အတိုင်း ရှာပေးထားတာ'
                   : 'AI Match'
                 : resultSource === 'curated'
                   ? isMy
-                    ? 'သုတေသန လမ်းညွှန်'
-                    : 'Researched Guide'
+                    ? 'စိတ်ချရတဲ့ ရွာသုံးနည်း'
+                    : 'Village Guide'
                   : isMy
-                    ? 'အင်တာနက်မလို လမ်းညွှန်'
+                    ? 'လိုင်းမရှိလည်း ကြည့်လို့ရ'
                     : 'Offline Guide'}
             </span>
             {resultSource !== 'curated' && (
@@ -762,10 +764,10 @@ export default function DiscoverFlow({
                     level: chosenLevel,
                   })
                 }
-                aria-label={isMy ? 'ပြန်ရှာမယ်' : 'Refresh'}
-                className="rounded-lg bg-white p-1.5 text-[#7B5B67] shadow-sm ring-1 ring-[#F3D6DD] transition hover:text-[#7A2E4A]"
+                className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-[#7A2E4A] shadow-sm ring-1 ring-[#EFE1D6] transition hover:border-[#D76B7F]"
               >
-                <RefreshCw className="h-3.5 w-3.5" />
+                <RefreshCw className="h-3 w-3" />
+                <span>{isMy ? 'ထပ်ရှာ' : 'Retry'}</span>
               </button>
             )}
           </div>
@@ -773,13 +775,13 @@ export default function DiscoverFlow({
       </div>
 
       <h1 className="mb-4 text-2xl font-bold tracking-tight text-[#7A2E4A]">
-        {isMy ? 'ရောင်းလို့ကောင်းမယ့် ပစ္စည်းများ' : 'Products you can make'}
+        {isMy ? 'ရောင်းလို့ကောင်းမယ့် ပစ္စည်းတွေ' : 'Products you can make'}
       </h1>
 
       {loading && (
         <div
           role="status"
-          className="flex flex-col items-center justify-center gap-3 rounded-3xl border border-[#F3D6DD] bg-white py-14 text-center shadow-sm"
+          className="flex flex-col items-center justify-center gap-3 rounded-3xl border border-[#EFE1D6] bg-white py-14 text-center shadow-sm"
         >
           <Loader2 className="h-7 w-7 animate-spin text-[#7A2E4A]" />
           <p className="text-sm font-medium text-[#7B5B67]">
@@ -800,26 +802,27 @@ export default function DiscoverFlow({
       {!loading && ideas.length > 0 && (
         <div className="space-y-3.5">
           {resultSource === 'offline' && (customSkill.trim() || customNote.trim()) && (
-            <p className="rounded-2xl border border-[#D76B7F]/35 bg-[#FFF7E6] px-4 py-2.5 text-xs leading-relaxed text-[#7A2E4A]">
+            <p className="rounded-2xl border border-[#D76B7F]/35 bg-[#FFF7E6] px-4 py-2.5 text-[13px] leading-relaxed text-[#7A2E4A]">
               {isMy
-                ? 'အင်တာနက်မရှိသေးလို့ အနီးစပ်ဆုံး သိမ်းထားတဲ့ ရွာသုံးလမ်းညွှန်များ ပြပေးထားပါတယ် — အင်တာနက်ရှိရင် သင့်အသံအတိုင်း စိတ်ကြိုက်ရှာပေးပါမယ်။'
-                : 'Offline right now — showing closest saved village guides. Connect online for custom AI ideas tailored to your voice input.'}
+                ? 'လိုင်းမရှိသေးလို့ ဖုန်းထဲမှာ ရှိပြီးသား အနီးစပ်ဆုံး နည်းလမ်းတွေ ပြထားပေးတယ်နော်။ လိုင်းမိတဲ့အခါ ပြောထားတဲ့အတိုင်း အတိအကျ ပြန်ရှာလို့ရပါတယ်။'
+                : 'Offline right now — showing closest saved village guides. When online, tap Retry for custom ideas.'}
             </p>
           )}
           {ideas.map((idea, idx) => {
             const key = idea.id || String(idx);
             const isOpen = expandedId === key;
             const steps = isMy ? idea.stepsMy : idea.stepsEn;
+            const isSaved = savedIdeaIds.includes(idea.id);
 
             return (
               <article
                 key={key}
-                className="overflow-hidden rounded-3xl border border-[#F3D6DD] bg-white p-4 shadow-[0_4px_20px_-6px_rgba(122,46,74,0.1)] transition hover:border-[#E7B14A]"
+                className="overflow-hidden rounded-3xl border border-[#EFE1D6] bg-white p-4 shadow-[0_4px_20px_-6px_rgba(122,46,74,0.1)] transition hover:border-[#E7B14A]"
               >
-                {/* Top block: Researched finished-product photo (when available) + Title + Time/Needs */}
+                {/* Top block: Finished-product photo + Title + Clean 2-line Time & Portion */}
                 <div className="flex items-start gap-3.5">
                   {idea.image && (
-                    <div className="h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-[#FFFDF5] ring-1 ring-[#F3D6DD]">
+                    <div className="h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-[#FFFDF5] ring-1 ring-[#EFE1D6]">
                       <img
                         src={idea.image}
                         alt={isMy ? idea.nameMy : idea.nameEn}
@@ -835,70 +838,76 @@ export default function DiscoverFlow({
                       {isMy ? idea.nameMy : idea.nameEn}
                     </h2>
 
-                    {/* Honest time (incl. curing/sun-drying) • shelf life • local portion */}
-                    <div className="mt-1.5 flex items-start gap-1.5 text-xs font-medium text-[#5A3A47]">
+                    {/* Line 1: Prep time + Shelf life */}
+                    <div className="mt-1.5 flex items-start gap-1.5 text-[12.5px] font-medium text-[#5A3A47]">
                       <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D76B7F]" />
-                      <p className="leading-relaxed">
+                      <p className="leading-snug">
                         {[
                           isMy ? idea.prepTimeMy : idea.prepTimeEn,
                           isMy ? idea.shelfLifeMy : idea.shelfLifeEn,
-                          isMy ? idea.unitGuideMy : idea.unitGuideEn,
                         ]
                           .filter(Boolean)
-                          .join(' • ')}
+                          .join('၊ ')}
                       </p>
                     </div>
+
+                    {/* Line 2: Clear local portion / unit */}
+                    {(idea.unitGuideMy || idea.unitGuideEn) && (
+                      <p className="mt-1 inline-block rounded-full bg-[#FFF7E6] px-2.5 py-0.5 text-[11.5px] font-semibold text-[#7A2E4A] ring-1 ring-[#E7B14A]/45">
+                        {isMy ? idea.unitGuideMy : idea.unitGuideEn}
+                      </p>
+                    )}
                   </div>
                 </div>
 
-                {/* Extra supplies & equipment check (prevents hidden cash/machine traps) */}
+                {/* Extra supplies & equipment check (plain spoken Burmese) */}
                 {(idea.extraNeedsMy || idea.extraNeedsEn) && (
-                  <div className="mt-2.5 flex items-start gap-2 text-xs text-[#6F4E5A]">
+                  <div className="mt-2.5 flex items-start gap-2 text-[13px] text-[#6F4E5A]">
                     <Package className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#7A2E4A]" />
                     <p className="leading-relaxed">
                       <span className="font-semibold text-[#3B1A26]">
-                        {isMy ? 'ထပ်လို - ' : 'Needs: '}
+                        {isMy ? 'ထပ်လိုတာ - ' : 'Needs: '}
                       </span>
                       {isMy ? idea.extraNeedsMy : idea.extraNeedsEn}
                     </p>
                   </div>
                 )}
 
-                {/* Line 4: Collapsed 3-step guide + labeled packaging/hygiene tip */}
+                {/* Collapsed 3-step guide + readable 13px batch list & tip */}
                 {steps?.length > 0 && (
                   <div className="mt-3">
                     <button
                       type="button"
                       onClick={() => setExpandedId(isOpen ? null : key)}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#7B5B67] transition hover:text-[#7A2E4A]"
+                      className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#7B5B67] transition hover:text-[#7A2E4A]"
                     >
-                      <span>{isMy ? 'ပြုလုပ်နည်း ကြည့်မယ်' : 'How to make'}</span>
+                      <span>{isMy ? 'လုပ်နည်း ကြည့်မယ်' : 'How to make'}</span>
                       {isOpen ? (
-                        <ChevronUp className="h-3.5 w-3.5" />
+                        <ChevronUp className="h-4 w-4" />
                       ) : (
-                        <ChevronDown className="h-3.5 w-3.5" />
+                        <ChevronDown className="h-4 w-4" />
                       )}
                     </button>
 
                     {isOpen && (
-                      <div className="animate-fade-up mt-2.5 rounded-2xl bg-[#FFFDF5] p-3.5 text-xs text-[#3B1A26] ring-1 ring-[#F3D6DD]">
+                      <div className="animate-fade-up mt-2.5 rounded-2xl bg-[#FFFDF5] p-3.5 text-[13px] text-[#3B1A26] ring-1 ring-[#EFE1D6]">
                         {(idea.batchRatioMy || idea.batchRatioEn) && (
-                          <p className="mb-2.5 rounded-xl bg-white px-3 py-2 leading-relaxed text-[#3B1A26] ring-1 ring-[#F3D6DD]">
+                          <p className="mb-2.5 rounded-xl bg-white px-3 py-2 leading-relaxed text-[#3B1A26] ring-1 ring-[#EFE1D6]">
                             <span className="font-bold text-[#7A2E4A]">
-                              {isMy ? 'ခန့်မှန်း အချိုး - ' : 'Starter batch: '}
+                              {isMy ? 'တစ်ခါလုပ်စာ လိုတာတွေ - ' : 'Starter batch: '}
                             </span>
                             {isMy ? idea.batchRatioMy : idea.batchRatioEn}
                           </p>
                         )}
-                        <ol className="list-decimal space-y-1.5 pl-4 leading-relaxed">
+                        <ol className="list-decimal space-y-2 pl-4 leading-relaxed">
                           {steps.map((s, i) => (
                             <li key={i}>{s}</li>
                           ))}
                         </ol>
                         {(idea.packagingTipMy || idea.packagingTipEn) && (
-                          <p className="mt-2.5 border-t border-[#F3D6DD] pt-2 leading-relaxed text-[#6F4E5A]">
+                          <p className="mt-3 border-t border-[#EFE1D6] pt-2.5 leading-relaxed text-[#6F4E5A]">
                             <span className="font-semibold text-[#7A2E4A]">
-                              {isMy ? 'သန့်ရှင်း/ထုပ်ပိုးရန် - ' : 'Hygiene & pack: '}
+                              {isMy ? 'ထုပ်ပိုးနည်းနဲ့ အကြံလေး - ' : 'Packing & tip: '}
                             </span>
                             {isMy ? idea.packagingTipMy : idea.packagingTipEn}
                           </p>
@@ -908,55 +917,61 @@ export default function DiscoverFlow({
                   </div>
                 )}
 
-                {/* Actions: Save for Later + Choose & Set Price Now */}
+                {/* Actions: Compact Save + Full-Readability Price CTA (360px safe) */}
                 <div className="mt-4 flex items-center gap-2">
-                  {onToggleSaveIdea && (() => {
-                    const isSaved = savedIdeaIds.includes(idea.id);
-                    return (
-                      <button
-                        type="button"
-                        onClick={() => onToggleSaveIdea(idea)}
-                        className={`inline-flex h-12 shrink-0 items-center justify-center gap-1.5 rounded-2xl border px-3.5 text-xs font-bold transition active:scale-[0.99] ${
-                          isSaved
-                            ? 'border-[#7A2E4A] bg-[#7A2E4A]/10 text-[#7A2E4A]'
-                            : 'border-[#F3D6DD] bg-[#FFFDF5] text-[#7A2E4A] hover:border-[#D76B7F]'
-                        }`}
-                      >
-                        {isSaved ? (
-                          <BookmarkCheck className="h-4 w-4 text-[#7A2E4A]" />
-                        ) : (
-                          <Bookmark className="h-4 w-4 text-[#D76B7F]" />
-                        )}
-                        <span>
-                          {isSaved
-                            ? isMy
-                              ? 'သိမ်းပြီး'
-                              : 'Saved'
-                            : isMy
-                              ? 'သိမ်းမယ်'
-                              : 'Save'}
-                        </span>
-                      </button>
-                    );
-                  })()}
+                  {onToggleSaveIdea && (
+                    <button
+                      type="button"
+                      onClick={() => onToggleSaveIdea(idea)}
+                      className={`inline-flex min-h-[48px] shrink-0 items-center justify-center gap-1 rounded-full border px-3.5 py-2 text-xs font-bold transition active:scale-[0.99] ${
+                        isSaved
+                          ? 'border-[#7A2E4A] bg-[#7A2E4A]/10 text-[#7A2E4A]'
+                          : 'border-[#EFE1D6] bg-[#FFFDF5] text-[#7A2E4A] hover:border-[#D76B7F]'
+                      }`}
+                    >
+                      {isSaved ? (
+                        <BookmarkCheck className="h-4 w-4 text-[#7A2E4A]" />
+                      ) : (
+                        <Bookmark className="h-4 w-4 text-[#D76B7F]" />
+                      )}
+                      <span>
+                        {isSaved
+                          ? isMy
+                            ? 'သိမ်းပြီး'
+                            : 'Saved'
+                          : isMy
+                            ? 'သိမ်း'
+                            : 'Save'}
+                      </span>
+                    </button>
+                  )}
 
                   <button
                     type="button"
                     onClick={() => onSelectProduct(idea)}
-                    className="flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-[#D76B7F] px-4 text-sm font-bold text-white shadow-sm shadow-[#D76B7F]/30 transition hover:bg-[#BE566A] active:scale-[0.99]"
+                    className="flex min-h-[48px] flex-1 items-center justify-center gap-1.5 rounded-full bg-[#D76B7F] px-4 py-2 text-sm font-bold text-white shadow-[0_8px_20px_-8px_rgba(215,107,127,0.75)] transition hover:bg-[#BE566A] active:scale-[0.99]"
                   >
                     <span>{isMy ? 'ရွေးပြီး ဈေးတွက်မယ်' : 'Set Price Now'}</span>
-                    <ArrowRight className="h-4 w-4" />
+                    <ArrowRight className="h-4 w-4 shrink-0" />
                   </button>
                 </div>
+
+                {/* Clear feedback showing WHERE saved items can be found later */}
+                {isSaved && (
+                  <p className="mt-2 text-center text-[11.5px] font-medium text-[#7A2E4A]">
+                    {isMy
+                      ? 'သိမ်းပြီးပါပြီ — မူလစာမျက်နှာ "ရောင်းဖို့ပုံ လုပ်မယ်" ထဲမှာ ပြန်ရှာနိုင်ပါတယ်။'
+                      : 'Saved — find it anytime under "Selling Picture" on Home.'}
+                  </p>
+                )}
               </article>
             );
           })}
 
           <p className="pt-1 text-center text-xs leading-relaxed text-[#7B5B67]">
             {isMy
-              ? 'ဒေသအလိုက် ကုန်ကျစရိတ်နဲ့ မရှုံးမယ့်ရောင်းဈေးကို နောက်တစ်ဆင့်မှာ တွက်ပေးပါမယ်။'
-              : 'In the next step, we calculate your local cost and a fair, profit-safe price.'}
+              ? 'ကိုယ်ကုန်ကျတဲ့ စရိတ်နဲ့ မရှုံးဘဲ အမြတ်ကျန်မယ့် ရောင်းဈေးကို နောက်တစ်ဆင့်မှာ တွက်ပေးပါမယ်။'
+              : 'Next, enter your own batch cost to calculate a fair, profit-safe price.'}
           </p>
         </div>
       )}
