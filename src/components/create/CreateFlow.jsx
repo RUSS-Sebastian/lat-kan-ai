@@ -5,15 +5,12 @@ import {
   ArrowRight,
   Camera,
   Check,
-  ChevronDown,
   ChevronRight,
-  ChevronUp,
   Copy,
   Download,
   Loader2,
   Minus,
   Plus,
-  RotateCcw,
   ShieldAlert,
   ShieldCheck,
   Sparkles,
@@ -33,7 +30,7 @@ import {
   fetchSalesCopy,
 } from '../../services/aiClient.js';
 
-const BANKNOTES = [500, 1000, 5000, 10000];
+const COST_PRESETS = [3000, 5000, 10000, 20000];
 
 const PICKUP_WINDOWS = [
   { id: 'morning', labelMy: 'မနက် ၇–၁၀ နာရီ', labelEn: 'Morning 7–10 AM' },
@@ -96,7 +93,6 @@ export default function CreateFlow({
   const [sellingPrice, setSellingPrice] = useState(saved?.sellingPrice || 3000);
   const [selectedTier, setSelectedTier] = useState(saved?.selectedTier || 'fair');
   const [showCustomPrice, setShowCustomPrice] = useState(false);
-  const [showRecipePeek, setShowRecipePeek] = useState(false);
 
   // Photo + Real Binary EXIF Privacy Shield state
   const [photoLoading, setPhotoLoading] = useState(false);
@@ -142,7 +138,6 @@ export default function CreateFlow({
           : selectedProduct.nameEn
         : ''
     );
-    setShowRecipePeek(false);
   }, [selectedProduct?.id, selectedProduct?.savedAt, isMy]);
 
   const prepMinutes = selectedProduct?.prepMinutes || 60;
@@ -464,20 +459,33 @@ export default function CreateFlow({
   }
 
   // =========================================================================
-  // STEP 1: BATCH COST & PACK COUNT (1 Calm Screen, Zero Clutter)
+  // STEP 1: BATCH COST & PACK COUNT (Simple Presets + +/- Stepper)
   // =========================================================================
   if (step === 'cost') {
+    const handleCostInput = (raw) => {
+      const normalized = raw.replace(/[၀-၉]/g, (d) => String(d.charCodeAt(0) - 0x1040));
+      const digits = normalized.replace(/[^0-9]/g, '');
+      const num = digits ? Math.min(500000, parseInt(digits, 10)) : 0;
+      setZeroCash(false);
+      setBatchCost(num);
+    };
+
+    const handleStepCost = (delta) => {
+      setZeroCash(false);
+      setBatchCost((c) => Math.max(0, Math.min(500000, c + delta)));
+    };
+
     return (
       <section className="animate-fade-up pt-1">
         {progressBar(1)}
 
-        {/* Compact Active Product Pill */}
-        <div className="mb-3 flex items-center justify-between gap-2">
+        {/* Single Clean Active Product Pill */}
+        <div className="mb-3">
           {selectedProduct ? (
             <button
               type="button"
               onClick={() => (savedIdeas.length > 1 ? setStep('pick') : onGoDiscover?.())}
-              className="inline-flex max-w-[78%] items-center gap-2 rounded-full bg-white py-1 pl-1.5 pr-3 text-xs font-semibold text-[#7A2E4A] shadow-sm ring-1 ring-[#EFE1D6] hover:ring-[#D76B7F]"
+              className="inline-flex max-w-full items-center gap-2 rounded-full bg-white py-1 pl-1.5 pr-3 text-xs font-semibold text-[#7A2E4A] shadow-sm ring-1 ring-[#EFE1D6] hover:ring-[#D76B7F]"
             >
               {selectedProduct.image && (
                 <img
@@ -500,157 +508,185 @@ export default function CreateFlow({
               <span>{isMy ? 'ရောင်းကုန်ရွေးမယ်' : 'Pick product'}</span>
             </button>
           )}
-
-          {selectedProduct?.batchRatioMy && (
-            <button
-              type="button"
-              onClick={() => setShowRecipePeek((v) => !v)}
-              className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-[#7B5B67] hover:text-[#7A2E4A]"
-            >
-              <span>{isMy ? 'လိုတာတွေ' : 'Ingredients'}</span>
-              {showRecipePeek ? (
-                <ChevronUp className="h-3.5 w-3.5" />
-              ) : (
-                <ChevronDown className="h-3.5 w-3.5" />
-              )}
-            </button>
-          )}
         </div>
-
-        {showRecipePeek && selectedProduct?.batchRatioMy && (
-          <p className="animate-fade-up mb-3 rounded-2xl border border-[#EFE1D6] bg-white px-3.5 py-2.5 text-[13px] leading-relaxed text-[#5A3A47] shadow-sm">
-            {isMy ? selectedProduct.batchRatioMy : selectedProduct.batchRatioEn}
-          </p>
-        )}
 
         <h1 className="text-[22px] font-bold leading-snug tracking-tight text-[#521A2F]">
           {isMy ? 'အရင်း ဘယ်လောက်ကုန်လဲ?' : 'How much did this batch cost?'}
         </h1>
         <p className="mt-1 text-[12.5px] leading-relaxed text-[#7B5B67]">
-          {isMy ? 'မမေ့နဲ့နော် — ' : 'Include: '}
+          {isMy ? 'ထည့်တွက်ဖို့ — ' : 'Include: '}
           {costChecklist.join(isMy ? '၊ ' : ', ')}
         </p>
 
-        {/* Single Clean Card for Cost + Pack Count */}
-        <div className="editorial-card mt-4 rounded-3xl p-5">
-          {!zeroCash ? (
-            <>
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-3xl font-extrabold tracking-tight text-[#3B1A26]">
-                  {batchCost.toLocaleString()}{' '}
-                  <span className="text-base font-bold text-[#7A2E4A]">
-                    {isMy ? 'ကျပ်' : 'MMK'}
-                  </span>
-                </span>
-                {batchCost > 0 && (
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => setBatchCost((c) => Math.max(0, c - 1000))}
-                      className="rounded-full bg-[#FFFDF5] px-2.5 py-1.5 text-xs font-bold text-[#7A2E4A] ring-1 ring-[#EFE1D6] hover:ring-[#D76B7F]"
-                    >
-                      -၁,၀၀၀
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setBatchCost(0)}
-                      className="inline-flex items-center gap-1 rounded-full bg-[#FFFDF5] px-2.5 py-1.5 text-xs font-semibold text-[#7B5B67] ring-1 ring-[#EFE1D6] hover:text-[#7A2E4A]"
-                    >
-                      <RotateCcw className="h-3 w-3" />
-                      <span>{isMy ? 'ပြန်စ' : 'Reset'}</span>
-                    </button>
-                  </div>
-                )}
-              </div>
-
-              <div className="mt-3.5 grid grid-cols-4 gap-2">
-                {BANKNOTES.map((amt) => (
-                  <button
-                    key={amt}
-                    type="button"
-                    onClick={() => setBatchCost((c) => c + amt)}
-                    className="rounded-xl border border-[#D76B7F]/45 bg-[#FFF7E6] py-3 text-xs font-bold text-[#7A2E4A] shadow-sm transition hover:border-[#D76B7F] hover:bg-[#D76B7F] hover:text-white active:scale-95"
-                  >
-                    +{amt.toLocaleString()}
-                  </button>
-                ))}
-              </div>
-
-              {batchCost === 0 && (
-                <p className="mt-2.5 text-xs font-medium text-[#7A2E4A]">
-                  {isMy
-                    ? 'အပေါ်က ငွေစက္ကူခလုတ်တွေ နှိပ်ပြီး အရင်းထည့်ပါ (သို့) အောက်က "ငွေမကုန်ဘူး" နှိပ်ပါ'
-                    : 'Tap the banknote buttons above, or tap "Home-grown (0 cash)" below.'}
-                </p>
-              )}
-
-              {/* Clean Single-Row Pack Counter */}
-              <div className="mt-5 flex items-center justify-between border-t border-[#EFE1D6] pt-4">
-                <div>
-                  <span className="block text-sm font-bold text-[#3B1A26]">
-                    {isMy ? 'ဘယ်နှထုပ် / ဘယ်နှခု ရလဲ?' : 'How many packs/pieces?'}
-                  </span>
-                  {selectedProduct?.unitGuideMy && (
-                    <span className="text-[11px] text-[#7B5B67]">
-                      {isMy ? selectedProduct.unitGuideMy : selectedProduct.unitGuideEn}
-                    </span>
-                  )}
-                </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    aria-label={isMy ? 'လျှော့မယ်' : 'Decrease'}
-                    onClick={() => setBatchCount((c) => Math.max(1, c - 1))}
-                    className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFFDF5] text-[#7A2E4A] ring-1 ring-[#EFE1D6] hover:ring-[#D76B7F]"
-                  >
-                    <Minus className="h-4 w-4" />
-                  </button>
-                  <span className="w-8 text-center text-lg font-extrabold text-[#3B1A26]">
-                    {batchCount}
-                  </span>
-                  <button
-                    type="button"
-                    aria-label={isMy ? 'တိုးမယ်' : 'Increase'}
-                    onClick={() => setBatchCount((c) => Math.min(50, c + 1))}
-                    className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFFDF5] text-[#7A2E4A] ring-1 ring-[#EFE1D6] hover:ring-[#D76B7F]"
-                  >
-                    <Plus className="h-4 w-4" />
-                  </button>
-                </div>
-              </div>
-            </>
-          ) : (
-            <div className="rounded-2xl bg-[#FFF7E6] p-4 text-sm leading-relaxed text-[#7A2E4A] ring-1 ring-[#D76B7F]/35">
-              {isMy
-                ? `အိမ်ထွက်ပစ္စည်းမို့ ငွေမကုန်ပေမယ့် သင့်လက်ရာနဲ့ အချိန် (${selectedProduct?.prepTimeMy || '၁ နာရီ'}) တန်ဖိုးရှိပါတယ် — နောက်တစ်ဆင့်မှာ လုပ်အားခဈေး ရွေးပါ။`
-                : `Even with 0 cash spent, your skill and time (${selectedProduct?.prepTimeEn || '~1 hr'}) have real value — pick a fair effort price next.`}
-            </div>
-          )}
-
-          {/* Quiet Toggle for Zero-Cash Crafts */}
-          <div className="mt-4 border-t border-[#EFE1D6] pt-3">
+        {/* Card 1: Total Cost — Simple +/- Stepper & 1-Tap Presets */}
+        <div className="editorial-card mt-4 rounded-3xl p-4">
+          <div className="flex items-center justify-between gap-2">
             <button
               type="button"
-              onClick={() => {
-                setZeroCash((z) => {
-                  const next = !z;
-                  if (!next && batchCost === 0) setBatchCost(10000);
-                  if (next) setBatchCost(0);
-                  return next;
-                });
-              }}
-              className="text-xs font-semibold text-[#7B5B67] underline decoration-[#E4D1C3] underline-offset-4 hover:text-[#7A2E4A]"
+              aria-label={isMy ? '၁,၀၀၀ လျှော့မယ်' : 'Decrease by 1,000'}
+              onClick={() => handleStepCost(-1000)}
+              disabled={zeroCash || batchCost === 0}
+              className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ring-1 transition active:scale-95 ${
+                zeroCash || batchCost === 0
+                  ? 'bg-[#FFFDF5] text-[#C8B2BC] ring-[#EFE1D6]'
+                  : 'bg-[#FFFDF5] text-[#7A2E4A] ring-[#EFE1D6] hover:ring-[#D76B7F]'
+              }`}
             >
-              {zeroCash
-                ? isMy
-                  ? 'ငွေကုန်ကျမှု ရှိတယ် → အရင်းပြန်ထည့်မယ်'
-                  : 'I spent cash → enter batch cost'
-                : isMy
-                  ? 'အိမ်ထွက်မို့ ငွေမကုန်ဘူး'
-                  : 'Home-grown (0 cash spent)'}
+              <Minus className="h-5 w-5" />
+            </button>
+
+            <div className="flex min-w-0 flex-1 flex-col items-center">
+              {zeroCash ? (
+                <span className="text-2xl font-extrabold tracking-tight text-[#7A2E4A]">
+                  {isMy ? '၀ ကျပ်' : '0 MMK'}
+                </span>
+              ) : (
+                <div className="flex items-baseline justify-center gap-1">
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    aria-label={isMy ? 'စုစုပေါင်း အရင်းငွေ (ကျပ်)' : 'Total batch cost in MMK'}
+                    value={batchCost === 0 ? '' : batchCost.toLocaleString()}
+                    onChange={(e) => handleCostInput(e.target.value)}
+                    placeholder="0"
+                    className="w-32 border-b border-dashed border-[#D76B7F]/45 bg-transparent pb-0.5 text-center text-[26px] font-extrabold tracking-tight text-[#3B1A26] focus:border-[#7A2E4A] focus:outline-none"
+                  />
+                  <span className="text-sm font-bold text-[#7A2E4A]">
+                    {isMy ? 'ကျပ်' : 'MMK'}
+                  </span>
+                </div>
+              )}
+              {!zeroCash && (
+                <span className="text-[11px] text-[#9A7A86]">
+                  {isMy ? 'နှိပ်ပြီး ရိုက်ထည့်လို့လည်း ရတယ်' : 'Tap amount to type'}
+                </span>
+              )}
+            </div>
+
+            <button
+              type="button"
+              aria-label={isMy ? '၁,၀၀၀ တိုးမယ်' : 'Increase by 1,000'}
+              onClick={() => handleStepCost(1000)}
+              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#FFFDF5] text-[#7A2E4A] ring-1 ring-[#EFE1D6] transition hover:ring-[#D76B7F] active:scale-95"
+            >
+              <Plus className="h-5 w-5" />
             </button>
           </div>
+
+          {/* 4 One-Tap Preset Amounts (Sets directly — zero confusing math) */}
+          <div className="mt-3.5 grid grid-cols-4 gap-2">
+            {COST_PRESETS.map((amt) => {
+              const active = !zeroCash && batchCost === amt;
+              return (
+                <button
+                  key={amt}
+                  type="button"
+                  onClick={() => {
+                    setZeroCash(false);
+                    setBatchCost(amt);
+                  }}
+                  className={`rounded-xl py-2.5 text-xs font-bold transition active:scale-95 ${
+                    active
+                      ? 'bg-[#7A2E4A] text-white shadow-sm'
+                      : 'border border-[#EFE1D6] bg-[#FFFDF5] text-[#521A2F] hover:border-[#D76B7F]'
+                  }`}
+                >
+                  {amt.toLocaleString()}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Clear 1-Tap Zero-Cash Home-Grown Option */}
+          <button
+            type="button"
+            onClick={() => {
+              setZeroCash((z) => {
+                const next = !z;
+                if (next) {
+                  setBatchCost(0);
+                } else if (batchCost === 0) {
+                  setBatchCost(10000);
+                }
+                return next;
+              });
+            }}
+            className={`mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-bold transition ${
+              zeroCash
+                ? 'bg-[#FFF7E6] text-[#7A2E4A] ring-1 ring-[#D76B7F]'
+                : 'bg-[#FFFDF5] text-[#7B5B67] ring-1 ring-[#EFE1D6] hover:text-[#7A2E4A]'
+            }`}
+          >
+            {zeroCash && <Check className="h-3.5 w-3.5 text-[#D76B7F]" />}
+            <span>
+              {isMy
+                ? 'အိမ်ထွက်ပစ္စည်း — ငွေမကုန်ဘူး'
+                : 'Home-grown — 0 cash spent'}
+            </span>
+          </button>
         </div>
+
+        {/* Card 2: Pack Count + Instant Per-Pack Result (or Zero-Cash Note) */}
+        {!zeroCash ? (
+          <div className="editorial-card mt-3 rounded-3xl p-4">
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <span className="block text-[14px] font-bold text-[#3B1A26]">
+                  {isMy ? 'ဘယ်နှထုပ် / ဘယ်နှခု ရလဲ?' : 'How many packs/pieces?'}
+                </span>
+                {selectedProduct?.unitGuideMy && (
+                  <span className="block truncate text-[11.5px] text-[#7B5B67]">
+                    {isMy ? selectedProduct.unitGuideMy : selectedProduct.unitGuideEn}
+                  </span>
+                )}
+              </div>
+              <div className="flex shrink-0 items-center gap-2">
+                <button
+                  type="button"
+                  aria-label={isMy ? 'လျှော့မယ်' : 'Decrease'}
+                  onClick={() => setBatchCount((c) => Math.max(1, c - 1))}
+                  className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#FFFDF5] text-[#7A2E4A] ring-1 ring-[#EFE1D6] hover:ring-[#D76B7F] active:scale-95"
+                >
+                  <Minus className="h-4 w-4" />
+                </button>
+                <span className="w-8 text-center text-lg font-extrabold text-[#3B1A26]">
+                  {batchCount}
+                </span>
+                <button
+                  type="button"
+                  aria-label={isMy ? 'တိုးမယ်' : 'Increase'}
+                  onClick={() => setBatchCount((c) => Math.min(50, c + 1))}
+                  className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#FFFDF5] text-[#7A2E4A] ring-1 ring-[#EFE1D6] hover:ring-[#D76B7F] active:scale-95"
+                >
+                  <Plus className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+
+            {batchCost > 0 ? (
+              <div className="mt-3 flex items-center justify-between rounded-2xl bg-[#FFF7E6] px-3.5 py-2.5 ring-1 ring-[#E7B14A]/45">
+                <span className="text-xs font-semibold text-[#7B5B67]">
+                  {isMy ? '၁ ခု အရင်း' : 'Cost for 1 item'}
+                </span>
+                <span className="text-sm font-extrabold text-[#7A2E4A]">
+                  {perUnitCost.toLocaleString()} {isMy ? 'ကျပ်' : 'MMK'}
+                </span>
+              </div>
+            ) : (
+              <p className="mt-3 text-center text-xs font-medium text-[#7A2E4A]">
+                {isMy
+                  ? 'အပေါ်က အရင်းငွေ ရွေးပါ (သို့) "ငွေမကုန်ဘူး" နှိပ်ပါ'
+                  : 'Pick an amount above or tap "0 cash spent".'}
+              </p>
+            )}
+          </div>
+        ) : (
+          <div className="mt-3 rounded-2xl bg-[#FFF7E6] px-4 py-3 text-[13px] leading-relaxed text-[#7A2E4A] ring-1 ring-[#D76B7F]/35">
+            {isMy
+              ? 'အိမ်ထွက်မို့ ငွေမကုန်ပေမယ့် သင့်လက်ရာနဲ့ အချိန် တန်ဖိုးရှိပါတယ် — နောက်တစ်ဆင့်မှာ မျှတတဲ့ဈေး ရွေးပါ။'
+              : 'Even with 0 cash spent, your skill and time have value — pick a fair price next.'}
+          </div>
+        )}
 
         <button
           type="button"
@@ -789,14 +825,14 @@ export default function CreateFlow({
                     onClick={() => setSellingPrice((p) => Math.max(500, p - 500))}
                     className="rounded-xl bg-[#FFFDF5] px-3 py-2 text-xs font-bold text-[#7A2E4A] ring-1 ring-[#EFE1D6] hover:ring-[#D76B7F]"
                   >
-                    -၅၀၀
+                    -500
                   </button>
                   <button
                     type="button"
                     onClick={() => setSellingPrice((p) => p + 500)}
                     className="rounded-xl bg-[#FFFDF5] px-3 py-2 text-xs font-bold text-[#7A2E4A] ring-1 ring-[#EFE1D6] hover:ring-[#D76B7F]"
                   >
-                    +၅၀၀
+                    +500
                   </button>
                 </div>
               </div>
