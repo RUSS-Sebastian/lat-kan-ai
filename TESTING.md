@@ -14,6 +14,8 @@
 | 6 | Stage 1 Voice & Smart Router | Continuous voice input (6.5s start / 3.8s silence timeout) + Tap-vs-Voice router (`Tap -> Curated`, `Voice+Online -> Gemini 3.5 Flash-Lite`, `Voice+Offline -> Fallback`) | **Passed** | Verified Tap-Only returns `source: 'curated'` instantly; `/api/ai` auto-retries `503` once after 1.2s |
 | 7 | Stage 2 Binary EXIF/GPS Privacy Shield & Order QR | Binary JPEG `APP1` GPS detection + synthetic GPS injection (`21.975° N, 96.0836° E`, `168 bytes`) + Canvas 0-byte strip + `#order=...` Burmese Unicode encode/decode | **Passed** | Verified in Node: binary parser detects `168 bytes` GPS EXIF and confirms `0 bytes` on clean JPEG; Order QR round-trips Burmese Unicode cleanly |
 | 8 | Stage 3 Buyer Quick-Order & 4-Digit PIN Sales Ledger | `#order=...` auto-open, Viber/SMS/Copy pre-filled message, `SHA-256` salted PIN setup/verify/reset, `localStorage` ledger, CSV export, Top-Seller Restock Tip | **Passed** | Verified sales summary, CSV export, synthetic demo rows, and production bundle compile cleanly |
+| 9 | Plain Burmese Comprehension & QR Clarity | Independent rural Burmese copy audit across catalog + Results cards; compact `#o=` catalog QR (`640px`, `356px` poster box, `imageSmoothingEnabled = false`) | **Passed** | Zero formal textbook terms, math ratios, or hardcoded MMK selling prices left; catalog QR shrunk to ~62 chars for crisp mobile scanning |
+| 10 | Rural Mobile UX/UI Polish (Stages 1–3) | Explicit step counters (`အဆင့် X / Y`), audio hint, cost undo (`-၁,၀၀၀`) + zero-cost guard, plain Privacy Shield verdict, full-width `360px` inputs, `56px` (`h-14`) PIN keypad, 2-step PIN confirmation, zero-typing saved-product sale chips, 2-tap safe delete | **Passed** | `npm run build` passed cleanly (`110.14 kB` gzip, 0 warnings/errors) |
 
 ---
 
@@ -21,8 +23,6 @@
 - **Remaining 3 categories in Stage 1** (`Savory/Delta`, `Yarn/Fabric`, `Village Specialties`) currently use 11 curated starter cards with item photos rather than expanded Starter/Experienced pairs (working cleanly with 0 missing assets; queued for post-MVP expansion).
 - **`Sales Ledger`** stores records in browser `localStorage` on the user's device; clearing browser storage or losing the phone clears local records (clearly disclosed in UI and `README.md`).
 - **Live AI (`/api/ai`)** requires `GEMINI_API_KEY` set on Vercel and runs on the deployed Vercel URL (local `npm run dev` runs Vite frontend only and intentionally falls back to Offline Guide). Google Free Tier `gemini-3.5-flash-lite` may occasionally return temporary `503` demand spikes, handled gracefully via 1-time retry + instant Offline Fallback.
-- `Sales Ledger` stores records in browser `localStorage` on the user's device; clearing browser storage or losing the phone clears local records (documented clearly for users and judges).
-- Online AI features require `GEMINI_API_KEY` set in Vercel/server environment variables; otherwise the app intentionally operates in **Offline Fallback Mode**.
 
 ---
 

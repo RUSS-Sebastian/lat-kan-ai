@@ -32,14 +32,16 @@ const KEYPAD = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'clear', '0', 'back
 /**
  * Stage 3 — 4-Digit PIN Private Sales Ledger (Shared-Phone Safe).
  *
- * WHY THIS MATTERS FOR RURAL MYANMAR WOMEN:
- * - Many women share one household Android phone. Locking income records behind
- *   a 4-digit PIN (hashed with salted SHA-256 via Web Crypto) protects her personal
- *   earnings privacy without needing accounts, passwords, or internet.
+ * RURAL UX SAFEGUARDS:
+ * - First-time PIN setup confirms the 4-digit PIN twice so a typo never locks her out.
+ * - Full 56px (`h-14`) thumb-friendly keypad buttons.
+ * - Zero-typing quick-pick chips for saved products + +/- 500 MMK price steppers.
+ * - 2-tap safe delete prevents accidental income deletion.
  */
 export default function SellLedgerFlow({
   lang = 'my',
   isOnline = true,
+  savedIdeas = [],
   selectedProduct = null,
 }) {
   const isMy = lang === 'my';
@@ -47,6 +49,7 @@ export default function SellLedgerFlow({
   const [pinExists, setPinExists] = useState(() => hasConfiguredPin());
   const [unlocked, setUnlocked] = useState(false);
   const [pinEntry, setPinEntry] = useState('');
+  const [setupFirstPin, setSetupFirstPin] = useState('');
   const [pinError, setPinError] = useState('');
   const [confirmReset, setConfirmReset] = useState(false);
 
@@ -63,6 +66,7 @@ export default function SellLedgerFlow({
   const [saleUnitCost, setSaleUnitCost] = useState(
     selectedProduct?.savedPricing?.perUnitCost || 0
   );
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null);
   const [copiedSummary, setCopiedSummary] = useState(false);
   const [tipText, setTipText] = useState('');
   const [tipSource, setTipSource] = useState('offline');
@@ -132,24 +136,42 @@ export default function SellLedgerFlow({
     setPinEntry(next);
 
     if (next.length === 4) {
+      // First-time setup: confirm twice so she never locks herself out on a typo
       if (!pinExists) {
-        await setLedgerPin(next);
-        setPinExists(true);
-        setUnlocked(true);
-        setPinEntry('');
-      } else {
-        const ok = await verifyLedgerPin(next);
-        if (ok) {
+        if (!setupFirstPin) {
+          setSetupFirstPin(next);
+          setTimeout(() => setPinEntry(''), 180);
+          return;
+        }
+        if (next === setupFirstPin) {
+          await setLedgerPin(next);
+          setPinExists(true);
           setUnlocked(true);
+          setSetupFirstPin('');
           setPinEntry('');
         } else {
           setPinError(
             isMy
-              ? 'လျှို့ဝှက်နံပါတ် မှားနေပါတယ် — ထပ်စမ်းကြည့်ပါ'
-              : 'Incorrect 4-digit PIN — please try again.'
+              ? 'နံပါတ် ၂ ခါ မတူသေးပါ — အစကနေ ပြန်ရွေးပါနော်'
+              : 'PIN did not match — please set it again.'
           );
-          setTimeout(() => setPinEntry(''), 300);
+          setSetupFirstPin('');
+          setTimeout(() => setPinEntry(''), 250);
         }
+        return;
+      }
+
+      const ok = await verifyLedgerPin(next);
+      if (ok) {
+        setUnlocked(true);
+        setPinEntry('');
+      } else {
+        setPinError(
+          isMy
+            ? 'လျှို့ဝှက်နံပါတ် မှားနေပါတယ် — ထပ်စမ်းကြည့်ပါ'
+            : 'Incorrect 4-digit PIN — please try again.'
+        );
+        setTimeout(() => setPinEntry(''), 280);
       }
     }
   };
@@ -159,6 +181,7 @@ export default function SellLedgerFlow({
     setPinEntry('');
     setPinError('');
     setShowAddForm(false);
+    setConfirmDeleteId(null);
   };
 
   const handleResetAll = () => {
@@ -167,6 +190,7 @@ export default function SellLedgerFlow({
     setUnlocked(false);
     setSales([]);
     setPinEntry('');
+    setSetupFirstPin('');
     setPinError('');
     setConfirmReset(false);
   };
@@ -214,58 +238,65 @@ export default function SellLedgerFlow({
   };
 
   // =========================================================================
-  // LOCKED / FIRST-TIME PIN SETUP VIEW (Clean Numeric Keypad, Zero Clutter)
+  // LOCKED / 2-STEP FIRST-TIME PIN SETUP VIEW (56px Thumb-Friendly Keypad)
   // =========================================================================
   if (!unlocked) {
+    const headingText = pinExists
+      ? isMy
+        ? 'လျှို့ဝှက်နံပါတ် ၄ လုံး ထည့်ပါ'
+        : 'Enter your 4-digit PIN'
+      : setupFirstPin
+        ? isMy
+          ? 'သေချာအောင် နောက်တစ်ခါ ထပ်နှိပ်ပါ'
+          : 'Confirm your 4-digit PIN'
+        : isMy
+          ? 'ကိုယ်ပိုင် လျှို့ဝှက်နံပါတ် ၄ လုံး ရွေးမယ်'
+          : 'Set a 4-digit private PIN';
+
+    const subText = pinExists
+      ? isMy
+        ? 'ကိုယ်ပိုင် အရောင်းစာရင်း ဖွင့်ဖို့ ဂဏန်း ၄ လုံး နှိပ်ပါ'
+        : 'Unlock your private income record on this phone'
+      : setupFirstPin
+        ? isMy
+          ? 'ခုနက ရွေးထားတဲ့ ဂဏန်း ၄ လုံးကိုပဲ ထပ်နှိပ်ပေးပါ'
+          : 'Enter the exact same 4 digits once more'
+        : isMy
+          ? 'မိသားစုဖုန်း အတူသုံးရင်လည်း ကိုယ့်ဝင်ငွေစာရင်းကို ကိုယ်တစ်ယောက်တည်း မြင်ရအောင်ပါ'
+          : 'Keeps your personal earnings private on a shared family phone';
+
     return (
       <section className="animate-fade-up pt-1">
-        <div className="rounded-3xl border border-[#EFE1D6] bg-white p-6 text-center shadow-[0_6px_24px_-8px_rgba(122,46,74,0.12)]">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#7A2E4A] text-white shadow-sm">
+        <div className="editorial-card rounded-3xl p-6 text-center">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#7A2E4A] text-white shadow-sm">
             <Lock className="h-5 w-5" />
           </div>
 
-          <h1 className="mt-3 text-xl font-bold text-[#7A2E4A]">
-            {pinExists
-              ? isMy
-                ? 'လျှို့ဝှက်နံပါတ် ၄ လုံး ထည့်ပါ'
-                : 'Enter your 4-digit PIN'
-              : isMy
-                ? 'ကိုယ်ပိုင် လျှို့ဝှက်နံပါတ် ၄ လုံး သတ်မှတ်မယ်'
-                : 'Set a 4-digit private PIN'}
-          </h1>
-
-          <p className="mt-1.5 text-xs leading-relaxed text-[#7B5B67]">
-            {pinExists
-              ? isMy
-                ? 'သင့်ကိုယ်ပိုင် အရောင်းစာရင်း ဖွင့်ရန် ဂဏန်း ၄ လုံး နှိပ်ပါ'
-                : 'Unlock your private income record stored on this phone'
-              : isMy
-                ? 'မိသားစုဖုန်း အတူသုံးရင်လည်း သင့်ဝင်ငွေစာရင်းကို သင်တစ်ယောက်တည်း မြင်ရအောင်ပါ'
-                : 'Protects your personal earnings privately on a shared family phone'}
-          </p>
+          <h1 className="mt-3 text-xl font-bold text-[#521A2F]">{headingText}</h1>
+          <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#7B5B67]">{subText}</p>
 
           {/* 4 PIN Dots */}
-          <div className="mt-5 flex items-center justify-center gap-3.5" aria-live="polite">
+          <div className="mt-5 flex items-center justify-center gap-4" aria-live="polite">
             {[0, 1, 2, 3].map((idx) => (
               <span
                 key={idx}
-                className={`h-3.5 w-3.5 rounded-full border-2 transition-all ${
+                className={`h-4 w-4 rounded-full border-2 transition-all ${
                   idx < pinEntry.length
                     ? 'scale-110 border-[#7A2E4A] bg-[#7A2E4A]'
-                    : 'border-[#EFE1D6] bg-[#FFFDF5]'
+                    : 'border-[#E4D1C3] bg-[#FFFDF5]'
                 }`}
               />
             ))}
           </div>
 
           {pinError && (
-            <p role="alert" className="mt-3 text-xs font-bold text-[#7A2E4A]">
+            <p role="alert" className="mt-3 text-xs font-bold text-[#D76B7F]">
               {pinError}
             </p>
           )}
 
-          {/* Large Thumb-Friendly Numeric Keypad */}
-          <div className="mx-auto mt-5 grid max-w-[260px] grid-cols-3 gap-2.5">
+          {/* Large 56px (h-14) Thumb-Friendly Numeric Keypad */}
+          <div className="mx-auto mt-6 grid max-w-[276px] grid-cols-3 gap-3">
             {KEYPAD.map((key) => {
               if (key === 'clear') {
                 return (
@@ -273,7 +304,7 @@ export default function SellLedgerFlow({
                     key={key}
                     type="button"
                     onClick={() => handleDigit('clear')}
-                    className="flex h-13 items-center justify-center rounded-2xl bg-[#FFFDF5] text-xs font-bold text-[#7B5B67] ring-1 ring-[#EFE1D6] hover:text-[#7A2E4A]"
+                    className="flex h-14 items-center justify-center rounded-2xl bg-[#FFFDF5] text-xs font-bold text-[#7B5B67] ring-1 ring-[#EFE1D6] hover:text-[#7A2E4A] active:scale-95"
                   >
                     {isMy ? 'ဖျက်' : 'Clear'}
                   </button>
@@ -286,9 +317,9 @@ export default function SellLedgerFlow({
                     type="button"
                     aria-label={isMy ? 'နောက်ပြန်ဖျက်' : 'Backspace'}
                     onClick={() => handleDigit('back')}
-                    className="flex h-13 items-center justify-center rounded-2xl bg-[#FFFDF5] text-[#7A2E4A] ring-1 ring-[#EFE1D6] hover:ring-[#D76B7F]"
+                    className="flex h-14 items-center justify-center rounded-2xl bg-[#FFFDF5] text-[#7A2E4A] ring-1 ring-[#EFE1D6] hover:ring-[#D76B7F] active:scale-95"
                   >
-                    <Delete className="h-4 w-4" />
+                    <Delete className="h-5 w-5" />
                   </button>
                 );
               }
@@ -297,7 +328,7 @@ export default function SellLedgerFlow({
                   key={key}
                   type="button"
                   onClick={() => handleDigit(key)}
-                  className="flex h-13 items-center justify-center rounded-2xl border border-[#EFE1D6] bg-white text-lg font-extrabold text-[#3B1A26] shadow-sm transition hover:border-[#D76B7F] hover:bg-[#FFF7E6] active:scale-95"
+                  className="flex h-14 items-center justify-center rounded-2xl border border-[#EFE1D6] bg-white text-xl font-extrabold text-[#3B1A26] shadow-sm transition hover:border-[#D76B7F] hover:bg-[#FFF7E6] active:scale-95"
                 >
                   {key}
                 </button>
@@ -305,9 +336,22 @@ export default function SellLedgerFlow({
             })}
           </div>
 
+          {!pinExists && setupFirstPin && (
+            <button
+              type="button"
+              onClick={() => {
+                setSetupFirstPin('');
+                setPinEntry('');
+              }}
+              className="mt-4 text-xs font-semibold text-[#7B5B67] underline decoration-[#E4D1C3] underline-offset-4 hover:text-[#7A2E4A]"
+            >
+              {isMy ? 'အစက ပြန်ရွေးမယ်' : 'Start PIN over'}
+            </button>
+          )}
+
           {/* Safe Reset Option if PIN Forgotten */}
           {pinExists && (
-            <div className="mt-5">
+            <div className="mt-6">
               {!confirmReset ? (
                 <button
                   type="button"
@@ -317,24 +361,24 @@ export default function SellLedgerFlow({
                   {isMy ? 'လျှို့ဝှက်နံပါတ် မေ့သွားရင် ပြန်စမယ်' : 'Forgot PIN? Reset'}
                 </button>
               ) : (
-                <div className="rounded-2xl bg-[#FFFDF5] p-3 text-xs text-[#7A2E4A] ring-1 ring-[#E7B14A]">
-                  <p className="font-semibold">
+                <div className="rounded-2xl bg-[#FFF7E6] p-3.5 text-xs text-[#521A2F] ring-1 ring-[#E7B14A]">
+                  <p className="font-semibold leading-relaxed">
                     {isMy
-                      ? 'လျှို့ဝှက်နံပါတ်နှင့် ဤဖုန်းထဲက အရောင်းစာရင်းကို ဖျက်ပြီး ပြန်စမလား?'
+                      ? 'လျှို့ဝှက်နံပါတ်နဲ့ ဒီဖုန်းထဲက အရောင်းစာရင်းကို ဖျက်ပြီး ပြန်စမလား?'
                       : 'Reset PIN and clear local sales records on this phone?'}
                   </p>
-                  <div className="mt-2 flex justify-center gap-2">
+                  <div className="mt-2.5 flex justify-center gap-2">
                     <button
                       type="button"
                       onClick={() => setConfirmReset(false)}
-                      className="rounded-lg bg-white px-3 py-1.5 font-semibold text-[#7B5B67] ring-1 ring-[#EFE1D6]"
+                      className="rounded-full bg-white px-4 py-1.5 font-semibold text-[#7B5B67] ring-1 ring-[#EFE1D6]"
                     >
                       {isMy ? 'မလုပ်တော့ပါ' : 'Cancel'}
                     </button>
                     <button
                       type="button"
                       onClick={handleResetAll}
-                      className="rounded-lg bg-[#7A2E4A] px-3 py-1.5 font-bold text-white"
+                      className="rounded-full bg-[#7A2E4A] px-4 py-1.5 font-bold text-white"
                     >
                       {isMy ? 'ပြန်စမယ်' : 'Reset'}
                     </button>
@@ -355,20 +399,20 @@ export default function SellLedgerFlow({
     <section className="animate-fade-up space-y-4 pt-1">
       {/* Top Bar with Instant 1-Tap Shared-Phone Lock */}
       <div className="flex items-center justify-between gap-2">
-        <h1 className="text-xl font-bold tracking-tight text-[#7A2E4A]">
+        <h1 className="text-xl font-bold tracking-tight text-[#521A2F]">
           {isMy ? 'ကိုယ်ပိုင် အရောင်းစာရင်း' : 'Private Sales Ledger'}
         </h1>
         <button
           type="button"
           onClick={handleLockNow}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#7A2E4A] px-3 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#61223A]"
+          className="inline-flex items-center gap-1.5 rounded-full bg-[#7A2E4A] px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#61223A]"
         >
           <Lock className="h-3.5 w-3.5" />
           <span>{isMy ? 'လော့ခ်ချမယ်' : 'Lock Now'}</span>
         </button>
       </div>
 
-      {/* Royal Plum Income Summary Hero Card */}
+      {/* Soft Plum Income Summary Hero Card */}
       <div className="rounded-3xl bg-gradient-to-br from-[#7A2E4A] via-[#8C3857] to-[#61223A] p-5 text-white shadow-[0_12px_30px_-10px_rgba(122,46,74,0.4)]">
         <div className="grid grid-cols-2 gap-3">
           <div>
@@ -395,10 +439,10 @@ export default function SellLedgerFlow({
           </div>
         </div>
         {stats.hasProfitData && (
-          <div className="mt-3 flex items-center gap-1.5 border-t border-white/15 pt-2.5 text-xs text-[#FFFDF5]/90">
+          <div className="mt-3 flex items-center gap-1.5 border-t border-white/15 pt-2.5 text-xs text-[#FFFDF5]/95">
             <ShieldCheck className="h-4 w-4 text-[#E7B14A]" />
             <span>
-              {isMy ? 'ခန့်မှန်း အသားတင်အမြတ် - ' : 'Est. net profit: '}
+              {isMy ? 'ခန့်မှန်း ကျန်ငွေ (အမြတ်) - ' : 'Est. net profit: '}
               <strong>
                 +{stats.knownProfit.toLocaleString()} {isMy ? 'ကျပ်' : 'MMK'}
               </strong>
@@ -407,7 +451,7 @@ export default function SellLedgerFlow({
         )}
       </div>
 
-      {/* 1-Tap Record New Sale Button or Clean Expandable Form */}
+      {/* 1-Tap Record New Sale Button or Zero-Typing Friendly Form */}
       {!showAddForm ? (
         <button
           type="button"
@@ -420,10 +464,10 @@ export default function SellLedgerFlow({
       ) : (
         <form
           onSubmit={handleAddSale}
-          className="animate-fade-up space-y-3 rounded-3xl border border-[#D76B7F]/50 bg-white p-4 shadow-sm"
+          className="animate-fade-up space-y-3.5 rounded-3xl border border-[#D76B7F]/45 bg-white p-4 shadow-sm"
         >
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold text-[#7A2E4A]">
+            <h2 className="text-sm font-bold text-[#521A2F]">
               {isMy ? 'အရောင်းအသစ် ထည့်မယ်' : 'Log a completed sale'}
             </h2>
             <button
@@ -435,9 +479,46 @@ export default function SellLedgerFlow({
             </button>
           </div>
 
+          {/* Zero-Typing Quick Chips from Her Saved Products */}
+          {savedIdeas.length > 0 && (
+            <div>
+              <p className="mb-1.5 text-[11px] font-semibold text-[#7B5B67]">
+                {isMy ? 'သိမ်းထားတဲ့ ပစ္စည်း ၁ ချက်နှိပ်ရွေး' : 'Quick-pick saved product'}
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {savedIdeas.map((item) => {
+                  const label = isMy ? item.nameMy : item.nameEn;
+                  const active = saleName === label;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        setSaleName(label);
+                        if (item.savedPricing?.sellingPrice) {
+                          setSalePrice(item.savedPricing.sellingPrice);
+                        }
+                        if (typeof item.savedPricing?.perUnitCost === 'number') {
+                          setSaleUnitCost(item.savedPricing.perUnitCost);
+                        }
+                      }}
+                      className={`max-w-full truncate rounded-full px-3 py-1 text-xs font-semibold transition ${
+                        active
+                          ? 'bg-[#7A2E4A] text-white'
+                          : 'bg-[#FFFDF5] text-[#521A2F] ring-1 ring-[#EFE1D6] hover:ring-[#D76B7F]'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           <div>
             <label htmlFor="sale-name" className="mb-1 block text-xs font-semibold text-[#7B5B67]">
-              {isMy ? 'ရောင်းလိုက်သော ပစ္စည်းအမည်' : 'Product sold'}
+              {isMy ? 'ရောင်းလိုက်တဲ့ ပစ္စည်းအမည်' : 'Product sold'}
             </label>
             <input
               id="sale-name"
@@ -447,54 +528,76 @@ export default function SellLedgerFlow({
               value={saleName}
               onChange={(e) => setSaleName(e.target.value)}
               placeholder={isMy ? 'ဥပမာ - အိမ်လုပ် မြေပဲယို' : 'e.g., Homemade Peanut Brittle'}
-              className="h-10 w-full rounded-xl bg-[#FFFDF5] px-3 text-sm text-[#3B1A26] ring-1 ring-[#EFE1D6] focus:bg-white"
+              className="h-11 w-full rounded-xl bg-[#FFFDF5] px-3.5 text-sm text-[#3B1A26] ring-1 ring-[#EFE1D6] focus:bg-white"
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5">
-            <div>
-              <span className="mb-1 block text-xs font-semibold text-[#7B5B67]">
-                {isMy ? 'အရေအတွက်' : 'Quantity'}
+          <div className="space-y-3">
+            {/* Quantity Stepper */}
+            <div className="flex items-center justify-between rounded-2xl bg-[#FFFDF5] px-3.5 py-2.5 ring-1 ring-[#EFE1D6]">
+              <span className="text-xs font-semibold text-[#521A2F]">
+                {isMy ? 'ဘယ်နှခု ရောင်းရလဲ?' : 'Quantity sold'}
               </span>
-              <div className="flex h-10 items-center justify-between rounded-xl bg-[#FFFDF5] px-2 ring-1 ring-[#EFE1D6]">
+              <div className="flex items-center gap-2.5">
                 <button
                   type="button"
                   onClick={() => setSaleQty((q) => Math.max(1, q - 1))}
-                  className="p-1 text-[#7A2E4A]"
+                  className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-[#7A2E4A] ring-1 ring-[#EFE1D6]"
                 >
                   <Minus className="h-4 w-4" />
                 </button>
-                <span className="text-sm font-extrabold text-[#3B1A26]">{saleQty}</span>
+                <span className="w-7 text-center text-base font-extrabold text-[#3B1A26]">
+                  {saleQty}
+                </span>
                 <button
                   type="button"
                   onClick={() => setSaleQty((q) => Math.min(99, q + 1))}
-                  className="p-1 text-[#7A2E4A]"
+                  className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-[#7A2E4A] ring-1 ring-[#EFE1D6]"
                 >
                   <Plus className="h-4 w-4" />
                 </button>
               </div>
             </div>
 
-            <div>
-              <label htmlFor="sale-price" className="mb-1 block text-xs font-semibold text-[#7B5B67]">
-                {isMy ? '၁ ခု ရောင်းဈေး (ကျပ်)' : 'Unit price (MMK)'}
-              </label>
-              <input
-                id="sale-price"
-                type="number"
-                min={100}
-                step={100}
-                required
-                value={salePrice}
-                onChange={(e) => setSalePrice(Number(e.target.value))}
-                className="h-10 w-full rounded-xl bg-[#FFFDF5] px-3 text-sm font-bold text-[#3B1A26] ring-1 ring-[#EFE1D6] focus:bg-white"
-              />
+            {/* Unit Price with Zero-Typing -500 / +500 Buttons */}
+            <div className="rounded-2xl bg-[#FFFDF5] px-3.5 py-2.5 ring-1 ring-[#EFE1D6]">
+              <div className="flex items-center justify-between gap-2">
+                <label htmlFor="sale-price" className="text-xs font-semibold text-[#521A2F]">
+                  {isMy ? '၁ ခု ရောင်းဈေး' : 'Unit price'}
+                </label>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setSalePrice((p) => Math.max(500, (Number(p) || 500) - 500))}
+                    className="rounded-full bg-white px-2.5 py-1 text-xs font-bold text-[#7A2E4A] ring-1 ring-[#EFE1D6]"
+                  >
+                    -၅၀၀
+                  </button>
+                  <input
+                    id="sale-price"
+                    type="number"
+                    min={100}
+                    step={100}
+                    required
+                    value={salePrice}
+                    onChange={(e) => setSalePrice(Number(e.target.value))}
+                    className="h-9 w-24 rounded-xl bg-white px-2 text-center text-sm font-extrabold text-[#3B1A26] ring-1 ring-[#EFE1D6]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setSalePrice((p) => (Number(p) || 0) + 500)}
+                    className="rounded-full bg-white px-2.5 py-1 text-xs font-bold text-[#7A2E4A] ring-1 ring-[#EFE1D6]"
+                  >
+                    +၅၀၀
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div className="flex items-center justify-between rounded-xl bg-[#FFF7E6] px-3.5 py-2.5 text-xs ring-1 ring-[#D76B7F]/35">
-            <span className="font-semibold text-[#7A2E4A]">
-              {isMy ? 'စုစုပေါင်း ကျသင့်ငွေ' : 'Total recorded'}
+          <div className="flex items-center justify-between rounded-2xl bg-[#FFF7E6] px-4 py-3 text-xs ring-1 ring-[#E7B14A]/50">
+            <span className="font-semibold text-[#521A2F]">
+              {isMy ? 'စုစုပေါင်း ဝင်ငွေ' : 'Total recorded'}
             </span>
             <span className="text-base font-extrabold text-[#7A2E4A]">
               {(saleQty * (Number(salePrice) || 0)).toLocaleString()} {isMy ? 'ကျပ်' : 'MMK'}
@@ -503,7 +606,7 @@ export default function SellLedgerFlow({
 
           <button
             type="submit"
-            className="flex h-11 w-full items-center justify-center rounded-xl bg-[#D76B7F] text-sm font-bold text-white shadow-sm hover:bg-[#BE566A]"
+            className="flex h-12 w-full items-center justify-center rounded-full bg-[#D76B7F] text-sm font-bold text-white shadow-sm hover:bg-[#BE566A]"
           >
             {isMy ? 'စာရင်းသွင်းမယ်' : 'Save Sale'}
           </button>
@@ -512,33 +615,33 @@ export default function SellLedgerFlow({
 
       {/* 1 Encouraging Top-Seller / Restock Tip */}
       {sales.length > 0 && tipText && (
-        <div className="rounded-2xl border border-[#E7B14A]/40 bg-[#FFF7E6] p-3.5">
+        <div className="rounded-2xl border border-[#E7B14A]/45 bg-[#FFF7E6] p-3.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#7A2E4A]">
+            <span className="inline-flex items-center gap-1 text-xs font-bold text-[#521A2F]">
               <Sparkles className="h-3.5 w-3.5 text-[#D76B7F]" />
-              {isMy ? 'နောက်တစ်သုတ် အကြံပြုချက်' : 'Restock Tip'}
+              {isMy ? 'နောက်တစ်သုတ် အကြံလေး' : 'Restock Tip'}
             </span>
-            <span className="text-[10px] font-semibold text-[#7B5B67]">
+            <span className="text-[10.5px] font-semibold text-[#7B5B67]">
               {tipSource === 'ai'
                 ? isMy
-                  ? 'AI အကြံပြု'
+                  ? 'စိတ်ကြိုက်အကြံ'
                   : 'AI Live'
                 : isMy
-                  ? 'အလိုအလျောက်တွက်ချက်'
+                  ? 'အလိုအလျောက်တွက်'
                   : 'Local Calc'}
             </span>
           </div>
-          <p className="mt-1 text-xs leading-relaxed text-[#3B1A26]">{tipText}</p>
+          <p className="mt-1.5 text-[13px] leading-relaxed text-[#3B1A26]">{tipText}</p>
         </div>
       )}
 
       {/* Sales History List or Clean Empty State */}
       {sales.length === 0 ? (
-        <div className="rounded-3xl border border-[#EFE1D6] bg-white p-6 text-center shadow-sm">
-          <p className="text-sm font-bold text-[#7A2E4A]">
+        <div className="editorial-card rounded-3xl p-6 text-center">
+          <p className="text-sm font-bold text-[#521A2F]">
             {isMy ? 'အရောင်းမှတ်တမ်း မရှိသေးပါ' : 'No sales recorded yet'}
           </p>
-          <p className="mt-1 text-xs text-[#7B5B67]">
+          <p className="mt-1 text-xs leading-relaxed text-[#7B5B67]">
             {isMy
               ? 'အပေါ်က "အရောင်းအသစ် မှတ်မယ်" ကိုနှိပ်ပြီး နေ့စဉ်ဝင်ငွေ မှတ်နိုင်ပါတယ်။'
               : 'Tap "Record New Sale" above to track your private daily income.'}
@@ -546,62 +649,87 @@ export default function SellLedgerFlow({
           <button
             type="button"
             onClick={handleLoadDemoSales}
-            className="mt-4 inline-flex items-center gap-1.5 rounded-xl border border-[#D76B7F]/45 bg-[#FFF7E6] px-3.5 py-2 text-xs font-bold text-[#7A2E4A] hover:border-[#D76B7F]"
+            className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-[#D76B7F]/45 bg-[#FFF7E6] px-4 py-2 text-xs font-bold text-[#521A2F] hover:border-[#D76B7F]"
           >
             <span>
               {isMy ? 'နမူနာအရောင်း ၃ ခု ထည့်စမ်းမယ်' : 'Load 3 sample sales'}
             </span>
-            <span className="rounded-full bg-white px-1.5 py-0.5 text-[10px] text-[#D76B7F] ring-1 ring-[#D76B7F]/35">
-              Demo
+            <span className="rounded-full bg-white px-2 py-0.5 text-[10px] text-[#D76B7F] ring-1 ring-[#D76B7F]/35">
+              {isMy ? 'နမူနာ' : 'Demo'}
             </span>
           </button>
         </div>
       ) : (
         <div className="space-y-2">
-          {sales.map((row) => (
-            <div
-              key={row.id}
-              className="flex items-center justify-between gap-3 rounded-2xl border border-[#EFE1D6] bg-white px-4 py-3 shadow-sm"
-            >
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-1.5">
-                  <span className="truncate text-sm font-bold text-[#3B1A26]">
-                    {row.productName}
-                  </span>
-                  {row.isDemo && (
-                    <span className="shrink-0 rounded-full bg-[#FFFDF5] px-1.5 py-0.5 text-[9px] font-bold text-[#D76B7F] ring-1 ring-[#EFE1D6]">
-                      Demo
+          {sales.map((row) => {
+            const pendingDelete = confirmDeleteId === row.id;
+            return (
+              <div
+                key={row.id}
+                className="editorial-card flex items-center justify-between gap-3 rounded-2xl px-4 py-3"
+              >
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5">
+                    <span className="truncate text-[14.5px] font-bold text-[#3B1A26]">
+                      {row.productName}
                     </span>
-                  )}
+                    {row.isDemo && (
+                      <span className="shrink-0 rounded-full bg-[#FFF7E6] px-2 py-0.5 text-[9.5px] font-bold text-[#D76B7F] ring-1 ring-[#EFE1D6]">
+                        {isMy ? 'နမူနာ' : 'Demo'}
+                      </span>
+                    )}
+                  </div>
+                  <span className="mt-0.5 block text-xs text-[#7B5B67]">
+                    {row.qty} × {row.unitPrice.toLocaleString()} {isMy ? 'ကျပ်' : 'MMK'} •{' '}
+                    {String(row.createdAt || '').slice(0, 10)}
+                  </span>
                 </div>
-                <span className="mt-0.5 block text-[11px] text-[#7B5B67]">
-                  {row.qty} × {row.unitPrice.toLocaleString()} •{' '}
-                  {String(row.createdAt || '').slice(0, 10)}
-                </span>
-              </div>
 
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-extrabold text-[#7A2E4A]">
-                  {row.totalMmk.toLocaleString()} {isMy ? 'ကျပ်' : 'MMK'}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setSales((prev) => prev.filter((s) => s.id !== row.id))}
-                  aria-label={isMy ? 'ဖျက်မယ်' : 'Delete entry'}
-                  className="rounded-lg p-1.5 text-[#8C6B77] hover:bg-[#FFFDF5] hover:text-[#7A2E4A]"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
+                {pendingDelete ? (
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDeleteId(null)}
+                      className="rounded-full bg-[#FFFDF5] px-2.5 py-1 text-[11px] font-semibold text-[#7B5B67] ring-1 ring-[#EFE1D6]"
+                    >
+                      {isMy ? 'မဖျက်' : 'Keep'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSales((prev) => prev.filter((s) => s.id !== row.id));
+                        setConfirmDeleteId(null);
+                      }}
+                      className="rounded-full bg-[#7A2E4A] px-2.5 py-1 text-[11px] font-bold text-white"
+                    >
+                      {isMy ? 'ဖျက်မယ်' : 'Delete'}
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex shrink-0 items-center gap-2">
+                    <span className="text-sm font-extrabold text-[#7A2E4A]">
+                      {row.totalMmk.toLocaleString()} {isMy ? 'ကျပ်' : 'MMK'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDeleteId(row.id)}
+                      aria-label={isMy ? 'ဖျက်မယ်' : 'Delete entry'}
+                      className="rounded-full p-1.5 text-[#9D7B87] hover:bg-[#FFFDF5] hover:text-[#7A2E4A]"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                )}
               </div>
-            </div>
-          ))}
+            );
+          })}
 
-          {/* Copy Summary & Export CSV */}
-          <div className="grid grid-cols-2 gap-2 pt-2">
+          {/* Copy Summary & Save File */}
+          <div className="grid grid-cols-2 gap-2.5 pt-2">
             <button
               type="button"
               onClick={handleCopySummary}
-              className="flex h-10 items-center justify-center gap-1.5 rounded-xl border border-[#EFE1D6] bg-white text-xs font-bold text-[#7A2E4A] shadow-sm hover:border-[#D76B7F]"
+              className="flex h-11 items-center justify-center gap-1.5 rounded-full border border-[#EFE1D6] bg-white text-xs font-bold text-[#7A2E4A] shadow-sm hover:border-[#D76B7F]"
             >
               {copiedSummary ? (
                 <Check className="h-3.5 w-3.5 text-emerald-700" />
@@ -622,10 +750,10 @@ export default function SellLedgerFlow({
             <button
               type="button"
               onClick={handleExportCsv}
-              className="flex h-10 items-center justify-center gap-1.5 rounded-xl border border-[#EFE1D6] bg-white text-xs font-bold text-[#7A2E4A] shadow-sm hover:border-[#D76B7F]"
+              className="flex h-11 items-center justify-center gap-1.5 rounded-full border border-[#EFE1D6] bg-white text-xs font-bold text-[#7A2E4A] shadow-sm hover:border-[#D76B7F]"
             >
               <Download className="h-3.5 w-3.5" />
-              <span>{isMy ? 'CSV သိမ်းမယ်' : 'Export CSV'}</span>
+              <span>{isMy ? 'စာရင်းဖိုင် သိမ်းမယ်' : 'Save File (CSV)'}</span>
             </button>
           </div>
         </div>
@@ -633,7 +761,7 @@ export default function SellLedgerFlow({
 
       <p className="pt-1 text-center text-[11px] text-[#8C6B77]">
         {isMy
-          ? 'အရောင်းစာရင်းများကို ဤဖုန်းထဲတွင်သာ လုံခြုံစွာ သိမ်းထားပါသည်။'
+          ? 'အရောင်းစာရင်းတွေကို ဒီဖုန်းထဲမှာပဲ လုံလုံခြုံခြုံ သိမ်းထားပေးပါတယ်။'
           : 'Records are stored privately on this device only (clearing browser data clears records).'}
       </p>
     </section>

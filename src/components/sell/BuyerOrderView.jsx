@@ -150,15 +150,15 @@ export default function BuyerOrderView({
           </div>
 
           {/* Live Order Message Preview */}
-          <div className="rounded-2xl border border-[#EFE1D6] bg-[#FFF7E6] p-3 text-xs leading-relaxed text-[#3B1A26]">
-            <p className="mb-1 text-[10px] font-bold uppercase tracking-wide text-[#D76B7F]">
-              {isMy ? 'ပို့မည့် အမှာစာ' : 'Order message'}
+          <div className="rounded-2xl border border-[#EFE1D6] bg-[#FFF7E6] p-3.5 text-[13.5px] leading-relaxed text-[#3B1A26]">
+            <p className="mb-1 text-[11px] font-bold tracking-wide text-[#7A2E4A]">
+              {isMy ? 'ပို့မယ့် အမှာစာ' : 'Order message'}
             </p>
             {orderMessage}
           </div>
 
           {/* 1-Tap Order Actions: Viber + SMS (works offline!) + Copy */}
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             <a
               href={viberHref}
               className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#D76B7F] text-sm font-bold text-white shadow-[0_8px_20px_-8px_rgba(215,107,127,0.75)] transition hover:bg-[#BE566A]"
@@ -170,7 +170,7 @@ export default function BuyerOrderView({
             <div className="grid grid-cols-2 gap-2">
               <a
                 href={smsHref}
-                className="flex h-11 items-center justify-center gap-1.5 rounded-xl border border-[#EFE1D6] bg-[#FFFDF5] text-xs font-bold text-[#7A2E4A] transition hover:border-[#D76B7F]"
+                className="flex h-11 items-center justify-center gap-1.5 rounded-full border border-[#EFE1D6] bg-[#FFFDF5] text-xs font-bold text-[#7A2E4A] transition hover:border-[#D76B7F]"
               >
                 <MessageSquare className="h-3.5 w-3.5 text-[#D76B7F]" />
                 <span>{isMy ? 'SMS ပို့မယ်' : 'Send SMS'}</span>
@@ -179,7 +179,7 @@ export default function BuyerOrderView({
               <button
                 type="button"
                 onClick={handleCopy}
-                className="flex h-11 items-center justify-center gap-1.5 rounded-xl border border-[#EFE1D6] bg-[#FFFDF5] text-xs font-bold text-[#7A2E4A] transition hover:border-[#D76B7F]"
+                className="flex h-11 items-center justify-center gap-1.5 rounded-full border border-[#EFE1D6] bg-[#FFFDF5] text-xs font-bold text-[#7A2E4A] transition hover:border-[#D76B7F]"
               >
                 {copied ? (
                   <Check className="h-3.5 w-3.5 text-emerald-700" />
@@ -201,16 +201,21 @@ export default function BuyerOrderView({
         </div>
       </div>
 
-      {/* Seller Handoff to PIN Sales Ledger */}
+      {/* Clearly Separated Seller Handoff to PIN Sales Ledger */}
       {onOpenSellerLedger && (
-        <button
-          type="button"
-          onClick={onOpenSellerLedger}
-          className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl border border-[#7A2E4A]/25 bg-white text-sm font-bold text-[#7A2E4A] shadow-sm transition hover:bg-[#7A2E4A] hover:text-white"
-        >
-          <span>{isMy ? 'ရောင်းသူ အရောင်းစာရင်း ဖွင့်မယ်' : 'Open Seller Private Ledger'}</span>
-          <ArrowRight className="h-4 w-4" />
-        </button>
+        <div className="pt-2">
+          <p className="mb-2 text-center text-[11px] font-medium text-[#8C6B77]">
+            {isMy ? 'ရောင်းသူအတွက်' : 'For the seller'}
+          </p>
+          <button
+            type="button"
+            onClick={onOpenSellerLedger}
+            className="flex h-12 w-full items-center justify-center gap-2 rounded-full border border-[#7A2E4A]/25 bg-white text-sm font-bold text-[#7A2E4A] shadow-sm transition hover:bg-[#7A2E4A] hover:text-white"
+          >
+            <span>{isMy ? 'ကိုယ်ပိုင် အရောင်းစာရင်း ဖွင့်မယ်' : 'Open Seller Private Ledger'}</span>
+            <ArrowRight className="h-4 w-4" />
+          </button>
+        </div>
       )}
     </section>
   );

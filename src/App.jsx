@@ -486,6 +486,7 @@ export default function App() {
               <SellLedgerFlow
                 lang={lang}
                 isOnline={isOnline}
+                savedIdeas={savedIdeas}
                 selectedProduct={selectedProduct}
               />
             )}

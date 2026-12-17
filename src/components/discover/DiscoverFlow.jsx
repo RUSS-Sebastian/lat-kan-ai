@@ -169,19 +169,24 @@ export default function DiscoverFlow({
   };
 
   const progressBar = (activeCount) => (
-    <div className="mb-4 flex items-center gap-2" aria-hidden="true">
-      {[1, 2, 3, 4].map((n) => (
-        <span
-          key={n}
-          className={`h-1.5 flex-1 rounded-full transition-all ${
-            n < activeCount
-              ? 'bg-[#7A2E4A]'
-              : n === activeCount
-                ? 'bg-gradient-to-r from-[#7A2E4A] via-[#E7B14A] to-[#D76B7F]'
-                : 'bg-[#EFE1D6]'
-          }`}
-        />
-      ))}
+    <div className="mb-4">
+      <div className="mb-1.5 flex items-center justify-between text-[11px] font-semibold text-[#7B5B67]">
+        <span>{isMy ? `အဆင့် ${activeCount} / ၄` : `Step ${activeCount} of 4`}</span>
+      </div>
+      <div className="flex items-center gap-2" aria-hidden="true">
+        {[1, 2, 3, 4].map((n) => (
+          <span
+            key={n}
+            className={`h-1.5 flex-1 rounded-full transition-all ${
+              n < activeCount
+                ? 'bg-[#7A2E4A]'
+                : n === activeCount
+                  ? 'bg-gradient-to-r from-[#7A2E4A] via-[#E7B14A] to-[#D76B7F]'
+                  : 'bg-[#EFE1D6]'
+            }`}
+          />
+        ))}
+      </div>
     </div>
   );
 
@@ -193,15 +198,23 @@ export default function DiscoverFlow({
       <section className="animate-fade-up pt-1">
         {progressBar(1)}
 
-        <h1 className="text-2xl font-bold tracking-tight text-[#7A2E4A]">
+        <h1 className="text-[22px] font-bold leading-snug tracking-tight text-[#521A2F]">
           {isMy ? 'အိမ်မှာ ဘာအမျိုးအစား ရှိလဲ?' : 'What category do you have?'}
         </h1>
+        <p className="mt-1 flex items-center gap-1.5 text-xs text-[#7B5B67]">
+          <Volume2 className="h-3.5 w-3.5 shrink-0 text-[#D76B7F]" />
+          <span>
+            {isMy
+              ? 'စပီကာပုံ နှိပ်ပြီး အသံနားထောင်နိုင်ပါတယ်'
+              : 'Tap the speaker icon to hear each option read aloud'}
+          </span>
+        </p>
 
         <div className="mt-4 space-y-2.5">
           {RESOURCE_CATEGORIES.map((cat) => (
             <div
               key={cat.id}
-              className="group flex w-full items-center gap-2 rounded-2xl border border-[#EFE1D6] bg-white p-2.5 pr-3 shadow-[0_3px_14px_-4px_rgba(122,46,74,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D76B7F]/75 hover:shadow-[0_10px_22px_-8px_rgba(122,46,74,0.16)]"
+              className="editorial-card group flex w-full items-center gap-2 rounded-2xl p-2.5 pr-3 transition-all duration-200 hover:-translate-y-0.5"
             >
               <button
                 type="button"
@@ -237,7 +250,7 @@ export default function DiscoverFlow({
                     ? `${cat.labelMy} အသံနားထောင်ရန်`
                     : `Listen to ${cat.labelEn}`
                 }
-                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ring-1 transition ${
+                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ring-1 transition ${
                   speakingId === cat.id
                     ? 'bg-[#D76B7F] text-white ring-[#D76B7F]'
                     : 'bg-[#FFFDF5] text-[#7A2E4A] ring-[#EFE1D6] hover:bg-[#D76B7F]/15 hover:text-[#D76B7F]'
@@ -258,19 +271,19 @@ export default function DiscoverFlow({
           ))}
         </div>
 
-        {/* Prominent Voice / Text Card so rural users immediately notice they can speak */}
+        {/* Prominent Spacious Voice / Text Card (360px Comfortable Layout) */}
         <div className="mt-4">
           {!showOther ? (
             <button
               type="button"
               onClick={() => setShowOther(true)}
-              className="group flex w-full items-center gap-3.5 rounded-2xl border border-[#D76B7F]/50 bg-[#FFF7E6] p-3 text-left shadow-[0_3px_14px_-4px_rgba(215,107,127,0.16)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D76B7F] hover:shadow-[0_10px_22px_-8px_rgba(215,107,127,0.25)] active:scale-[0.99]"
+              className="group flex w-full items-center gap-3.5 rounded-2xl border border-[#D76B7F]/45 bg-[#FFF7E6] p-3.5 text-left shadow-[0_4px_16px_-6px_rgba(215,107,127,0.18)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D76B7F] active:scale-[0.99]"
             >
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#D76B7F] text-white shadow-sm">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#D76B7F] text-white shadow-sm">
                 <Mic className="h-5 w-5" />
               </div>
               <div className="min-w-0 flex-1">
-                <span className="block text-[15px] font-bold leading-snug text-[#7A2E4A]">
+                <span className="block text-[15px] font-bold leading-snug text-[#521A2F]">
                   {isMy
                     ? 'အခြားပစ္စည်း (အသံနဲ့ပြော / ရေးမယ်)'
                     : 'Other item (speak or type)'}
@@ -281,27 +294,35 @@ export default function DiscoverFlow({
                     : 'Keep it short and clear'}
                 </span>
               </div>
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-[#D76B7F] ring-1 ring-[#D76B7F]/30 transition group-hover:bg-[#D76B7F] group-hover:text-white">
-                <ChevronRight className="h-4 w-4" />
-              </div>
+              <ChevronRight className="h-4 w-4 shrink-0 text-[#D76B7F] transition group-hover:translate-x-0.5" />
             </button>
           ) : (
-            <div className="animate-fade-up rounded-2xl border border-[#D76B7F]/50 bg-white p-4 shadow-sm">
-              <div className="mb-3 flex items-center justify-between gap-2">
-                <p className="text-xs font-semibold text-[#7A2E4A]">
-                  {isMy
-                    ? 'တိုတိုနဲ့ ရှင်းရှင်း ပြောပေးပါ (ဥပမာ - မန်ကျည်းသီး)'
-                    : 'Keep it short & clear (e.g., Tamarind, soybeans)'}
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
+            <div className="animate-fade-up rounded-2xl border border-[#D76B7F]/45 bg-white p-4 shadow-sm">
+              <label
+                htmlFor="custom-item-input"
+                className="mb-2 block text-[12.5px] font-semibold leading-relaxed text-[#521A2F]"
+              >
+                {isMy
+                  ? 'အိမ်မှာရှိတဲ့ ပစ္စည်းကို တိုတိုနဲ့ ရှင်းရှင်း ပြော သို့မဟုတ် ရေးပေးပါ'
+                  : 'Speak or type your item briefly (e.g., Tamarind, soybeans)'}
+              </label>
+              <input
+                id="custom-item-input"
+                type="text"
+                value={customNote}
+                onChange={(e) => setCustomNote(e.target.value)}
+                maxLength={160}
+                placeholder={isMy ? 'ဥပမာ - မန်ကျည်းသီး၊ ငှက်ပျောသီး' : 'e.g., Tamarind, banana'}
+                className="h-11 w-full rounded-xl bg-[#FFFDF5] px-3.5 text-sm text-[#3B1A26] ring-1 ring-[#EFE1D6] focus:bg-white"
+              />
+              <div className="mt-3 flex items-center gap-2.5">
                 <button
                   type="button"
                   onClick={speech.isListening ? speech.stopListening : speech.startListening}
                   aria-label={isMy ? 'အသံနဲ့ပြောမယ်' : 'Speak'}
-                  className={`inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl px-3.5 text-sm font-bold text-white shadow-sm transition ${
+                  className={`inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full px-4 text-sm font-bold text-white shadow-sm transition ${
                     speech.isListening
-                      ? 'animate-pulse bg-[#E7B14A]'
+                      ? 'animate-pulse bg-[#E7B14A] text-[#3B1A26]'
                       : 'bg-[#D76B7F] hover:bg-[#BE566A]'
                   }`}
                 >
@@ -316,18 +337,10 @@ export default function DiscoverFlow({
                         ? 'ရပ်မယ်'
                         : 'Stop'
                       : isMy
-                        ? 'ပြောမယ်'
-                        : 'Speak'}
+                        ? 'အသံနဲ့ပြောမယ်'
+                        : 'Tap to speak'}
                   </span>
                 </button>
-                <input
-                  type="text"
-                  value={customNote}
-                  onChange={(e) => setCustomNote(e.target.value)}
-                  maxLength={160}
-                  placeholder={isMy ? 'ဥပမာ - မန်ကျည်းသီး၊ ပဲပုပ်' : 'e.g., Tamarind, soybeans'}
-                  className="h-11 min-w-0 flex-1 rounded-xl bg-[#FFFDF5] px-3 text-sm text-[#3B1A26] ring-1 ring-[#EFE1D6] focus:bg-white"
-                />
                 <button
                   type="button"
                   disabled={!customNote.trim()}
@@ -337,13 +350,13 @@ export default function DiscoverFlow({
                     setChosenItemId(null);
                     setStep('skill');
                   }}
-                  aria-label={isMy ? 'ရှေ့ဆက်မယ်' : 'Next'}
-                  className={`flex h-11 shrink-0 items-center rounded-xl px-3.5 text-sm font-semibold transition ${
+                  className={`inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-full px-5 text-sm font-bold transition ${
                     customNote.trim()
                       ? 'bg-[#7A2E4A] text-white shadow-sm hover:bg-[#61223A]'
                       : 'cursor-not-allowed bg-[#EFE1D6] text-[#9E8490]'
                   }`}
                 >
+                  <span>{isMy ? 'ရှေ့ဆက်' : 'Next'}</span>
                   <ArrowRight className="h-4 w-4" />
                 </button>
               </div>
@@ -388,15 +401,15 @@ export default function DiscoverFlow({
           <span>{isMy ? chosenCategory.labelMy : chosenCategory.labelEn}</span>
         </button>
 
-        <h1 className="text-2xl font-bold tracking-tight text-[#7A2E4A]">
+        <h1 className="text-[22px] font-bold leading-snug tracking-tight text-[#521A2F]">
           {isMy ? 'ဘယ်ပစ္စည်း အဓိကရှိလဲ?' : 'Which item do you have?'}
         </h1>
 
-        <div className="mt-5 space-y-2.5">
+        <div className="mt-4 space-y-2.5">
           {chosenCategory.items.map((item) => (
             <div
               key={item.id}
-              className="group flex w-full items-center gap-2 rounded-2xl border border-[#EFE1D6] bg-white p-2.5 pr-3 shadow-[0_3px_14px_-4px_rgba(122,46,74,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D76B7F]/80 hover:shadow-[0_10px_22px_-8px_rgba(122,46,74,0.15)]"
+              className="editorial-card group flex w-full items-center gap-2 rounded-2xl p-2.5 pr-3 transition-all duration-200 hover:-translate-y-0.5"
             >
               <button
                 type="button"
@@ -487,17 +500,17 @@ export default function DiscoverFlow({
           <span>{backLabel}</span>
         </button>
 
-        <h1 className="text-2xl font-bold tracking-tight text-[#7A2E4A]">
+        <h1 className="text-[22px] font-bold leading-snug tracking-tight text-[#521A2F]">
           {isMy ? 'ဘာလုပ်တတ်လဲ?' : 'What can you make?'}
         </h1>
 
-        <div className="mt-5 space-y-2.5">
+        <div className="mt-4 space-y-2.5">
           {filteredSkills.map((skill) => (
             <button
               key={skill.id}
               type="button"
               onClick={() => handlePickSkill(skill.id)}
-              className="group flex w-full items-center justify-between rounded-2xl border border-[#EFE1D6] bg-white px-4 py-4 text-left shadow-[0_3px_14px_-4px_rgba(122,46,74,0.07)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D76B7F]/80 hover:shadow-[0_10px_22px_-8px_rgba(122,46,74,0.14)] active:translate-y-0 active:scale-[0.99]"
+              className="editorial-card group flex w-full items-center justify-between rounded-2xl px-4 py-4 text-left transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.99]"
             >
               <span className="text-base font-bold text-[#3B1A26]">
                 {isMy ? skill.labelMy : skill.labelEn}
@@ -515,13 +528,13 @@ export default function DiscoverFlow({
             <button
               type="button"
               onClick={() => setShowOtherSkill(true)}
-              className="group flex w-full items-center gap-3.5 rounded-2xl border border-[#D76B7F]/50 bg-[#FFF7E6] p-3.5 text-left shadow-[0_3px_14px_-4px_rgba(215,107,127,0.16)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D76B7F] hover:shadow-[0_10px_22px_-8px_rgba(215,107,127,0.25)] active:scale-[0.99]"
+              className="group flex w-full items-center gap-3.5 rounded-2xl border border-[#D76B7F]/45 bg-[#FFF7E6] p-3.5 text-left shadow-[0_4px_16px_-6px_rgba(215,107,127,0.18)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D76B7F] active:scale-[0.99]"
             >
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#D76B7F] text-white shadow-sm">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#D76B7F] text-white shadow-sm">
                 <Mic className="h-5 w-5" />
               </div>
               <div className="min-w-0 flex-1">
-                <span className="block text-[15px] font-bold leading-snug text-[#7A2E4A]">
+                <span className="block text-[15px] font-bold leading-snug text-[#521A2F]">
                   {isMy
                     ? 'အခြားလုပ်တတ်တာ (အသံနဲ့ပြော / ရေးမယ်)'
                     : 'Other skill (speak or type)'}
@@ -532,22 +545,20 @@ export default function DiscoverFlow({
                     : 'Keep it short and clear'}
                 </span>
               </div>
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-[#D76B7F] ring-1 ring-[#D76B7F]/30 transition group-hover:bg-[#D76B7F] group-hover:text-white">
-                <ChevronRight className="h-4 w-4" />
-              </div>
+              <ChevronRight className="h-4 w-4 shrink-0 text-[#D76B7F] transition group-hover:translate-x-0.5" />
             </button>
           ) : (
             <form
               onSubmit={handleSubmitCustomSkill}
-              className="animate-fade-up rounded-2xl border border-[#D76B7F]/50 bg-white p-4 shadow-sm"
+              className="animate-fade-up rounded-2xl border border-[#D76B7F]/45 bg-white p-4 shadow-sm"
             >
               <label
                 htmlFor="custom-skill-input"
-                className="mb-2.5 block text-xs font-semibold leading-relaxed text-[#7A2E4A]"
+                className="mb-2 block text-[12.5px] font-semibold leading-relaxed text-[#521A2F]"
               >
                 {isMy
-                  ? 'တိုတိုနဲ့ ရှင်းရှင်း ပြောပြ သို့မဟုတ် ရေးပေးပါ (ဥပမာ - ဆပ်ပြာလုပ်၊ ပန်းထိုး)'
-                  : 'Keep it short & clear — speak or type your skill (e.g., Soap making, embroidery)'}
+                  ? 'တိုတိုနဲ့ ရှင်းရှင်း ပြောပြ သို့မဟုတ် ရေးပေးပါ (ဥပမာ - ပန်းထိုး၊ မန်ကျည်းယိုလုပ်)'
+                  : 'Keep it short & clear — speak or type your skill (e.g., embroidery, homemade snacks)'}
               </label>
 
               <textarea
@@ -564,8 +575,8 @@ export default function DiscoverFlow({
                 maxLength={220}
                 placeholder={
                   isMy
-                    ? 'ဥပမာ - ဆပ်ပြာလုပ်၊ ပန်းထိုး၊ မုန့်လုပ်'
-                    : 'e.g., Soap making, embroidery, snacks'
+                    ? 'ဥပမာ - ပန်းထိုး၊ မန်ကျည်းယို၊ ကလေးအင်္ကျီချုပ်'
+                    : 'e.g., Embroidery, tamarind candy, baby clothes'
                 }
                 className="w-full resize-none rounded-xl bg-[#FFFDF5] px-3.5 py-2.5 text-sm leading-relaxed text-[#3B1A26] ring-1 ring-[#EFE1D6] focus:bg-white"
               />
@@ -587,9 +598,9 @@ export default function DiscoverFlow({
                         ? 'အသံနဲ့ပြောမယ်'
                         : 'Speak skill'
                   }
-                  className={`inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold text-white shadow-sm transition ${
+                  className={`inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full px-4 text-sm font-bold text-white shadow-sm transition ${
                     skillSpeech.isListening
-                      ? 'animate-pulse bg-[#E7B14A]'
+                      ? 'animate-pulse bg-[#E7B14A] text-[#3B1A26]'
                       : 'bg-[#D76B7F] hover:bg-[#BE566A]'
                   }`}
                 >
@@ -612,7 +623,7 @@ export default function DiscoverFlow({
                 <button
                   type="submit"
                   disabled={!customSkill.trim()}
-                  className={`inline-flex h-11 items-center justify-center gap-1.5 rounded-xl px-5 text-sm font-bold transition ${
+                  className={`inline-flex h-11 items-center justify-center gap-1.5 rounded-full px-5 text-sm font-bold transition ${
                     customSkill.trim()
                       ? 'bg-[#7A2E4A] text-white shadow-sm hover:bg-[#61223A]'
                       : 'cursor-not-allowed bg-[#EFE1D6] text-[#9E8490]'
@@ -683,17 +694,17 @@ export default function DiscoverFlow({
           <span className="truncate">{skillBackLabel}</span>
         </button>
 
-        <h1 className="text-2xl font-bold tracking-tight text-[#7A2E4A]">
+        <h1 className="text-[22px] font-bold leading-snug tracking-tight text-[#521A2F]">
           {isMy ? 'ဘယ်လိုပုံစံ လုပ်ချင်လဲ?' : 'How comfortable do you feel?'}
         </h1>
 
-        <div className="mt-5 space-y-3">
+        <div className="mt-4 space-y-3">
           {levels.map((lvl) => (
             <button
               key={lvl.id}
               type="button"
               onClick={() => handlePickLevel(lvl.id)}
-              className="group flex w-full items-center justify-between gap-3 rounded-2xl border border-[#EFE1D6] bg-white px-4 py-4 text-left shadow-[0_3px_14px_-4px_rgba(122,46,74,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D76B7F]/80 hover:shadow-[0_10px_22px_-8px_rgba(122,46,74,0.15)] active:translate-y-0 active:scale-[0.99]"
+              className="editorial-card group flex w-full items-center justify-between gap-3 rounded-2xl px-4 py-4 text-left transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.99]"
             >
               <div className="min-w-0 flex-1">
                 <span className="block text-[15px] font-bold leading-snug text-[#3B1A26]">
