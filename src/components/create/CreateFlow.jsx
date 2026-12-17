@@ -14,6 +14,7 @@ import {
   ShieldAlert,
   ShieldCheck,
   Sparkles,
+  Undo2,
   X,
 } from 'lucide-react';
 import {
@@ -30,7 +31,7 @@ import {
   fetchSalesCopy,
 } from '../../services/aiClient.js';
 
-const COST_PRESETS = [3000, 5000, 10000, 20000];
+const BANKNOTES = [500, 1000, 5000, 10000];
 
 const PICKUP_WINDOWS = [
   { id: 'morning', labelMy: 'မနက် ၇–၁၀ နာရီ', labelEn: 'Morning 7–10 AM' },
@@ -81,12 +82,9 @@ export default function CreateFlow({
       : Boolean(selectedProduct?.zeroCashFriendly)
   );
   const [batchCost, setBatchCost] = useState(
-    typeof saved?.batchCost === 'number'
-      ? saved.batchCost
-      : selectedProduct?.zeroCashFriendly
-        ? 0
-        : 10000
+    typeof saved?.batchCost === 'number' ? saved.batchCost : 0
   );
+  const [costHistory, setCostHistory] = useState([]);
   const [batchCount, setBatchCount] = useState(
     saved?.batchCount || selectedProduct?.typicalBatchCount || 5
   );
@@ -125,7 +123,8 @@ export default function CreateFlow({
         ? s.zeroCash
         : Boolean(selectedProduct?.zeroCashFriendly);
     setZeroCash(isZero);
-    setBatchCost(typeof s?.batchCost === 'number' ? s.batchCost : isZero ? 0 : 10000);
+    setBatchCost(typeof s?.batchCost === 'number' ? s.batchCost : 0);
+    setCostHistory([]);
     setBatchCount(s?.batchCount || selectedProduct?.typicalBatchCount || 5);
     setSelectedTier(s?.selectedTier || 'fair');
     if (s?.sellingPrice) {
@@ -459,7 +458,7 @@ export default function CreateFlow({
   }
 
   // =========================================================================
-  // STEP 1: BATCH COST & PACK COUNT (Simple Presets + +/- Stepper)
+  // STEP 1: BATCH COST & PACK COUNT (Clean 0 Start + Banknotes + 1-Tap Undo)
   // =========================================================================
   if (step === 'cost') {
     const handleCostInput = (raw) => {
@@ -467,12 +466,28 @@ export default function CreateFlow({
       const digits = normalized.replace(/[^0-9]/g, '');
       const num = digits ? Math.min(500000, parseInt(digits, 10)) : 0;
       setZeroCash(false);
+      setCostHistory((prev) => [...prev.slice(-19), batchCost]);
       setBatchCost(num);
     };
 
-    const handleStepCost = (delta) => {
+    const handleAddBanknote = (amt) => {
       setZeroCash(false);
-      setBatchCost((c) => Math.max(0, Math.min(500000, c + delta)));
+      setCostHistory((prev) => [...prev.slice(-19), batchCost]);
+      setBatchCost((c) => Math.min(500000, c + amt));
+    };
+
+    const handleUndoCost = () => {
+      setCostHistory((prev) => {
+        if (prev.length === 0) return prev;
+        const last = prev[prev.length - 1];
+        setBatchCost(last);
+        return prev.slice(0, -1);
+      });
+    };
+
+    const handleClearCost = () => {
+      setCostHistory([]);
+      setBatchCost(0);
     };
 
     return (
@@ -518,83 +533,74 @@ export default function CreateFlow({
           {costChecklist.join(isMy ? '၊ ' : ', ')}
         </p>
 
-        {/* Card 1: Total Cost — Simple +/- Stepper & 1-Tap Presets */}
+        {/* Card 1: Total Cost — Starts Clean at 0 + 4 Myanmar Banknotes + 1-Tap Undo */}
         <div className="editorial-card mt-4 rounded-3xl p-4">
-          <div className="flex items-center justify-between gap-2">
-            <button
-              type="button"
-              aria-label={isMy ? '၁,၀၀၀ လျှော့မယ်' : 'Decrease by 1,000'}
-              onClick={() => handleStepCost(-1000)}
-              disabled={zeroCash || batchCost === 0}
-              className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ring-1 transition active:scale-95 ${
-                zeroCash || batchCost === 0
-                  ? 'bg-[#FFFDF5] text-[#C8B2BC] ring-[#EFE1D6]'
-                  : 'bg-[#FFFDF5] text-[#7A2E4A] ring-[#EFE1D6] hover:ring-[#D76B7F]'
-              }`}
-            >
-              <Minus className="h-5 w-5" />
-            </button>
-
-            <div className="flex min-w-0 flex-1 flex-col items-center">
-              {zeroCash ? (
-                <span className="text-2xl font-extrabold tracking-tight text-[#7A2E4A]">
-                  {isMy ? '၀ ကျပ်' : '0 MMK'}
+          <div className="flex flex-col items-center">
+            {zeroCash ? (
+              <span className="py-1 text-2xl font-extrabold tracking-tight text-[#7A2E4A]">
+                {isMy ? '၀ ကျပ်' : '0 MMK'}
+              </span>
+            ) : (
+              <div className="flex items-baseline justify-center gap-1.5">
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  aria-label={isMy ? 'စုစုပေါင်း အရင်းငွေ (ကျပ်)' : 'Total batch cost in MMK'}
+                  value={batchCost === 0 ? '' : batchCost.toLocaleString()}
+                  onChange={(e) => handleCostInput(e.target.value)}
+                  placeholder="0"
+                  className="w-36 border-b border-dashed border-[#D76B7F]/45 bg-transparent pb-0.5 text-center text-[30px] font-extrabold tracking-tight text-[#3B1A26] focus:border-[#7A2E4A] focus:outline-none"
+                />
+                <span className="text-base font-bold text-[#7A2E4A]">
+                  {isMy ? 'ကျပ်' : 'MMK'}
                 </span>
-              ) : (
-                <div className="flex items-baseline justify-center gap-1">
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    aria-label={isMy ? 'စုစုပေါင်း အရင်းငွေ (ကျပ်)' : 'Total batch cost in MMK'}
-                    value={batchCost === 0 ? '' : batchCost.toLocaleString()}
-                    onChange={(e) => handleCostInput(e.target.value)}
-                    placeholder="0"
-                    className="w-32 border-b border-dashed border-[#D76B7F]/45 bg-transparent pb-0.5 text-center text-[26px] font-extrabold tracking-tight text-[#3B1A26] focus:border-[#7A2E4A] focus:outline-none"
-                  />
-                  <span className="text-sm font-bold text-[#7A2E4A]">
-                    {isMy ? 'ကျပ်' : 'MMK'}
-                  </span>
-                </div>
-              )}
-              {!zeroCash && (
-                <span className="text-[11px] text-[#9A7A86]">
-                  {isMy ? 'နှိပ်ပြီး ရိုက်ထည့်လို့လည်း ရတယ်' : 'Tap amount to type'}
-                </span>
-              )}
-            </div>
+              </div>
+            )}
 
-            <button
-              type="button"
-              aria-label={isMy ? '၁,၀၀၀ တိုးမယ်' : 'Increase by 1,000'}
-              onClick={() => handleStepCost(1000)}
-              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#FFFDF5] text-[#7A2E4A] ring-1 ring-[#EFE1D6] transition hover:ring-[#D76B7F] active:scale-95"
-            >
-              <Plus className="h-5 w-5" />
-            </button>
+            {!zeroCash && batchCost === 0 && (
+              <span className="mt-1 text-[11.5px] text-[#9A7A86]">
+                {isMy
+                  ? 'အောက်က ငွေစက္ကူခလုတ်တွေ နှိပ်ပါ (သို့) နှိပ်ရိုက်ပါ'
+                  : 'Tap banknotes below or tap amount to type'}
+              </span>
+            )}
+
+            {/* Undo & Clear only appear once an amount is entered */}
+            {!zeroCash && batchCost > 0 && (
+              <div className="mt-2 flex items-center gap-2">
+                {costHistory.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleUndoCost}
+                    className="inline-flex items-center gap-1 rounded-full bg-[#FFFDF5] px-3 py-1 text-xs font-bold text-[#7A2E4A] ring-1 ring-[#EFE1D6] hover:ring-[#D76B7F] active:scale-95"
+                  >
+                    <Undo2 className="h-3.5 w-3.5" />
+                    <span>{isMy ? 'နောက်ပြန်' : 'Undo'}</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={handleClearCost}
+                  className="rounded-full bg-[#FFFDF5] px-3 py-1 text-xs font-semibold text-[#7B5B67] ring-1 ring-[#EFE1D6] hover:text-[#7A2E4A] active:scale-95"
+                >
+                  {isMy ? '0 ပြန်ချ' : 'Clear'}
+                </button>
+              </div>
+            )}
           </div>
 
-          {/* 4 One-Tap Preset Amounts (Sets directly — zero confusing math) */}
-          <div className="mt-3.5 grid grid-cols-4 gap-2">
-            {COST_PRESETS.map((amt) => {
-              const active = !zeroCash && batchCost === amt;
-              return (
-                <button
-                  key={amt}
-                  type="button"
-                  onClick={() => {
-                    setZeroCash(false);
-                    setBatchCost(amt);
-                  }}
-                  className={`rounded-xl py-2.5 text-xs font-bold transition active:scale-95 ${
-                    active
-                      ? 'bg-[#7A2E4A] text-white shadow-sm'
-                      : 'border border-[#EFE1D6] bg-[#FFFDF5] text-[#521A2F] hover:border-[#D76B7F]'
-                  }`}
-                >
-                  {amt.toLocaleString()}
-                </button>
-              );
-            })}
+          {/* 4 Real Myanmar Banknotes (Add cleanly from 0 — handles 5,000 or 35,000 in 1–4 taps) */}
+          <div className="mt-4 grid grid-cols-4 gap-2">
+            {BANKNOTES.map((amt) => (
+              <button
+                key={amt}
+                type="button"
+                onClick={() => handleAddBanknote(amt)}
+                className="rounded-xl border border-[#D76B7F]/40 bg-[#FFF7E6] py-3 text-xs font-bold text-[#7A2E4A] shadow-sm transition hover:border-[#D76B7F] hover:bg-[#D76B7F] hover:text-white active:scale-95"
+              >
+                +{amt.toLocaleString()}
+              </button>
+            ))}
           </div>
 
           {/* Clear 1-Tap Zero-Cash Home-Grown Option */}
@@ -604,9 +610,8 @@ export default function CreateFlow({
               setZeroCash((z) => {
                 const next = !z;
                 if (next) {
+                  setCostHistory([]);
                   setBatchCost(0);
-                } else if (batchCost === 0) {
-                  setBatchCost(10000);
                 }
                 return next;
               });
