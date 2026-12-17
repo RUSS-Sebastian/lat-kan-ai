@@ -14,7 +14,6 @@ import {
   ShieldAlert,
   ShieldCheck,
   Sparkles,
-  Undo2,
   X,
 } from 'lucide-react';
 import {
@@ -466,21 +465,25 @@ export default function CreateFlow({
       const digits = normalized.replace(/[^0-9]/g, '');
       const num = digits ? Math.min(500000, parseInt(digits, 10)) : 0;
       setZeroCash(false);
-      setCostHistory((prev) => [...prev.slice(-19), batchCost]);
+      setCostHistory([]);
       setBatchCost(num);
     };
 
     const handleAddBanknote = (amt) => {
       setZeroCash(false);
-      setCostHistory((prev) => [...prev.slice(-19), batchCost]);
-      setBatchCost((c) => Math.min(500000, c + amt));
+      const nextVal = Math.min(500000, batchCost + amt);
+      const actualAdded = nextVal - batchCost;
+      if (actualAdded > 0) {
+        setCostHistory((prev) => [...prev.slice(-19), { prev: batchCost, added: actualAdded }]);
+        setBatchCost(nextVal);
+      }
     };
 
     const handleUndoCost = () => {
       setCostHistory((prev) => {
         if (prev.length === 0) return prev;
         const last = prev[prev.length - 1];
-        setBatchCost(last);
+        setBatchCost(last.prev);
         return prev.slice(0, -1);
       });
     };
@@ -489,6 +492,8 @@ export default function CreateFlow({
       setCostHistory([]);
       setBatchCost(0);
     };
+
+    const lastAddedNote = costHistory.length > 0 ? costHistory[costHistory.length - 1].added : 0;
 
     return (
       <section className="animate-fade-up pt-1">
@@ -565,17 +570,18 @@ export default function CreateFlow({
               </span>
             )}
 
-            {/* Undo & Clear only appear once an amount is entered */}
+            {/* Concrete market-language Undo & Erase All only appear once an amount is entered */}
             {!zeroCash && batchCost > 0 && (
               <div className="mt-2 flex items-center gap-2">
-                {costHistory.length > 0 && (
+                {lastAddedNote > 0 && (
                   <button
                     type="button"
                     onClick={handleUndoCost}
-                    className="inline-flex items-center gap-1 rounded-full bg-[#FFFDF5] px-3 py-1 text-xs font-bold text-[#7A2E4A] ring-1 ring-[#EFE1D6] hover:ring-[#D76B7F] active:scale-95"
+                    className="rounded-full bg-[#FFFDF5] px-3 py-1 text-xs font-bold text-[#7A2E4A] ring-1 ring-[#EFE1D6] hover:ring-[#D76B7F] active:scale-95"
                   >
-                    <Undo2 className="h-3.5 w-3.5" />
-                    <span>{isMy ? 'နောက်ပြန်' : 'Undo'}</span>
+                    {isMy
+                      ? `−${lastAddedNote.toLocaleString()} ပြန်နုတ်`
+                      : `−${lastAddedNote.toLocaleString()} back`}
                   </button>
                 )}
                 <button
@@ -583,7 +589,7 @@ export default function CreateFlow({
                   onClick={handleClearCost}
                   className="rounded-full bg-[#FFFDF5] px-3 py-1 text-xs font-semibold text-[#7B5B67] ring-1 ring-[#EFE1D6] hover:text-[#7A2E4A] active:scale-95"
                 >
-                  {isMy ? '0 ပြန်ချ' : 'Clear'}
+                  {isMy ? 'အကုန်ဖျက်' : 'Erase all'}
                 </button>
               </div>
             )}
