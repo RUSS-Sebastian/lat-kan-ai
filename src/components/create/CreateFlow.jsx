@@ -531,7 +531,7 @@ export default function CreateFlow({
         </div>
 
         <h1 className="text-[22px] font-bold leading-snug tracking-tight text-[#521A2F]">
-          {isMy ? 'အရင်း ဘယ်လောက်ကုန်လဲ?' : 'How much did this batch cost?'}
+          {isMy ? 'တစ်သုတ်လုံး အရင်း ဘယ်လောက်ကုန်လဲ?' : 'Total cost for this whole batch?'}
         </h1>
         <p className="mt-1 text-[12.5px] leading-relaxed text-[#7B5B67]">
           {isMy ? 'ထည့်တွက်ဖို့ — ' : 'Include: '}
@@ -637,57 +637,66 @@ export default function CreateFlow({
           </button>
         </div>
 
-        {/* Card 2: Pack Count + Instant Per-Pack Result (or Zero-Cash Note) */}
+        {/* Card 2: Sellable Yield from That Batch + Clear Per-Item Break-Even Cost */}
         {!zeroCash ? (
           <div className="editorial-card mt-3 rounded-3xl p-4">
-            <div className="flex items-center justify-between gap-2">
-              <div className="min-w-0">
-                <span className="block text-[14px] font-bold text-[#3B1A26]">
-                  {isMy ? 'ဘယ်နှထုပ် / ဘယ်နှခု ရလဲ?' : 'How many packs/pieces?'}
+            <span className="block text-[14px] font-bold leading-snug text-[#3B1A26]">
+              {isMy
+                ? 'အဲဒီအရင်းနဲ့ ရောင်းဖို့ ဘယ်နှထုပ် / ဘယ်နှခု ထွက်လဲ?'
+                : 'How many sellable packs/pieces does this batch make?'}
+            </span>
+            {selectedProduct?.unitGuideMy && (
+              <span className="mt-0.5 block text-[12px] leading-relaxed text-[#7B5B67]">
+                {isMy
+                  ? `၁ ထုပ်/ခု အရွယ် — ${selectedProduct.unitGuideMy}`
+                  : `Size per pack/piece: ${selectedProduct.unitGuideEn}`}
+              </span>
+            )}
+
+            <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl bg-[#FFFDF5] px-3 py-2 ring-1 ring-[#EFE1D6]">
+              <button
+                type="button"
+                aria-label={isMy ? 'လျှော့မယ်' : 'Decrease'}
+                onClick={() => setBatchCount((c) => Math.max(1, c - 1))}
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-[#7A2E4A] ring-1 ring-[#EFE1D6] hover:ring-[#D76B7F] active:scale-95"
+              >
+                <Minus className="h-4 w-4" />
+              </button>
+              <div className="text-center">
+                <span className="text-xl font-extrabold text-[#3B1A26]">{batchCount}</span>
+                <span className="ml-1.5 text-xs font-bold text-[#7B5B67]">
+                  {isMy ? 'ထုပ် / ခု' : 'packs / pcs'}
                 </span>
-                {selectedProduct?.unitGuideMy && (
-                  <span className="block truncate text-[11.5px] text-[#7B5B67]">
-                    {isMy ? selectedProduct.unitGuideMy : selectedProduct.unitGuideEn}
-                  </span>
-                )}
               </div>
-              <div className="flex shrink-0 items-center gap-2">
-                <button
-                  type="button"
-                  aria-label={isMy ? 'လျှော့မယ်' : 'Decrease'}
-                  onClick={() => setBatchCount((c) => Math.max(1, c - 1))}
-                  className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#FFFDF5] text-[#7A2E4A] ring-1 ring-[#EFE1D6] hover:ring-[#D76B7F] active:scale-95"
-                >
-                  <Minus className="h-4 w-4" />
-                </button>
-                <span className="w-8 text-center text-lg font-extrabold text-[#3B1A26]">
-                  {batchCount}
-                </span>
-                <button
-                  type="button"
-                  aria-label={isMy ? 'တိုးမယ်' : 'Increase'}
-                  onClick={() => setBatchCount((c) => Math.min(50, c + 1))}
-                  className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#FFFDF5] text-[#7A2E4A] ring-1 ring-[#EFE1D6] hover:ring-[#D76B7F] active:scale-95"
-                >
-                  <Plus className="h-4 w-4" />
-                </button>
-              </div>
+              <button
+                type="button"
+                aria-label={isMy ? 'တိုးမယ်' : 'Increase'}
+                onClick={() => setBatchCount((c) => Math.min(50, c + 1))}
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-[#7A2E4A] ring-1 ring-[#EFE1D6] hover:ring-[#D76B7F] active:scale-95"
+              >
+                <Plus className="h-4 w-4" />
+              </button>
             </div>
 
             {batchCost > 0 ? (
-              <div className="mt-3 flex items-center justify-between rounded-2xl bg-[#FFF7E6] px-3.5 py-2.5 ring-1 ring-[#E7B14A]/45">
-                <span className="text-xs font-semibold text-[#7B5B67]">
-                  {isMy ? '၁ ခု အရင်း' : 'Cost for 1 item'}
-                </span>
-                <span className="text-sm font-extrabold text-[#7A2E4A]">
+              <div className="mt-3 flex items-center justify-between gap-2 rounded-2xl bg-[#FFF7E6] px-3.5 py-2.5 ring-1 ring-[#E7B14A]/45">
+                <div className="min-w-0">
+                  <span className="block text-xs font-bold text-[#521A2F]">
+                    {isMy ? '၁ ထုပ် / ၁ ခု အရင်းကျငွေ' : 'Your cost to make 1 pack'}
+                  </span>
+                  <span className="block text-[11px] text-[#7B5B67]">
+                    {isMy ? 'ဒီထက် ပိုရောင်းမှ မြတ်မယ်' : 'Sell above this to make profit'}
+                  </span>
+                </div>
+                <span className="shrink-0 text-sm font-extrabold text-[#7A2E4A]">
                   {perUnitCost.toLocaleString()} {isMy ? 'ကျပ်' : 'MMK'}
                 </span>
               </div>
             ) : (
               <p className="mt-3 text-center text-xs font-medium text-[#7A2E4A]">
                 {isMy
-                  ? 'အပေါ်က အရင်းငွေ ရွေးပါ (သို့) "ငွေမကုန်ဘူး" နှိပ်ပါ'
-                  : 'Pick an amount above or tap "0 cash spent".'}
+                  ? 'အပေါ်က ငွေစက္ကူခလုတ်တွေ နှိပ်ပြီး တစ်သုတ်လုံးအရင်း ထည့်ပါ'
+                  : 'Tap the banknotes above to enter your batch cost.'}
               </p>
             )}
           </div>
