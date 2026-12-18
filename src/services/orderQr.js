@@ -82,7 +82,10 @@ export function buildOrderShareUrl({
   const price = Math.max(500, Math.round(Number(priceMmk) || 3000));
   const wCode = pickupIdToCode(pickupId, pickupWindowMy);
   const seller = (sellerName || '').trim().slice(0, 20);
-  const phone = (contactPhone || '').replace(/[^\d+]/g, '').slice(0, 15);
+  const phoneAscii = (contactPhone || '').replace(/[၀-၉]/g, (d) =>
+    String(d.charCodeAt(0) - 0x1040)
+  );
+  const phone = phoneAscii.replace(/[^\d+]/g, '').slice(0, 15);
   const base =
     typeof window !== 'undefined'
       ? `${window.location.origin}${window.location.pathname}`
