@@ -1,9 +1,15 @@
 /**
- * Client-Side HTML5 Canvas Selling Picture PNG Generator.
+ * Client-Side HTML5 Canvas Selling Picture PNG Generator — Design #2: Full-Bleed Story Horizon.
  *
- * Renders a dignified 1080x1350 (4:5 mobile Facebook/Viber friendly) product
- * selling card in the locked Burmese Plum palette using the EXIF-stripped photo
- * and an embedded scannable Stateless Order QR — 100% offline-safe.
+ * Renders a 1080x1350 (4:5 mobile Facebook/Viber-optimized) boutique selling card
+ * using the locked Lat-Kan AI Burmese brand palette:
+ *  - Edge-to-edge EXIF-stripped product photo across the top 64%
+ *  - Frosted ivory seller pill (top-left) + Rose Blush price badge (top-right)
+ *  - Sweeping curved ivory paper horizon trimmed with a thin Sunflower Gold line
+ *  - Crisp Deep Plum Burmese/English typography + pickup pill (bottom-left)
+ *  - Large, razor-sharp pure black-on-white Order QR card (bottom-right)
+ *
+ * 100% offline-safe — runs entirely in the user's browser with zero uploads.
  */
 
 function loadImage(src) {
@@ -27,25 +33,79 @@ function drawRoundedRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
+function fitSingleLine(ctx, text, maxWidth) {
+  const clean = String(text || '').trim();
+  if (!clean) return '';
+  if (ctx.measureText(clean).width <= maxWidth) return clean;
+  const units =
+    typeof Intl !== 'undefined' && Intl.Segmenter
+      ? Array.from(new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(clean), (s) => s.segment)
+      : Array.from(clean);
+  let out = '';
+  for (const unit of units) {
+    if (ctx.measureText(`${out}${unit}…`).width > maxWidth) break;
+    out += unit;
+  }
+  return out ? `${out}…` : clean;
+}
+
 function wrapText(ctx, text, maxWidth, maxLines = 2) {
-  const words = String(text || '').split(/\s+/);
+  const clean = String(text || '').trim();
+  if (!clean) return [''];
+  if (ctx.measureText(clean).width <= maxWidth) return [clean];
+
+  const words = clean.split(/\s+/);
+  // If Burmese/custom text has multiple words, wrap by word first
+  if (words.length > 1) {
+    const lines = [];
+    let current = '';
+
+    for (let i = 0; i < words.length; i += 1) {
+      const word = words[i];
+      const candidate = current ? `${current} ${word}` : word;
+      if (ctx.measureText(candidate).width <= maxWidth) {
+        current = candidate;
+      } else if (!current) {
+        lines.push(fitSingleLine(ctx, word, maxWidth));
+        if (lines.length === maxLines) return lines;
+      } else {
+        lines.push(current);
+        current = word;
+        if (lines.length === maxLines - 1) {
+          const rest = words.slice(i).join(' ');
+          lines.push(fitSingleLine(ctx, rest, maxWidth));
+          return lines;
+        }
+      }
+    }
+    if (current && lines.length < maxLines) {
+      lines.push(fitSingleLine(ctx, current, maxWidth));
+    }
+    return lines.length > 0 ? lines : [fitSingleLine(ctx, clean, maxWidth)];
+  }
+
+  // Single space-free Burmese token: split safely on grapheme clusters
+  const units =
+    typeof Intl !== 'undefined' && Intl.Segmenter
+      ? Array.from(new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(clean), (s) => s.segment)
+      : Array.from(clean);
   const lines = [];
   let current = '';
-
-  for (const word of words) {
-    const candidate = current ? `${current} ${word}` : word;
+  for (let i = 0; i < units.length; i += 1) {
+    const candidate = current + units[i];
     if (ctx.measureText(candidate).width <= maxWidth) {
       current = candidate;
     } else {
-      if (current) lines.push(current);
-      current = word;
-      if (lines.length === maxLines - 1) break;
+      lines.push(current);
+      if (lines.length === maxLines - 1) {
+        lines.push(fitSingleLine(ctx, units.slice(i).join(''), maxWidth));
+        return lines;
+      }
+      current = units[i];
     }
   }
-  if (current && lines.length < maxLines) {
-    lines.push(current);
-  }
-  return lines.length > 0 ? lines : [String(text || '')];
+  if (current && lines.length < maxLines) lines.push(current);
+  return lines.length > 0 ? lines : [fitSingleLine(ctx, clean, maxWidth)];
 }
 
 export async function renderSellingPosterPng({
@@ -64,6 +124,14 @@ export async function renderSellingPosterPng({
   const W = 1080;
   const H = 1350;
 
+  if (typeof document !== 'undefined' && document.fonts?.ready) {
+    try {
+      await document.fonts.ready;
+    } catch {
+      // Ignore font readiness errors offline
+    }
+  }
+
   const canvas = document.createElement('canvas');
   canvas.width = W;
   canvas.height = H;
@@ -71,187 +139,149 @@ export async function renderSellingPosterPng({
 
   const fontStack = '"Noto Sans Myanmar", "Padauk", system-ui, -apple-system, sans-serif';
 
-  // 1. Blush Cream background (#FFFDF5)
+  // 1. Warm Ivory Paper Canvas (#FFFDF5)
   ctx.fillStyle = '#FFFDF5';
   ctx.fillRect(0, 0, W, H);
 
-  // Subtle top gold/plum ribbon
-  const topGrad = ctx.createLinearGradient(0, 0, W, 0);
-  topGrad.addColorStop(0, '#7A2E4A');
-  topGrad.addColorStop(0.5, '#D76B7F');
-  topGrad.addColorStop(1, '#7A2E4A');
-  ctx.fillStyle = topGrad;
-  ctx.fillRect(0, 0, W, 14);
+  // Curved horizon geometry: gentle downward smile so the dish sits center-stage
+  const edgeY = 804;
+  const curveCtrlY = 900; // Actual curve nadir at center x=540 is ~852px
+  const goldOffset = 14;
 
-  // 2. Outer dignified card container
+  // 2. Full-Bleed Top Product Photo clipped cleanly to the curved horizon
   ctx.save();
-  drawRoundedRect(ctx, 44, 46, W - 88, H - 92, 42);
-  ctx.fillStyle = '#FFFFFF';
-  ctx.shadowColor = 'rgba(122, 46, 74, 0.12)';
-  ctx.shadowBlur = 32;
-  ctx.shadowOffsetY = 12;
-  ctx.fill();
-  ctx.restore();
-
-  ctx.strokeStyle = '#F3D6DD';
-  ctx.lineWidth = 3;
-  drawRoundedRect(ctx, 44, 46, W - 88, H - 92, 42);
-  ctx.stroke();
-
-  // 3. Royal Burmese Plum Header Band
-  ctx.save();
-  drawRoundedRect(ctx, 44, 46, W - 88, 128, 42);
-  ctx.clip();
-  const hdrGrad = ctx.createLinearGradient(44, 46, W - 44, 174);
-  hdrGrad.addColorStop(0, '#7A2E4A');
-  hdrGrad.addColorStop(1, '#61223A');
-  ctx.fillStyle = hdrGrad;
-  ctx.fillRect(44, 46, W - 88, 128);
-  ctx.restore();
-
-  // Square off bottom edge of header band cleanly
-  ctx.fillStyle = '#571533';
-  ctx.fillRect(44, 140, W - 88, 34);
-
-  ctx.fillStyle = '#FFFDF5';
-  ctx.font = `700 34px ${fontStack}`;
-  ctx.textAlign = 'left';
-  ctx.fillText(
-    sellerName.trim()
-      ? sellerName.trim()
-      : isMy
-        ? 'အိမ်လုပ် ရွာထွက်လက်ရာ'
-        : 'Fresh Homemade Local Goods',
-    86,
-    118
-  );
-
-  ctx.fillStyle = '#E7B14A';
-  ctx.font = `600 24px ${fontStack}`;
-  ctx.textAlign = 'right';
-  ctx.fillText(isMy ? 'လက်ကမ်း AI' : 'Lat-Kan AI', W - 86, 118);
-
-  // 4. Clean EXIF-Stripped Product Photo (cover-cropped into rounded frame)
-  const photoX = 86;
-  const photoY = 208;
-  const photoW = W - 172;
-  const photoH = 620;
-
-  ctx.save();
-  drawRoundedRect(ctx, photoX, photoY, photoW, photoH, 32);
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(W, 0);
+  ctx.lineTo(W, edgeY);
+  ctx.quadraticCurveTo(W / 2, curveCtrlY, 0, edgeY);
+  ctx.closePath();
   ctx.clip();
 
+  const photoAreaH = curveCtrlY;
   if (photoDataUrl) {
     try {
       const photoImg = await loadImage(photoDataUrl);
-      const scale = Math.max(photoW / photoImg.width, photoH / photoImg.height);
+      const scale = Math.max(W / photoImg.width, photoAreaH / photoImg.height);
       const drawW = photoImg.width * scale;
       const drawH = photoImg.height * scale;
-      const dx = photoX + (photoW - drawW) / 2;
-      const dy = photoY + (photoH - drawH) / 2;
+      const dx = (W - drawW) / 2;
+      const dy = (photoAreaH - drawH) / 2;
       ctx.drawImage(photoImg, dx, dy, drawW, drawH);
     } catch {
-      ctx.fillStyle = '#FFFDF5';
-      ctx.fillRect(photoX, photoY, photoW, photoH);
+      const fallbackGrad = ctx.createLinearGradient(0, 0, W, photoAreaH);
+      fallbackGrad.addColorStop(0, '#F3D6DD');
+      fallbackGrad.addColorStop(1, '#FFF3DF');
+      ctx.fillStyle = fallbackGrad;
+      ctx.fillRect(0, 0, W, photoAreaH);
     }
   } else {
-    ctx.fillStyle = '#FFFDF5';
-    ctx.fillRect(photoX, photoY, photoW, photoH);
+    const fallbackGrad = ctx.createLinearGradient(0, 0, W, photoAreaH);
+    fallbackGrad.addColorStop(0, '#F3D6DD');
+    fallbackGrad.addColorStop(1, '#FFF3DF');
+    ctx.fillStyle = fallbackGrad;
+    ctx.fillRect(0, 0, W, photoAreaH);
   }
+
+  // Subtle top vignette so floating pills stay high-contrast on bright photos
+  const topVignette = ctx.createLinearGradient(0, 0, 0, 200);
+  topVignette.addColorStop(0, 'rgba(59, 26, 38, 0.28)');
+  topVignette.addColorStop(1, 'rgba(59, 26, 38, 0)');
+  ctx.fillStyle = topVignette;
+  ctx.fillRect(0, 0, W, 200);
   ctx.restore();
 
-  // Photo border
-  ctx.strokeStyle = '#F3D6DD';
-  ctx.lineWidth = 3;
-  drawRoundedRect(ctx, photoX, photoY, photoW, photoH, 32);
+  // 3. Delicate Sunflower Gold Curved Accent Line beneath the ivory lip
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(0, edgeY + goldOffset);
+  ctx.quadraticCurveTo(W / 2, curveCtrlY + goldOffset, W, edgeY + goldOffset);
+  ctx.strokeStyle = '#E7B14A';
+  ctx.lineWidth = 4;
   ctx.stroke();
+  ctx.restore();
 
-  // Floating Sunlit Golden Amber Price Pill over bottom-left of photo
+  // 4. Top-Right Bold Rose Blush Price Badge (measured first to prevent overlap)
   const priceText = `${Number(priceMmk || 3000).toLocaleString()} ${isMy ? 'ကျပ်' : 'MMK'}`;
-  ctx.font = `800 44px ${fontStack}`;
-  const priceMetrics = ctx.measureText(priceText);
-  const pillW = Math.min(photoW - 48, priceMetrics.width + 76);
-  const pillH = 84;
-  const pillX = photoX + 26;
-  const pillY = photoY + photoH - pillH - 24;
+  ctx.font = `800 38px ${fontStack}`;
+  const priceTextW = ctx.measureText(priceText).width;
+  const pricePillH = 74;
+  const pricePillW = Math.min(430, Math.max(210, priceTextW + 68));
+  const pricePillX = W - 44 - pricePillW;
+  const pricePillY = 44;
 
   ctx.save();
-  drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 24);
-  ctx.fillStyle = '#D76B7F';
+  drawRoundedRect(ctx, pricePillX, pricePillY, pricePillW, pricePillH, pricePillH / 2);
+  const priceGrad = ctx.createLinearGradient(pricePillX, pricePillY, pricePillX, pricePillY + pricePillH);
+  priceGrad.addColorStop(0, '#DE7488');
+  priceGrad.addColorStop(1, '#CF5E74');
+  ctx.fillStyle = priceGrad;
   ctx.shadowColor = 'rgba(59, 26, 38, 0.28)';
-  ctx.shadowBlur = 18;
+  ctx.shadowBlur = 20;
   ctx.shadowOffsetY = 6;
   ctx.fill();
   ctx.restore();
 
   ctx.fillStyle = '#FFFFFF';
-  ctx.textAlign = 'left';
-  ctx.fillText(priceText, pillX + 36, pillY + 57);
-
-  // 5. Bottom Details Left Column + Large Sharp Scannable Order QR Right Column
-  const detailsTop = 876;
-  const leftMaxW = 530;
-
-  ctx.fillStyle = '#3B1A26';
-  ctx.font = `800 42px ${fontStack}`;
-  ctx.textAlign = 'left';
-  const titleLines = wrapText(ctx, productName, leftMaxW, 2);
-  titleLines.forEach((line, idx) => {
-    ctx.fillText(line, 86, detailsTop + idx * 54);
-  });
-
-  const afterTitleY = detailsTop + titleLines.length * 54 + 16;
-
-  // Portion / Unit Guide
-  if (unitGuide) {
-    ctx.fillStyle = '#6F4E5A';
-    ctx.font = `600 26px ${fontStack}`;
-    ctx.fillText(unitGuide, 86, afterTitleY);
-  }
-
-  // Care-Time Pickup Window Pill
-  const pickupY = afterTitleY + 38;
-  const pickupLabel = `${isMy ? 'ယူနိုင်ချိန်' : 'Pickup'} • ${pickupWindow}`;
-  ctx.font = `700 24px ${fontStack}`;
-  const pickupW = Math.min(leftMaxW, ctx.measureText(pickupLabel).width + 44);
-
-  drawRoundedRect(ctx, 86, pickupY, pickupW, 54, 18);
-  ctx.fillStyle = '#FFFDF5';
-  ctx.fill();
-  ctx.strokeStyle = '#E7B14A';
-  ctx.lineWidth = 2;
-  ctx.stroke();
-
-  ctx.fillStyle = '#7A2E4A';
-  ctx.fillText(pickupLabel, 108, pickupY + 35);
-
-  // Optional Public Phone (OFF by default for safety)
-  if (showPhonePublicly && contactPhone.trim()) {
-    ctx.fillStyle = '#3B1A26';
-    ctx.font = `700 25px ${fontStack}`;
-    ctx.fillText(`Tel: ${contactPhone.trim()}`, 86, pickupY + 98);
-  }
-
-  // Subtle Privacy-Checked Footer Mark
-  ctx.fillStyle = '#7B5B67';
-  ctx.font = `500 22px ${fontStack}`;
+  ctx.font = `800 38px ${fontStack}`;
+  ctx.textAlign = 'center';
   ctx.fillText(
-    isMy ? 'နေရပ်တည်နေရာ စစ်ဆေးဖျက်ပြီး' : 'Location metadata stripped (0 bytes EXIF)',
-    86,
-    H - 88
+    fitSingleLine(ctx, priceText, pricePillW - 40),
+    pricePillX + pricePillW / 2,
+    pricePillY + 50
   );
 
-  // 6. Large, High-Contrast Pure Black-on-White Scannable Order QR (Bottom-Right)
-  const qrBoxW = 356;
-  const qrBoxH = 408;
-  const qrBoxX = W - 82 - qrBoxW;
-  const qrBoxY = 852;
+  // 5. Top-Left Frosted Ivory Seller Pill
+  const rawSellerBadge = sellerName.trim()
+    ? `${sellerName.trim()} • ${isMy ? 'အိမ်လုပ်' : 'Handmade'}`
+    : isMy
+      ? 'အိမ်လုပ် ရွာထွက်လက်ရာ'
+      : 'Fresh Homemade';
+  const maxSellerPillW = Math.max(240, pricePillX - 44 - 24);
+  ctx.font = `700 27px ${fontStack}`;
+  const sellerLabel = fitSingleLine(ctx, rawSellerBadge, maxSellerPillW - 56);
+  const sellerPillW = Math.min(maxSellerPillW, ctx.measureText(sellerLabel).width + 58);
+  const sellerPillH = 68;
+  const sellerPillX = 44;
+  const sellerPillY = 47;
 
-  drawRoundedRect(ctx, qrBoxX, qrBoxY, qrBoxW, qrBoxH, 26);
-  ctx.fillStyle = '#FFFFFF';
+  ctx.save();
+  drawRoundedRect(ctx, sellerPillX, sellerPillY, sellerPillW, sellerPillH, sellerPillH / 2);
+  ctx.fillStyle = 'rgba(255, 253, 245, 0.90)';
+  ctx.shadowColor = 'rgba(59, 26, 38, 0.18)';
+  ctx.shadowBlur = 16;
+  ctx.shadowOffsetY = 4;
   ctx.fill();
-  ctx.strokeStyle = '#7A2E4A';
+  ctx.restore();
+
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+  ctx.lineWidth = 2.5;
+  drawRoundedRect(ctx, sellerPillX, sellerPillY, sellerPillW, sellerPillH, sellerPillH / 2);
+  ctx.stroke();
+
+  ctx.fillStyle = '#521A2F';
+  ctx.font = `700 27px ${fontStack}`;
+  ctx.textAlign = 'left';
+  ctx.fillText(sellerLabel, sellerPillX + 29, sellerPillY + 44);
+
+  // 6. Bottom-Right High-Contrast Pure Black-on-White Scannable Order QR Card
+  const qrCardW = 352;
+  const qrCardH = 404;
+  const qrCardX = W - 60 - qrCardW;
+  const qrCardY = 902;
+
+  ctx.save();
+  drawRoundedRect(ctx, qrCardX, qrCardY, qrCardW, qrCardH, 28);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.shadowColor = 'rgba(82, 26, 47, 0.08)';
+  ctx.shadowBlur = 22;
+  ctx.shadowOffsetY = 8;
+  ctx.fill();
+  ctx.restore();
+
+  ctx.strokeStyle = '#521A2F';
   ctx.lineWidth = 3;
+  drawRoundedRect(ctx, qrCardX, qrCardY, qrCardW, qrCardH, 28);
   ctx.stroke();
 
   if (qrDataUrl) {
@@ -260,20 +290,81 @@ export async function renderSellingPosterPng({
       // Disable image smoothing so QR modules stay razor-sharp with zero blur
       ctx.save();
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(qrImg, qrBoxX + 14, qrBoxY + 14, qrBoxW - 28, qrBoxW - 28);
+      ctx.drawImage(qrImg, qrCardX + 16, qrCardY + 14, qrCardW - 32, qrCardW - 32);
       ctx.restore();
     } catch {
       // Skip if QR fails
     }
   }
 
-  ctx.fillStyle = '#7A2E4A';
+  ctx.fillStyle = '#521A2F';
   ctx.font = `700 23px ${fontStack}`;
   ctx.textAlign = 'center';
   ctx.fillText(
-    isMy ? 'စကင်ဖတ်ပြီး အမြန်မှာမယ်' : 'Scan to Quick-Order',
-    qrBoxX + qrBoxW / 2,
-    qrBoxY + qrBoxW + 24
+    isMy ? 'စကင်ဖတ်ပြီး အမြန်မှာမယ်' : 'Scan to Order',
+    qrCardX + qrCardW / 2,
+    qrCardY + qrCardW + 24
+  );
+
+  // 7. Bottom-Left Editorial Details Column
+  const leftX = 62;
+  const leftMaxW = qrCardX - leftX - 42; // Safe breathing room before QR card
+
+  // Bold Deep Plum Product Title (1–2 lines)
+  ctx.fillStyle = '#521A2F';
+  ctx.font = `800 46px ${fontStack}`;
+  ctx.textAlign = 'left';
+  const titleLines = wrapText(ctx, productName, leftMaxW, 2);
+  const titleStartY = 966;
+  const titleLineH = 62;
+  titleLines.forEach((line, idx) => {
+    ctx.fillText(line, leftX, titleStartY + idx * titleLineH);
+  });
+
+  let cursorY = titleStartY + (titleLines.length - 1) * titleLineH + 48;
+
+  // Portion / Unit Guide
+  if (unitGuide) {
+    ctx.fillStyle = '#7B5B67';
+    ctx.font = `600 27px ${fontStack}`;
+    ctx.fillText(fitSingleLine(ctx, unitGuide, leftMaxW), leftX, cursorY);
+    cursorY += 34;
+  } else {
+    cursorY += 10;
+  }
+
+  // Warm Cream Pickup / Handover Pill
+  const cleanPickup =
+    pickupWindow || (isMy ? 'ချိန်းပြီး ယူလို့ရတယ်' : 'Arrange when ordering');
+  ctx.font = `700 25px ${fontStack}`;
+  const fittedPickup = fitSingleLine(ctx, cleanPickup, leftMaxW - 48);
+  const pickupPillW = Math.min(leftMaxW, ctx.measureText(fittedPickup).width + 52);
+  const pickupPillH = 58;
+
+  drawRoundedRect(ctx, leftX, cursorY, pickupPillW, pickupPillH, pickupPillH / 2);
+  ctx.fillStyle = '#FBF0DA';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(231, 177, 74, 0.55)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.fillStyle = '#521A2F';
+  ctx.fillText(fittedPickup, leftX + 26, cursorY + 38);
+
+  // Optional Public Phone (OFF by default for safety)
+  if (showPhonePublicly && contactPhone.trim()) {
+    ctx.fillStyle = '#521A2F';
+    ctx.font = `700 24px ${fontStack}`;
+    ctx.fillText(`Tel: ${contactPhone.trim()}`, leftX, cursorY + 96);
+  }
+
+  // Quiet Brand + Privacy-Safe Micro-Footer (aligned with QR card bottom)
+  ctx.fillStyle = '#9A7A86';
+  ctx.font = `600 21px ${fontStack}`;
+  ctx.fillText(
+    isMy ? 'လက်ကမ်း AI • အိမ်တည်နေရာ ဖျက်ပြီး' : 'Lat-Kan AI • Location metadata stripped',
+    leftX,
+    qrCardY + qrCardH - 10
   );
 
   return canvas.toDataURL('image/png');
