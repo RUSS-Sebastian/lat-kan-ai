@@ -17,10 +17,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import {
-  createSyntheticGpsDemoPhoto,
-  stripPhotoMetadata,
-} from '../../services/exifPrivacy.js';
+import { stripPhotoMetadata } from '../../services/exifPrivacy.js';
 import {
   buildOrderShareUrl,
   generateOrderQrDataUrl,
@@ -231,20 +228,6 @@ export default function CreateFlow({
           ? 'ဓာတ်ပုံဖတ်မရပါ — အခြား JPG / PNG / HEIC ဓာတ်ပုံ ရွေးကြည့်ပါ'
           : 'Could not read that photo. Please try another JPG, PNG, or HEIC photo.'
       );
-    } finally {
-      setPhotoLoading(false);
-    }
-  };
-
-  const handleUseDemoPhoto = async () => {
-    setPhotoError('');
-    setPhotoLoading(true);
-    try {
-      const demoBlob = await createSyntheticGpsDemoPhoto(selectedProduct?.image);
-      const processed = await stripPhotoMetadata(demoBlob);
-      setPhotoResult({ ...processed, isDemo: true });
-    } catch {
-      setPhotoError(isMy ? 'နမူနာဓာတ်ပုံ ဖွင့်မရပါ' : 'Could not prepare demo photo.');
     } finally {
       setPhotoLoading(false);
     }
@@ -1046,30 +1029,6 @@ export default function CreateFlow({
               <span className="text-xs text-[#7B5B67]">
                 {isMy ? 'ဖုန်းထဲမှာပဲ စစ်ဆေးဖျက်ပေးမည်' : 'Processed 100% on your device'}
               </span>
-            </button>
-
-            {/* 1-Tap Synthetic GPS Demo Photo Button (for live judging & instant trying) */}
-            <button
-              type="button"
-              onClick={handleUseDemoPhoto}
-              className="flex w-full items-center justify-between gap-3 rounded-2xl border border-[#D76B7F]/50 bg-[#FFF7E6] px-4 py-3.5 text-left shadow-sm transition hover:border-[#D76B7F]"
-            >
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
-                  <span className="text-sm font-bold text-[#521A2F]">
-                    {isMy ? 'စမ်းသပ်ဓာတ်ပုံနဲ့ ကြည့်မယ်' : 'Try sample photo with GPS'}
-                  </span>
-                  <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-[#D76B7F] ring-1 ring-[#D76B7F]/40">
-                    {isMy ? 'နမူနာ' : 'Demo'}
-                  </span>
-                </div>
-                <span className="mt-0.5 block text-xs text-[#7B5B67]">
-                  {isMy
-                    ? 'အိမ်တည်နေရာ ဖျက်ပြပုံကို ၁ ချက်နှိပ်ပြီး စမ်းကြည့်နိုင်'
-                    : 'Watch real binary GPS EXIF stripped to 0 bytes'}
-                </span>
-              </div>
-              <ChevronRight className="h-4 w-4 shrink-0 text-[#D76B7F]" />
             </button>
 
             <p className="pt-1 text-center text-[11px] text-[#7B5B67]">
