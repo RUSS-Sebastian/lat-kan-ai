@@ -22,7 +22,10 @@ import {
   buildOrderShareUrl,
   generateOrderQrDataUrl,
 } from '../../services/orderQr.js';
-import { renderSellingPosterPng } from '../../services/posterCanvas.js';
+import {
+  POSTER_TEMPLATES,
+  renderSellingPosterPng,
+} from '../../services/posterCanvas.js';
 import {
   buildOfflineSalesCaptions,
   fetchSalesCopy,
@@ -102,8 +105,10 @@ export default function CreateFlow({
   const [sellerName, setSellerName] = useState('');
   const [contactPhone, setContactPhone] = useState('');
 
-  // Ready Selling Picture + Order QR + 3 Editable Captions
+  // Ready Selling Picture + 5 Instant Templates + Order QR + 3 Editable Captions
   const [buildingPoster, setBuildingPoster] = useState(false);
+  const [posterTemplateId, setPosterTemplateId] = useState('horizon');
+  const [posterPayload, setPosterPayload] = useState(null);
   const [posterDataUrl, setPosterDataUrl] = useState('');
   const [orderUrl, setOrderUrl] = useState('');
   const [captions, setCaptions] = useState({ warm: '', short: '', bilingual: '' });
@@ -278,7 +283,7 @@ export default function CreateFlow({
       setOrderUrl(nextOrderUrl);
 
       const qrDataUrl = await generateOrderQrDataUrl(nextOrderUrl);
-      const posterPng = await renderSellingPosterPng({
+      const nextPayload = {
         photoDataUrl: photoResult?.cleanDataUrl || selectedProduct?.image || '',
         qrDataUrl,
         productName: activeName,
@@ -289,6 +294,12 @@ export default function CreateFlow({
         showPhonePublicly: false,
         contactPhone,
         lang,
+      };
+      setPosterPayload(nextPayload);
+
+      const posterPng = await renderSellingPosterPng({
+        ...nextPayload,
+        templateId: posterTemplateId,
       });
       setPosterDataUrl(posterPng);
 
@@ -325,11 +336,26 @@ export default function CreateFlow({
     }
   };
 
+  const handleSelectTemplate = async (nextId) => {
+    setPosterTemplateId(nextId);
+    setSavedPoster(false);
+    if (!posterPayload) return;
+    try {
+      const nextPng = await renderSellingPosterPng({
+        ...posterPayload,
+        templateId: nextId,
+      });
+      setPosterDataUrl(nextPng);
+    } catch {
+      // Keep existing preview on unexpected error
+    }
+  };
+
   const handleDownloadPoster = () => {
     if (!posterDataUrl) return;
     const link = document.createElement('a');
     link.href = posterDataUrl;
-    link.download = `lat-kan-${(selectedProduct?.id || 'product').slice(0, 24)}.png`;
+    link.download = `lat-kan-${(selectedProduct?.id || 'product').slice(0, 20)}-${posterTemplateId}.png`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -1382,6 +1408,47 @@ export default function CreateFlow({
                 alt={isMy ? 'ရောင်းဖို့ပုံ' : 'Generated Selling Picture'}
                 className="w-full rounded-2xl ring-1 ring-[#EFE1D6]"
               />
+
+              {/* Optional 1-Tap 5-Template Style Switcher (100% Offline Instant Re-Render) */}
+              <div className="mt-3">
+                <span className="mb-1.5 block text-[11.5px] font-semibold text-[#7B5B67]">
+                  {isMy ? 'ကတ်ပုံစံ ပြောင်းကြည့်မယ် (၅ မျိုး)' : 'Try another card style (5 designs)'}
+                </span>
+                <div className="grid grid-cols-5 gap-1.5">
+                  {POSTER_TEMPLATES.map((tpl) => {
+                    const active = posterTemplateId === tpl.id;
+                    return (
+                      <button
+                        key={tpl.id}
+                        type="button"
+                        onClick={() => handleSelectTemplate(tpl.id)}
+                        className={`flex flex-col items-center justify-center gap-1 rounded-2xl px-0.5 py-2 text-center transition active:scale-95 ${
+                          active
+                            ? 'bg-[#7A2E4A] text-white shadow-sm ring-1 ring-[#7A2E4A]'
+                            : 'bg-[#FFFDF5] text-[#521A2F] ring-1 ring-[#EFE1D6] hover:ring-[#D76B7F]'
+                        }`}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="flex h-4 w-6 overflow-hidden rounded-full ring-1 ring-black/10"
+                        >
+                          <span
+                            className="h-full w-1/2"
+                            style={{ backgroundColor: tpl.swatchPrimary }}
+                          />
+                          <span
+                            className="h-full w-1/2"
+                            style={{ backgroundColor: tpl.swatchSecondary }}
+                          />
+                        </span>
+                        <span className="w-full truncate text-[10px] font-bold leading-tight">
+                          {isMy ? tpl.labelMy : tpl.labelEn}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
 
               <button
                 type="button"
