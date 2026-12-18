@@ -207,8 +207,12 @@ export default function CreateFlow({
 
   const handleFileUpload = async (e) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
-    if (!file.type.startsWith('image/')) {
+    const isProbablyImage =
+      (file.type && file.type.startsWith('image/')) ||
+      /\.(jpe?g|png|webp|gif|bmp|avif|hei[cf])$/i.test(file.name || '');
+    if (!isProbablyImage) {
       setPhotoError(
         isMy ? 'ဓာတ်ပုံဖိုင် (JPG / PNG) ကိုသာ ရွေးပေးပါ' : 'Please choose a photo file (JPG/PNG).'
       );
@@ -220,10 +224,19 @@ export default function CreateFlow({
     try {
       const processed = await stripPhotoMetadata(file);
       setPhotoResult({ ...processed, isDemo: false });
-    } catch {
-      setPhotoError(
-        isMy ? 'ဓာတ်ပုံဖတ်မရပါ — အခြားဓာတ်ပုံ ရွေးကြည့်ပါ' : 'Could not read that photo. Please try another.'
-      );
+    } catch (err) {
+      console.warn('Photo processing failed:', err?.code || err?.message);
+      if (err?.code === 'HEIC_UNSUPPORTED') {
+        setPhotoError(
+          isMy
+            ? 'ဒီဖိုင်က iPhone/HEIC ပုံဖြစ်နေလို့ ဒီဘရောက်ဇာမှာ မဖွင့်နိုင်ပါ — JPG သို့မဟုတ် PNG ဓာတ်ပုံ ရွေးပေးပါ'
+            : 'HEIC photos are not supported by this browser — please pick a JPG or PNG photo.'
+        );
+      } else {
+        setPhotoError(
+          isMy ? 'ဓာတ်ပုံဖတ်မရပါ — အခြား JPG / PNG ဓာတ်ပုံ ရွေးကြည့်ပါ' : 'Could not read that photo. Please try another JPG or PNG.'
+        );
+      }
     } finally {
       setPhotoLoading(false);
     }

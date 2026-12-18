@@ -50,106 +50,122 @@ export function inspectJpegExif(arrayBuffer) {
     camera: '',
   };
 
-  if (!arrayBuffer || arrayBuffer.byteLength < 4) return result;
-  const view = new DataView(arrayBuffer);
+  try {
+    if (!arrayBuffer || arrayBuffer.byteLength < 4) return result;
+    const view = new DataView(arrayBuffer);
 
-  // JPEG Start Of Image (SOI) marker: 0xFFD8
-  if (view.getUint16(0, false) !== 0xffd8) {
-    return result;
-  }
-  result.isJpeg = true;
-
-  let offset = 2;
-  while (offset + 4 <= view.byteLength) {
-    if (view.getUint8(offset) !== 0xff) break;
-    const marker = view.getUint8(offset + 1);
-
-    // Stop at Start Of Scan (0xDA) or End Of Image (0xD9)
-    if (marker === 0xda || marker === 0xd9) break;
-    // Skip standalone markers without length
-    if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) {
-      offset += 2;
-      continue;
+    // JPEG Start Of Image (SOI) marker: 0xFFD8
+    if (view.getUint16(0, false) !== 0xffd8) {
+      return result;
     }
+    result.isJpeg = true;
 
-    const segmentLength = view.getUint16(offset + 2, false);
-    if (segmentLength < 2 || offset + 2 + segmentLength > view.byteLength) break;
+    let offset = 2;
+    while (offset + 4 <= view.byteLength) {
+      if (view.getUint8(offset) !== 0xff) break;
+      // Skip any 0xFF fill padding bytes common in real camera JPEGs
+      while (offset < view.byteLength && view.getUint8(offset) === 0xff) {
+        offset += 1;
+      }
+      if (offset >= view.byteLength) break;
+      const marker = view.getUint8(offset);
+      offset += 1;
 
-    // APP1 marker (0xE1) with "Exif\0\0" header
-    if (marker === 0xe1 && segmentLength >= 14) {
-      const header = readAscii(view, offset + 4, 6);
-      if (header === 'Exif') {
-        result.hasExif = true;
-        result.exifBytes += segmentLength;
+      // Stop at Start Of Scan (0xDA) or End Of Image (0xD9)
+      if (marker === 0xda || marker === 0xd9) break;
+      // Skip standalone markers without length
+      if (marker === 0x00 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) {
+        continue;
+      }
 
-        const tiffStart = offset + 10;
-        if (tiffStart + 8 <= view.byteLength) {
-          const endianMark = view.getUint16(tiffStart, false);
-          const littleEndian = endianMark === 0x4949; // "II" = little, "MM" = big
-          const magic = view.getUint16(tiffStart + 2, littleEndian);
+      if (offset + 2 > view.byteLength) break;
+      const segmentLength = view.getUint16(offset, false);
+      if (segmentLength < 2 || offset + segmentLength > view.byteLength) break;
 
-          if (magic === 42) {
-            const ifd0Rel = view.getUint32(tiffStart + 4, littleEndian);
-            const ifd0Offset = tiffStart + ifd0Rel;
+      // APP1 marker (0xE1) with "Exif\0\0" header
+      if (marker === 0xe1 && segmentLength >= 14) {
+        const header = readAscii(view, offset + 2, 6);
+        if (header === 'Exif') {
+          result.hasExif = true;
+          result.exifBytes += segmentLength;
 
-            if (ifd0Offset + 2 <= view.byteLength) {
-              const entryCount = view.getUint16(ifd0Offset, littleEndian);
-              let make = '';
-              let model = '';
-              let gpsIfdRel = null;
+          const tiffStart = offset + 8;
+          if (tiffStart + 8 <= view.byteLength) {
+            const endianMark = view.getUint16(tiffStart, false);
+            const littleEndian = endianMark === 0x4949; // "II" = little, "MM" = big
+            const magic = view.getUint16(tiffStart + 2, littleEndian);
 
-              for (let i = 0; i < entryCount; i += 1) {
-                const entryPos = ifd0Offset + 2 + i * 12;
-                if (entryPos + 12 > view.byteLength) break;
+            if (magic === 42) {
+              const ifd0Rel = view.getUint32(tiffStart + 4, littleEndian);
+              const ifd0Offset = tiffStart + ifd0Rel;
 
-                const tag = view.getUint16(entryPos, littleEndian);
-                const count = view.getUint32(entryPos + 4, littleEndian);
-                const valueOrOffset = view.getUint32(entryPos + 8, littleEndian);
+              if (ifd0Offset >= tiffStart && ifd0Offset + 2 <= view.byteLength) {
+                const entryCount = view.getUint16(ifd0Offset, littleEndian);
+                let make = '';
+                let model = '';
+                let gpsIfdRel = null;
 
-                if (tag === 0x010f) {
-                  const strPos = count <= 4 ? entryPos + 8 : tiffStart + valueOrOffset;
-                  make = readAscii(view, strPos, count);
-                } else if (tag === 0x0110) {
-                  const strPos = count <= 4 ? entryPos + 8 : tiffStart + valueOrOffset;
-                  model = readAscii(view, strPos, count);
-                } else if (tag === 0x8825) {
-                  gpsIfdRel = valueOrOffset;
-                }
-              }
+                for (let i = 0; i < entryCount; i += 1) {
+                  const entryPos = ifd0Offset + 2 + i * 12;
+                  if (entryPos + 12 > view.byteLength) break;
 
-              result.camera = [make, model].filter(Boolean).join(' ').trim();
+                  const tag = view.getUint16(entryPos, littleEndian);
+                  const count = view.getUint32(entryPos + 4, littleEndian);
+                  const valueOrOffset = view.getUint32(entryPos + 8, littleEndian);
 
-              if (gpsIfdRel !== null) {
-                const gpsOffset = tiffStart + gpsIfdRel;
-                if (gpsOffset + 2 <= view.byteLength) {
-                  const gpsCount = view.getUint16(gpsOffset, littleEndian);
-                  let latRef = 'N';
-                  let lngRef = 'E';
-                  let latVal = null;
-                  let lngVal = null;
-
-                  for (let j = 0; j < gpsCount; j += 1) {
-                    const gPos = gpsOffset + 2 + j * 12;
-                    if (gPos + 12 > view.byteLength) break;
-
-                    const gTag = view.getUint16(gPos, littleEndian);
-                    const gValOffset = view.getUint32(gPos + 8, littleEndian);
-
-                    if (gTag === 0x0001) {
-                      latRef = readAscii(view, gPos + 8, 2) || 'N';
-                    } else if (gTag === 0x0002) {
-                      latVal = readDms(view, tiffStart + gValOffset, littleEndian);
-                    } else if (gTag === 0x0003) {
-                      lngRef = readAscii(view, gPos + 8, 2) || 'E';
-                    } else if (gTag === 0x0004) {
-                      lngVal = readDms(view, tiffStart + gValOffset, littleEndian);
+                  if (tag === 0x010f) {
+                    const strPos = count <= 4 ? entryPos + 8 : tiffStart + valueOrOffset;
+                    if (strPos >= 0 && strPos < view.byteLength) {
+                      make = readAscii(view, strPos, Math.min(count, 128));
                     }
+                  } else if (tag === 0x0110) {
+                    const strPos = count <= 4 ? entryPos + 8 : tiffStart + valueOrOffset;
+                    if (strPos >= 0 && strPos < view.byteLength) {
+                      model = readAscii(view, strPos, Math.min(count, 128));
+                    }
+                  } else if (tag === 0x8825) {
+                    gpsIfdRel = valueOrOffset;
                   }
+                }
 
-                  if (Number.isFinite(latVal) && Number.isFinite(lngVal)) {
-                    result.hasGps = true;
-                    result.latitude = Number((latRef === 'S' ? -latVal : latVal).toFixed(4));
-                    result.longitude = Number((lngRef === 'W' ? -lngVal : lngVal).toFixed(4));
+                result.camera = [make, model].filter(Boolean).join(' ').trim();
+
+                if (gpsIfdRel !== null) {
+                  const gpsOffset = tiffStart + gpsIfdRel;
+                  if (gpsOffset >= tiffStart && gpsOffset + 2 <= view.byteLength) {
+                    const gpsCount = view.getUint16(gpsOffset, littleEndian);
+                    let latRef = 'N';
+                    let lngRef = 'E';
+                    let latVal = null;
+                    let lngVal = null;
+
+                    for (let j = 0; j < gpsCount; j += 1) {
+                      const gPos = gpsOffset + 2 + j * 12;
+                      if (gPos + 12 > view.byteLength) break;
+
+                      const gTag = view.getUint16(gPos, littleEndian);
+                      const gValOffset = view.getUint32(gPos + 8, littleEndian);
+
+                      if (gTag === 0x0001) {
+                        latRef = readAscii(view, gPos + 8, 2) || 'N';
+                      } else if (gTag === 0x0002 && tiffStart + gValOffset + 24 <= view.byteLength) {
+                        latVal = readDms(view, tiffStart + gValOffset, littleEndian);
+                      } else if (gTag === 0x0003) {
+                        lngRef = readAscii(view, gPos + 8, 2) || 'E';
+                      } else if (gTag === 0x0004 && tiffStart + gValOffset + 24 <= view.byteLength) {
+                        lngVal = readDms(view, tiffStart + gValOffset, littleEndian);
+                      }
+                    }
+
+                    if (
+                      Number.isFinite(latVal) &&
+                      Number.isFinite(lngVal) &&
+                      (latVal !== 0 || lngVal !== 0)
+                    ) {
+                      result.hasGps = true;
+                      result.latitude = Number((latRef === 'S' ? -latVal : latVal).toFixed(4));
+                      result.longitude = Number((lngRef === 'W' ? -lngVal : lngVal).toFixed(4));
+                    }
                   }
                 }
               }
@@ -157,12 +173,83 @@ export function inspectJpegExif(arrayBuffer) {
           }
         }
       }
-    }
 
-    offset += 2 + segmentLength;
+      offset += segmentLength;
+    }
+  } catch {
+    // Never abort photo loading because of an unusual EXIF vendor block
   }
 
   return result;
+}
+
+/**
+ * Checks ISO BMFF ("ftyp") header or filename to spot HEIC/HEIF photos,
+ * which Chrome/Edge browsers cannot decode natively into HTML5 Canvas.
+ */
+function isHeicOrHeif(arrayBuffer, fileName = '', mimeType = '') {
+  if (/\.hei[cf]$/i.test(fileName) || /image\/hei[cf]/i.test(mimeType)) {
+    return true;
+  }
+  if (!arrayBuffer || arrayBuffer.byteLength < 12) return false;
+  const view = new DataView(arrayBuffer);
+  const ftyp = readAscii(view, 4, 4);
+  if (ftyp !== 'ftyp') return false;
+  const brand = readAscii(view, 8, 4).toLowerCase();
+  return ['heic', 'heix', 'hevc', 'hevx', 'mif1', 'msf1', 'heim', 'heis'].includes(brand);
+}
+
+/**
+ * Decodes an image Blob/File reliably across desktop & low-end Android browsers:
+ * 1) createImageBitmap (handles large phone JPEGs + EXIF orientation cleanly)
+ * 2) Object URL -> HTMLImageElement
+ * 3) FileReader Data URL -> HTMLImageElement
+ */
+async function decodeImageSource(fileOrBlob) {
+  if (typeof createImageBitmap === 'function') {
+    try {
+      const bitmap = await createImageBitmap(fileOrBlob);
+      return {
+        source: bitmap,
+        width: bitmap.width,
+        height: bitmap.height,
+        cleanup: () => bitmap.close?.(),
+      };
+    } catch {
+      // Fall through to HTMLImageElement decoders
+    }
+  }
+
+  const loadHtmlImage = (src) =>
+    new Promise((resolve, reject) => {
+      const el = new Image();
+      el.onload = () =>
+        resolve({
+          source: el,
+          width: el.naturalWidth || el.width,
+          height: el.naturalHeight || el.height,
+        });
+      el.onerror = () => reject(new Error('Image element decode failed'));
+      el.src = src;
+    });
+
+  const objectUrl = URL.createObjectURL(fileOrBlob);
+  try {
+    const loaded = await loadHtmlImage(objectUrl);
+    return { ...loaded, cleanup: () => URL.revokeObjectURL(objectUrl) };
+  } catch {
+    URL.revokeObjectURL(objectUrl);
+  }
+
+  // Final fallback: FileReader data URL (works when blob: URLs fail on certain WebViews)
+  const dataUrl = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error('FileReader failed'));
+    reader.readAsDataURL(fileOrBlob);
+  });
+  const loaded = await loadHtmlImage(dataUrl);
+  return { ...loaded, cleanup: () => {} };
 }
 
 /**
@@ -171,21 +258,23 @@ export function inspectJpegExif(arrayBuffer) {
  */
 export async function stripPhotoMetadata(fileOrBlob) {
   const originalBuffer = await fileOrBlob.arrayBuffer();
+  if (isHeicOrHeif(originalBuffer, fileOrBlob.name, fileOrBlob.type)) {
+    const err = new Error('HEIC_UNSUPPORTED');
+    err.code = 'HEIC_UNSUPPORTED';
+    throw err;
+  }
+
   const before = inspectJpegExif(originalBuffer);
+  const decoded = await decodeImageSource(fileOrBlob);
 
-  const objectUrl = URL.createObjectURL(fileOrBlob);
   try {
-    const img = await new Promise((resolve, reject) => {
-      const el = new Image();
-      el.onload = () => resolve(el);
-      el.onerror = () => reject(new Error('Could not decode image'));
-      el.src = objectUrl;
-    });
-
     // Cap dimensions at 1200px to keep memory usage low on rural Android phones
     const maxDim = 1200;
-    let width = img.naturalWidth || img.width;
-    let height = img.naturalHeight || img.height;
+    let width = decoded.width;
+    let height = decoded.height;
+    if (!width || !height) {
+      throw new Error('Zero image dimensions');
+    }
     if (width > maxDim || height > maxDim) {
       const scale = maxDim / Math.max(width, height);
       width = Math.round(width * scale);
@@ -198,7 +287,7 @@ export async function stripPhotoMetadata(fileOrBlob) {
     const ctx = canvas.getContext('2d');
     ctx.fillStyle = '#FDF7F4';
     ctx.fillRect(0, 0, width, height);
-    ctx.drawImage(img, 0, 0, width, height);
+    ctx.drawImage(decoded.source, 0, 0, width, height);
 
     const strippedBlob = await new Promise((resolve, reject) => {
       canvas.toBlob(
@@ -221,7 +310,7 @@ export async function stripPhotoMetadata(fileOrBlob) {
       height,
     };
   } finally {
-    URL.revokeObjectURL(objectUrl);
+    decoded.cleanup?.();
   }
 }
 
