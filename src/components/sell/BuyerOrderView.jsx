@@ -22,6 +22,46 @@ function formatDisplayNumber(val, isMy) {
 }
 
 /**
+ * Normalizes a Myanmar local phone number (e.g. 09-791-234-567 or ၀၉...)
+ * into E.164 international format (+959791234567) for `viber://chat?number=`.
+ */
+function normalizePhoneForViber(rawPhone = '') {
+  const ascii = String(rawPhone).replace(/[၀-၉]/g, (d) =>
+    String(d.charCodeAt(0) - 0x1040)
+  );
+  const cleaned = ascii.replace(/[^\d+]/g, '');
+  if (!cleaned) return '';
+  if (cleaned.startsWith('+')) return cleaned;
+  if (cleaned.startsWith('09') && cleaned.length >= 8) {
+    return `+95${cleaned.slice(1)}`;
+  }
+  if (cleaned.startsWith('959') && cleaned.length >= 10) {
+    return `+${cleaned}`;
+  }
+  return cleaned.startsWith('0') ? `+95${cleaned.slice(1)}` : `+${cleaned}`;
+}
+
+function copyTextReliable(text) {
+  if (navigator?.clipboard?.writeText) {
+    navigator.clipboard.writeText(text).catch(() => {});
+    return;
+  }
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+  } catch {
+    // Ignore clipboard fallback errors
+  }
+}
+
+/**
  * Stateless Buyer Quick-Order Card (`#o=...` / `#oc=...` / `#order=...`).
  *
  * - External QR Scan (`isSellerPreview = false`): Pure customer-only ordering view.
@@ -44,6 +84,7 @@ export default function BuyerOrderView({
   const [buyerNote, setBuyerNote] = useState('');
   const [copied, setCopied] = useState(false);
   const [copiedPhone, setCopiedPhone] = useState(false);
+  const [viberCopied, setViberCopied] = useState(false);
 
   if (!order) return null;
 
@@ -60,10 +101,21 @@ export default function BuyerOrderView({
   const cleanPhone = (order.contactPhone || '')
     .replace(/[၀-၉]/g, (d) => String(d.charCodeAt(0) - 0x1040))
     .replace(/[^\d+]/g, '');
-  // Use `viber://forward?text=` so Viber pre-fills the complete order text cleanly;
-  // SMS (`sms:phone?body=`) pre-fills both the exact seller phone and full order text.
-  const viberHref = `viber://forward?text=${encodeURIComponent(orderMessage)}`;
+  const viberIntlPhone = normalizePhoneForViber(cleanPhone);
+  // Direct 1-on-1 Viber chat when seller provided a phone number (Viber ignores &text=
+  // on personal phone URIs, so we auto-copy the order text on tap for instant Paste & Send);
+  // fallback to `viber://forward?text=` when no seller phone is included.
+  const viberHref = viberIntlPhone
+    ? `viber://chat?number=${encodeURIComponent(viberIntlPhone)}`
+    : `viber://forward?text=${encodeURIComponent(orderMessage)}`;
   const smsHref = `sms:${cleanPhone}?body=${encodeURIComponent(orderMessage)}`;
+
+  const handleViberTap = () => {
+    if (!viberIntlPhone) return;
+    copyTextReliable(orderMessage);
+    setViberCopied(true);
+    setTimeout(() => setViberCopied(false), 3500);
+  };
 
   const handleCopy = async () => {
     try {
@@ -240,11 +292,28 @@ export default function BuyerOrderView({
           <div className="space-y-2.5">
             <a
               href={viberHref}
+              onClick={handleViberTap}
               className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#D76B7F] text-sm font-bold text-white shadow-[0_8px_20px_-8px_rgba(215,107,127,0.75)] transition hover:bg-[#BE566A]"
             >
               <Send className="h-4 w-4" />
-              <span>{isMy ? 'Viber နဲ့ အမြန်မှာမယ်' : 'Send Order via Viber'}</span>
+              <span>{isMy ? 'Viber နဲ့ အမြန်မှာမယ်' : 'Open Seller Viber Chat'}</span>
             </a>
+
+            {viberIntlPhone && (
+              <p
+                className={`text-center text-[11.5px] font-medium leading-relaxed ${
+                  viberCopied ? 'text-emerald-700 font-bold' : 'text-[#7B5B67]'
+                }`}
+              >
+                {viberCopied
+                  ? isMy
+                    ? 'အမှာစာ ကူးပြီးပါပြီ — Viber ထဲမှာ Paste နှိပ်ပြီး ပို့လိုက်ပါ'
+                    : 'Order copied — just Paste & Send in Viber!'
+                  : isMy
+                    ? 'နှိပ်ရင် အမှာစာ အလိုအလျောက် ကူးပေးမယ် — Viber ထဲ Paste နှိပ်ပို့ပါ'
+                    : 'Auto-copies your order — just Paste & Send inside Viber'}
+              </p>
+            )}
 
             <div className="grid grid-cols-2 gap-2">
               <a
