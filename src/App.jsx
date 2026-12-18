@@ -103,6 +103,7 @@ export default function App() {
   const [buyerPreviewOrder, setBuyerPreviewOrder] = useState(() =>
     typeof window !== 'undefined' ? parseOrderFromHash(window.location.hash) : null
   );
+  const [isBuyerSellerPreview, setIsBuyerSellerPreview] = useState(false);
   const { isOnline } = useOnlineStatus();
 
   const isMy = lang === 'my';
@@ -117,6 +118,7 @@ export default function App() {
       const parsed = parseOrderFromHash(window.location.hash);
       if (parsed) {
         setBuyerPreviewOrder(parsed);
+        setIsBuyerSellerPreview(false);
         setScreen('buyer');
       }
     };
@@ -171,6 +173,7 @@ export default function App() {
     const parsed = hashIdx !== -1 ? parseOrderFromHash(url.slice(hashIdx)) : null;
     if (parsed) {
       setBuyerPreviewOrder(parsed);
+      setIsBuyerSellerPreview(true);
       setScreen('buyer');
     } else {
       setScreen('sell');
@@ -229,7 +232,7 @@ export default function App() {
       <div className="latkan-paper relative flex min-h-screen w-full flex-col overflow-x-clip text-[#3B1A26] sm:min-h-[820px] sm:max-w-[430px] sm:overflow-hidden sm:rounded-[34px] sm:shadow-[0_28px_70px_-22px_rgba(92,38,56,0.34)] sm:ring-1 sm:ring-[#7A2E4A]/15">
         {/* Seamless Soft Plum App Header */}
         <header className="relative z-30 flex items-center justify-between bg-[#7A2E4A] px-5 py-3.5 text-[#FFFDF7]">
-          {screen === 'home' ? (
+          {screen === 'home' || (screen === 'buyer' && !isBuyerSellerPreview) ? (
             <div className="flex items-center gap-2.5">
               <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#FFFDF7] p-1 shadow-sm">
                 <img
@@ -243,10 +246,28 @@ export default function App() {
                   {isMy ? 'လက်ကမ်း AI' : 'Lat-Kan AI'}
                 </span>
                 <span className="mt-1 block text-[10px] font-medium tracking-wide text-[#F3D6DD]">
-                  {isMy ? 'အိမ်တွင်းလက်ရာမှ ဈေးကွက်ဆီသို့' : 'Her Skills. Her Income.'}
+                  {screen === 'buyer'
+                    ? isMy
+                      ? 'အမြန်မှာယူရန် ဝန်ဆောင်မှု'
+                      : 'Quick Local Order'
+                    : isMy
+                      ? 'အိမ်တွင်းလက်ရာမှ ဈေးကွက်ဆီသို့'
+                      : 'Her Skills. Her Income.'}
                 </span>
               </div>
             </div>
+          ) : screen === 'buyer' && isBuyerSellerPreview ? (
+            <button
+              type="button"
+              onClick={() => {
+                setScreen('create');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3 py-1.5 text-[13px] font-semibold text-[#FFFDF7] transition hover:bg-white/22"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              <span>{isMy ? 'ရောင်းပုံဆီ ပြန်မယ်' : 'Back to Poster'}</span>
+            </button>
           ) : (
             <button
               type="button"
@@ -453,32 +474,40 @@ export default function App() {
               />
             )}
 
-            {screen === 'create' && (
-              <CreateFlow
-                lang={lang}
-                isOnline={isOnline}
-                savedIdeas={savedIdeas}
-                selectedProduct={selectedProduct}
-                startAtPick={createFromHome}
-                onSelectSavedId={(id) => setActiveProductId(id)}
-                onRemoveSavedId={handleRemoveSavedIdea}
-                onPricingUpdate={handlePricingUpdate}
-                onGoDiscover={() => setScreen('discover')}
-                onOpenBuyerPreview={handleOpenBuyerPreview}
-              />
+            {(screen === 'create' || (screen === 'buyer' && isBuyerSellerPreview)) && (
+              <div className={screen === 'create' ? '' : 'hidden'}>
+                <CreateFlow
+                  lang={lang}
+                  isOnline={isOnline}
+                  savedIdeas={savedIdeas}
+                  selectedProduct={selectedProduct}
+                  startAtPick={createFromHome}
+                  onSelectSavedId={(id) => setActiveProductId(id)}
+                  onRemoveSavedId={handleRemoveSavedIdea}
+                  onPricingUpdate={handlePricingUpdate}
+                  onGoDiscover={() => setScreen('discover')}
+                  onOpenBuyerPreview={handleOpenBuyerPreview}
+                />
+              </div>
             )}
 
             {screen === 'buyer' && (
               <BuyerOrderView
                 lang={lang}
                 order={buyerPreviewOrder}
-                onOpenSellerLedger={() => {
-                  if (window.location.hash.startsWith('#o')) {
-                    window.history.replaceState(null, '', window.location.pathname);
-                  }
-                  setScreen('sell');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
+                isSellerPreview={isBuyerSellerPreview}
+                onOpenSellerLedger={
+                  isBuyerSellerPreview
+                    ? () => {
+                        if (window.location.hash.startsWith('#o')) {
+                          window.history.replaceState(null, '', window.location.pathname);
+                        }
+                        setIsBuyerSellerPreview(false);
+                        setScreen('sell');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }
+                    : undefined
+                }
               />
             )}
 

@@ -4,38 +4,57 @@ import {
   Check,
   Clock,
   Copy,
+  Eye,
   MessageSquare,
   Minus,
+  Phone,
   Plus,
   Send,
   ShoppingBag,
 } from 'lucide-react';
 
+const MYANMAR_DIGITS = ['၀', '၁', '၂', '၃', '၄', '၅', '၆', '၇', '၈', '၉'];
+
+function formatDisplayNumber(val, isMy) {
+  const str = Number(val || 0).toLocaleString();
+  if (!isMy) return str;
+  return str.replace(/[0-9]/g, (d) => MYANMAR_DIGITS[Number(d)]);
+}
+
 /**
- * Stateless Buyer Quick-Order Card (`#order=...`).
+ * Stateless Buyer Quick-Order Card (`#o=...` / `#oc=...` / `#order=...`).
  *
- * Opened automatically when a buyer scans the Order QR on the Selling Picture
- * (or via the seller's 1-tap Preview button). Lets buyers pick quantity ->
- * auto-calculates exact total MMK -> sends a crystal-clear pre-filled Viber,
- * SMS, or copied chat order so rural sellers never struggle with messy chat threads.
+ * - External QR Scan (`isSellerPreview = false`): Pure customer-only ordering view.
+ *   No Home navigation and no Seller Private Ledger button — only quantity, optional
+ *   buyer note, seller Viber/phone (if provided, hidden on public poster), and 1-tap
+ *   Viber / SMS / Copy order handoff.
+ * - Seller Preview (`isSellerPreview = true`): Triggered from Stage 2 Step 5 so the
+ *   seller can inspect what buyers see before sharing and jump cleanly to her ledger.
  */
 export default function BuyerOrderView({
   lang = 'my',
   order,
+  isSellerPreview = false,
   onOpenSellerLedger,
 }) {
   const isMy = lang === 'my';
+  const fmt = (n) => formatDisplayNumber(n, isMy);
+
   const [qty, setQty] = useState(1);
   const [buyerNote, setBuyerNote] = useState('');
   const [copied, setCopied] = useState(false);
+  const [copiedPhone, setCopiedPhone] = useState(false);
 
   if (!order) return null;
 
+  const displayProductName = isMy
+    ? order.productNameMy || order.productName
+    : order.productNameEn || order.productName;
   const totalMmk = qty * order.priceMmk;
   const noteSuffix = buyerNote.trim() ? ` • ${buyerNote.trim()}` : '';
 
-  const orderMessageMy = `မင်္ဂလာပါရှင် — ${order.productName} (${order.unitGuide}) ${qty} ခု = ${totalMmk.toLocaleString()} ကျပ် (${order.pickupWindow} ယူမယ်)${noteSuffix} မှာချင်ပါတယ်။`;
-  const orderMessageEn = `Hello — I would like to order ${qty}x ${order.productName} (${order.unitGuide}) = ${totalMmk.toLocaleString()} MMK (Pickup: ${order.pickupWindow})${noteSuffix}.`;
+  const orderMessageMy = `မင်္ဂလာပါရှင် — ${displayProductName} (${order.unitGuide}) ${fmt(qty)} ခု = ${fmt(totalMmk)} ကျပ် (${order.pickupWindow})${noteSuffix} မှာချင်ပါတယ်။`;
+  const orderMessageEn = `Hello — I would like to order ${qty}x ${displayProductName} (${order.unitGuide}) = ${totalMmk.toLocaleString()} MMK (${order.pickupWindow})${noteSuffix}.`;
   const orderMessage = isMy ? orderMessageMy : orderMessageEn;
 
   const viberHref = `viber://forward?text=${encodeURIComponent(orderMessage)}`;
@@ -52,8 +71,31 @@ export default function BuyerOrderView({
     }
   };
 
+  const handleCopyPhone = async () => {
+    if (!cleanPhone) return;
+    try {
+      await navigator.clipboard.writeText(cleanPhone);
+      setCopiedPhone(true);
+      setTimeout(() => setCopiedPhone(false), 2000);
+    } catch {
+      setCopiedPhone(false);
+    }
+  };
+
   return (
     <section className="animate-fade-up space-y-4 pt-1">
+      {/* Seller-Only Preview Indicator (hidden from external buyers scanning QR) */}
+      {isSellerPreview && (
+        <div className="flex items-center gap-2 rounded-2xl bg-[#FFF7E6] px-3.5 py-2.5 text-xs font-bold text-[#7A2E4A] ring-1 ring-[#E7B14A]/60">
+          <Eye className="h-4 w-4 shrink-0 text-[#D76B7F]" />
+          <span>
+            {isMy
+              ? 'အစမ်းကြည့်မြင်ကွင်း — ဝယ်သူ စကင်ဖတ်ရင် ဒီပုံစံ မြင်ရပါမယ်'
+              : 'Seller preview — this is the exact order card buyers see'}
+          </span>
+        </div>
+      )}
+
       <div className="overflow-hidden rounded-3xl border border-[#EFE1D6] bg-white shadow-[0_6px_24px_-8px_rgba(122,46,74,0.14)]">
         {/* Royal Plum Header */}
         <div className="bg-gradient-to-br from-[#7A2E4A] to-[#61223A] px-5 py-4 text-white">
@@ -64,7 +106,7 @@ export default function BuyerOrderView({
             </span>
           </div>
           <h1 className="mt-1 text-xl font-bold leading-snug text-white">
-            {order.productName}
+            {displayProductName}
           </h1>
           <p className="mt-0.5 text-xs text-[#FFFDF5]/80">
             {order.unitGuide}
@@ -73,14 +115,14 @@ export default function BuyerOrderView({
         </div>
 
         <div className="space-y-4 p-5">
-          {/* Unit Price & Care-Time Pickup Window */}
-          <div className="flex items-center justify-between rounded-2xl bg-[#FFFDF5] px-4 py-3 ring-1 ring-[#EFE1D6]">
+          {/* Unit Price & Pickup Window */}
+          <div className="flex items-center justify-between gap-2 rounded-2xl bg-[#FFFDF5] px-4 py-3 ring-1 ring-[#EFE1D6]">
             <div>
               <span className="block text-[11px] font-semibold text-[#7B5B67]">
                 {isMy ? '၁ ခု ဈေးနှုန်း' : 'Unit price'}
               </span>
               <span className="text-lg font-extrabold text-[#7A2E4A]">
-                {order.priceMmk.toLocaleString()} {isMy ? 'ကျပ်' : 'MMK'}
+                {fmt(order.priceMmk)} {isMy ? 'ကျပ်' : 'MMK'}
               </span>
             </div>
             <div className="text-right">
@@ -94,6 +136,39 @@ export default function BuyerOrderView({
             </div>
           </div>
 
+          {/* Seller Phone / Viber inside QR card only (kept hidden on public poster) */}
+          {cleanPhone && (
+            <div className="flex items-center justify-between gap-2 rounded-2xl bg-[#FFFDF5] px-3.5 py-2.5 ring-1 ring-[#EFE1D6]">
+              <div className="flex min-w-0 items-center gap-2">
+                <Phone className="h-4 w-4 shrink-0 text-[#7A2E4A]" />
+                <div className="min-w-0">
+                  <span className="block text-[10.5px] font-semibold text-[#7B5B67]">
+                    {isMy ? 'ရောင်းသူ ဖုန်း / Viber' : 'Seller Phone / Viber'}
+                  </span>
+                  <a
+                    href={`tel:${cleanPhone}`}
+                    className="block truncate text-xs font-bold text-[#3B1A26] hover:text-[#7A2E4A]"
+                  >
+                    {cleanPhone}
+                  </a>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={handleCopyPhone}
+                className="shrink-0 rounded-full bg-white px-3 py-1 text-[11px] font-bold text-[#7A2E4A] ring-1 ring-[#EFE1D6] hover:ring-[#D76B7F]"
+              >
+                {copiedPhone
+                  ? isMy
+                    ? 'ကူးပြီး'
+                    : 'Copied'
+                  : isMy
+                    ? 'နံပါတ်ကူး'
+                    : 'Copy'}
+              </button>
+            </div>
+          )}
+
           {/* Quantity Picker + Instant Total */}
           <div className="flex items-center justify-between gap-3">
             <div>
@@ -102,7 +177,7 @@ export default function BuyerOrderView({
               </span>
               <span className="text-xs font-bold text-[#D76B7F]">
                 {isMy ? 'စုစုပေါင်း - ' : 'Total: '}
-                {totalMmk.toLocaleString()} {isMy ? 'ကျပ်' : 'MMK'}
+                {fmt(totalMmk)} {isMy ? 'ကျပ်' : 'MMK'}
               </span>
             </div>
             <div className="flex items-center gap-2.5">
@@ -115,7 +190,7 @@ export default function BuyerOrderView({
                 <Minus className="h-4 w-4" />
               </button>
               <span className="w-8 text-center text-xl font-extrabold text-[#3B1A26]">
-                {qty}
+                {fmt(qty)}
               </span>
               <button
                 type="button"
@@ -144,8 +219,8 @@ export default function BuyerOrderView({
               maxLength={60}
               value={buyerNote}
               onChange={(e) => setBuyerNote(e.target.value)}
-              placeholder={isMy ? 'ဥပမာ - မမေ (၅:၃၀ လာယူမယ်)' : 'e.g., Ma May (coming at 5:30)'}
-              className="h-10 w-full rounded-xl bg-[#FFFDF5] px-3.5 text-sm text-[#3B1A26] ring-1 ring-[#EFE1D6] focus:bg-white"
+              placeholder={isMy ? 'ဥပမာ - မမေ (ညနေ ၅:၃၀ လာယူမယ်)' : 'e.g., Ma May (picking up at 5:30)'}
+              className="h-11 w-full rounded-xl bg-[#FFFDF5] px-3.5 text-sm text-[#3B1A26] ring-1 ring-[#EFE1D6] focus:bg-white"
             />
           </div>
 
@@ -201,8 +276,8 @@ export default function BuyerOrderView({
         </div>
       </div>
 
-      {/* Clearly Separated Seller Handoff to PIN Sales Ledger */}
-      {onOpenSellerLedger && (
+      {/* Seller Private Ledger Handoff: ONLY shown in Seller Preview, NEVER to external buyers */}
+      {isSellerPreview && onOpenSellerLedger ? (
         <div className="pt-2">
           <p className="mb-2 text-center text-[11px] font-medium text-[#8C6B77]">
             {isMy ? 'ရောင်းသူအတွက်' : 'For the seller'}
@@ -216,6 +291,10 @@ export default function BuyerOrderView({
             <ArrowRight className="h-4 w-4" />
           </button>
         </div>
+      ) : (
+        <p className="pt-1 text-center text-[11px] font-medium text-[#9A7A86]">
+          {isMy ? 'လက်ကမ်း AI ဖြင့် ဖန်တီးထားသည်' : 'Quick-order card powered by Lat-Kan AI'}
+        </p>
       )}
     </section>
   );
