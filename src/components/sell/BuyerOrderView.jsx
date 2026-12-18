@@ -22,26 +22,6 @@ function formatDisplayNumber(val, isMy) {
 }
 
 /**
- * Normalizes a Myanmar local phone number (e.g. 09-791-234-567 or ၀၉...)
- * into E.164 international format (+959791234567) required by `viber://chat?number=`.
- */
-function normalizePhoneForViber(rawPhone = '') {
-  const ascii = String(rawPhone).replace(/[၀-၉]/g, (d) =>
-    String(d.charCodeAt(0) - 0x1040)
-  );
-  const cleaned = ascii.replace(/[^\d+]/g, '');
-  if (!cleaned) return '';
-  if (cleaned.startsWith('+')) return cleaned;
-  if (cleaned.startsWith('09') && cleaned.length >= 8) {
-    return `+95${cleaned.slice(1)}`;
-  }
-  if (cleaned.startsWith('959') && cleaned.length >= 10) {
-    return `+${cleaned}`;
-  }
-  return cleaned.startsWith('0') ? `+95${cleaned.slice(1)}` : `+${cleaned}`;
-}
-
-/**
  * Stateless Buyer Quick-Order Card (`#o=...` / `#oc=...` / `#order=...`).
  *
  * - External QR Scan (`isSellerPreview = false`): Pure customer-only ordering view.
@@ -80,19 +60,10 @@ export default function BuyerOrderView({
   const cleanPhone = (order.contactPhone || '')
     .replace(/[၀-၉]/g, (d) => String(d.charCodeAt(0) - 0x1040))
     .replace(/[^\d+]/g, '');
-  const viberIntlPhone = normalizePhoneForViber(cleanPhone);
-  const viberHref = viberIntlPhone
-    ? `viber://chat?number=${encodeURIComponent(viberIntlPhone)}&text=${encodeURIComponent(orderMessage)}`
-    : `viber://forward?text=${encodeURIComponent(orderMessage)}`;
+  // Use `viber://forward?text=` so Viber pre-fills the complete order text cleanly;
+  // SMS (`sms:phone?body=`) pre-fills both the exact seller phone and full order text.
+  const viberHref = `viber://forward?text=${encodeURIComponent(orderMessage)}`;
   const smsHref = `sms:${cleanPhone}?body=${encodeURIComponent(orderMessage)}`;
-
-  const handleViberTap = () => {
-    // Also copy silently so if a specific iOS Viber build opens the 1-on-1 chat
-    // without pre-filling `&text=`, the buyer can simply paste and send.
-    if (navigator?.clipboard?.writeText) {
-      navigator.clipboard.writeText(orderMessage).catch(() => {});
-    }
-  };
 
   const handleCopy = async () => {
     try {
@@ -269,7 +240,6 @@ export default function BuyerOrderView({
           <div className="space-y-2.5">
             <a
               href={viberHref}
-              onClick={handleViberTap}
               className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#D76B7F] text-sm font-bold text-white shadow-[0_8px_20px_-8px_rgba(215,107,127,0.75)] transition hover:bg-[#BE566A]"
             >
               <Send className="h-4 w-4" />
