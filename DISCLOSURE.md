@@ -9,7 +9,7 @@
 | AI Tool | Role in Development | Human Oversight |
 |---|---|---|
 | **Antigravity (Google Deepmind AI Coding Assistant)** | Brainstorming refinement, system-flow structuring, scaffolding folder structure, writing modular React/Vite/Tailwind code, and drafting documentation. | Team selected the target user group, finalized the Lat-Kan AI concept, approved the system flow and tech stack, reviewed generated outputs, and conducts all testing & live demo verification. |
-| **Google Gemini API (`gemini-3.5-flash-lite`)** *(In-Product AI — Implemented for Voice/Custom Stage 1; Planned for Stages 2–3)* | Powers online custom product ideation when the seller speaks or types an unlisted item/skill (Stage 1), plus Burmese/English sales copywriting (Stage 2) and optional sales restock tips (Stage 3). Predefined tap-only selections use our instant researched local catalog directly. | Strict human-in-the-loop confirmation before posting; visible source badges (`Researched Guide` / `AI Match` / `Offline Guide`); automatic 503 retry + deterministic offline fallback. |
+| **Google Gemini API (`gemini-3.5-flash-lite`)** *(In-Product AI — Implemented across Stages 1–3 with Offline Fallback)* | Powers online custom product ideation when the seller speaks or types an unlisted item/skill (Stage 1), plus Burmese/English sales copywriting (Stage 2) and optional sales restock tips (Stage 3). Predefined tap-only selections use our instant researched local catalog directly. | Strict human-in-the-loop confirmation before posting; visible source badges (`Researched Guide` / `AI Match` / `Offline Guide`); automatic 503 retry + deterministic offline fallback. |
 
 ---
 
@@ -24,6 +24,7 @@
 | `postcss` / `autoprefixer` | `^8.4.49` / `^10.4.20` | npm | MIT | CSS processing |
 | `lucide-react` | `^0.469.0` | npm | ISC | Accessible vector UI icons |
 | `qrcode` | `^1.5.4` | npm | MIT | Client-side Order QR generation |
+| `heic2any` | `^0.0.4` | npm (`alexcorvi/heic2any`) | MIT | Lazy-loaded client-side iPhone `.HEIC`/`.HEIF` photo decoding in Chrome/Edge |
 | `Noto Sans Myanmar` | Webfont (optional online) | Google Fonts | OFL 1.1 | Clean Myanmar Unicode rendering (falls back to system fonts offline) |
 
 ---

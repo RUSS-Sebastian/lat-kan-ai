@@ -39,6 +39,107 @@ function readDms(view, offset, littleEndian) {
  * Parses a raw JPEG ArrayBuffer to detect APP1 EXIF bytes, camera make/model,
  * and embedded GPS coordinates. Works 100% locally in the browser.
  */
+/**
+ * Parses a standard TIFF EXIF header starting at `tiffStart` inside a DataView
+ * to extract camera make/model and GPS latitude/longitude coordinates.
+ * Shared by both JPEG APP1 EXIF and HEIC/HEIF embedded EXIF scanners.
+ */
+function parseTiffExif(view, tiffStart, result) {
+  if (tiffStart + 8 > view.byteLength) return 0;
+  const endianMark = view.getUint16(tiffStart, false);
+  if (endianMark !== 0x4949 && endianMark !== 0x4d4d) return 0;
+  const littleEndian = endianMark === 0x4949; // "II" = little, "MM" = big
+  const magic = view.getUint16(tiffStart + 2, littleEndian);
+  if (magic !== 42) return 0;
+
+  let maxRelEnd = 8;
+  const ifd0Rel = view.getUint32(tiffStart + 4, littleEndian);
+  const ifd0Offset = tiffStart + ifd0Rel;
+
+  if (ifd0Offset >= tiffStart && ifd0Offset + 2 <= view.byteLength) {
+    const entryCount = view.getUint16(ifd0Offset, littleEndian);
+    maxRelEnd = Math.max(maxRelEnd, ifd0Rel + 2 + entryCount * 12 + 4);
+    let make = '';
+    let model = '';
+    let gpsIfdRel = null;
+
+    for (let i = 0; i < entryCount; i += 1) {
+      const entryPos = ifd0Offset + 2 + i * 12;
+      if (entryPos + 12 > view.byteLength) break;
+
+      const tag = view.getUint16(entryPos, littleEndian);
+      const count = view.getUint32(entryPos + 4, littleEndian);
+      const valueOrOffset = view.getUint32(entryPos + 8, littleEndian);
+
+      if (tag === 0x010f) {
+        const strPos = count <= 4 ? entryPos + 8 : tiffStart + valueOrOffset;
+        if (strPos >= 0 && strPos < view.byteLength) {
+          make = readAscii(view, strPos, Math.min(count, 128));
+          if (count > 4) maxRelEnd = Math.max(maxRelEnd, valueOrOffset + Math.min(count, 128));
+        }
+      } else if (tag === 0x0110) {
+        const strPos = count <= 4 ? entryPos + 8 : tiffStart + valueOrOffset;
+        if (strPos >= 0 && strPos < view.byteLength) {
+          model = readAscii(view, strPos, Math.min(count, 128));
+          if (count > 4) maxRelEnd = Math.max(maxRelEnd, valueOrOffset + Math.min(count, 128));
+        }
+      } else if (tag === 0x8825) {
+        gpsIfdRel = valueOrOffset;
+      }
+    }
+
+    result.camera = [make, model].filter(Boolean).join(' ').trim();
+
+    if (gpsIfdRel !== null) {
+      const gpsOffset = tiffStart + gpsIfdRel;
+      if (gpsOffset >= tiffStart && gpsOffset + 2 <= view.byteLength) {
+        const gpsCount = view.getUint16(gpsOffset, littleEndian);
+        maxRelEnd = Math.max(maxRelEnd, gpsIfdRel + 2 + gpsCount * 12 + 4);
+        let latRef = 'N';
+        let lngRef = 'E';
+        let latVal = null;
+        let lngVal = null;
+
+        for (let j = 0; j < gpsCount; j += 1) {
+          const gPos = gpsOffset + 2 + j * 12;
+          if (gPos + 12 > view.byteLength) break;
+
+          const gTag = view.getUint16(gPos, littleEndian);
+          const gValOffset = view.getUint32(gPos + 8, littleEndian);
+
+          if (gTag === 0x0001) {
+            latRef = readAscii(view, gPos + 8, 2) || 'N';
+          } else if (gTag === 0x0002 && tiffStart + gValOffset + 24 <= view.byteLength) {
+            latVal = readDms(view, tiffStart + gValOffset, littleEndian);
+            maxRelEnd = Math.max(maxRelEnd, gValOffset + 24);
+          } else if (gTag === 0x0003) {
+            lngRef = readAscii(view, gPos + 8, 2) || 'E';
+          } else if (gTag === 0x0004 && tiffStart + gValOffset + 24 <= view.byteLength) {
+            lngVal = readDms(view, tiffStart + gValOffset, littleEndian);
+            maxRelEnd = Math.max(maxRelEnd, gValOffset + 24);
+          }
+        }
+
+        if (
+          Number.isFinite(latVal) &&
+          Number.isFinite(lngVal) &&
+          (latVal !== 0 || lngVal !== 0)
+        ) {
+          result.hasGps = true;
+          result.latitude = Number((latRef === 'S' ? -latVal : latVal).toFixed(4));
+          result.longitude = Number((lngRef === 'W' ? -lngVal : lngVal).toFixed(4));
+        }
+      }
+    }
+  }
+
+  return maxRelEnd;
+}
+
+/**
+ * Parses a raw JPEG ArrayBuffer to detect APP1 EXIF bytes, camera make/model,
+ * and embedded GPS coordinates. Works 100% locally in the browser.
+ */
 export function inspectJpegExif(arrayBuffer) {
   const result = {
     isJpeg: false,
@@ -88,89 +189,7 @@ export function inspectJpegExif(arrayBuffer) {
         if (header === 'Exif') {
           result.hasExif = true;
           result.exifBytes += segmentLength;
-
-          const tiffStart = offset + 8;
-          if (tiffStart + 8 <= view.byteLength) {
-            const endianMark = view.getUint16(tiffStart, false);
-            const littleEndian = endianMark === 0x4949; // "II" = little, "MM" = big
-            const magic = view.getUint16(tiffStart + 2, littleEndian);
-
-            if (magic === 42) {
-              const ifd0Rel = view.getUint32(tiffStart + 4, littleEndian);
-              const ifd0Offset = tiffStart + ifd0Rel;
-
-              if (ifd0Offset >= tiffStart && ifd0Offset + 2 <= view.byteLength) {
-                const entryCount = view.getUint16(ifd0Offset, littleEndian);
-                let make = '';
-                let model = '';
-                let gpsIfdRel = null;
-
-                for (let i = 0; i < entryCount; i += 1) {
-                  const entryPos = ifd0Offset + 2 + i * 12;
-                  if (entryPos + 12 > view.byteLength) break;
-
-                  const tag = view.getUint16(entryPos, littleEndian);
-                  const count = view.getUint32(entryPos + 4, littleEndian);
-                  const valueOrOffset = view.getUint32(entryPos + 8, littleEndian);
-
-                  if (tag === 0x010f) {
-                    const strPos = count <= 4 ? entryPos + 8 : tiffStart + valueOrOffset;
-                    if (strPos >= 0 && strPos < view.byteLength) {
-                      make = readAscii(view, strPos, Math.min(count, 128));
-                    }
-                  } else if (tag === 0x0110) {
-                    const strPos = count <= 4 ? entryPos + 8 : tiffStart + valueOrOffset;
-                    if (strPos >= 0 && strPos < view.byteLength) {
-                      model = readAscii(view, strPos, Math.min(count, 128));
-                    }
-                  } else if (tag === 0x8825) {
-                    gpsIfdRel = valueOrOffset;
-                  }
-                }
-
-                result.camera = [make, model].filter(Boolean).join(' ').trim();
-
-                if (gpsIfdRel !== null) {
-                  const gpsOffset = tiffStart + gpsIfdRel;
-                  if (gpsOffset >= tiffStart && gpsOffset + 2 <= view.byteLength) {
-                    const gpsCount = view.getUint16(gpsOffset, littleEndian);
-                    let latRef = 'N';
-                    let lngRef = 'E';
-                    let latVal = null;
-                    let lngVal = null;
-
-                    for (let j = 0; j < gpsCount; j += 1) {
-                      const gPos = gpsOffset + 2 + j * 12;
-                      if (gPos + 12 > view.byteLength) break;
-
-                      const gTag = view.getUint16(gPos, littleEndian);
-                      const gValOffset = view.getUint32(gPos + 8, littleEndian);
-
-                      if (gTag === 0x0001) {
-                        latRef = readAscii(view, gPos + 8, 2) || 'N';
-                      } else if (gTag === 0x0002 && tiffStart + gValOffset + 24 <= view.byteLength) {
-                        latVal = readDms(view, tiffStart + gValOffset, littleEndian);
-                      } else if (gTag === 0x0003) {
-                        lngRef = readAscii(view, gPos + 8, 2) || 'E';
-                      } else if (gTag === 0x0004 && tiffStart + gValOffset + 24 <= view.byteLength) {
-                        lngVal = readDms(view, tiffStart + gValOffset, littleEndian);
-                      }
-                    }
-
-                    if (
-                      Number.isFinite(latVal) &&
-                      Number.isFinite(lngVal) &&
-                      (latVal !== 0 || lngVal !== 0)
-                    ) {
-                      result.hasGps = true;
-                      result.latitude = Number((latRef === 'S' ? -latVal : latVal).toFixed(4));
-                      result.longitude = Number((lngRef === 'W' ? -lngVal : lngVal).toFixed(4));
-                    }
-                  }
-                }
-              }
-            }
-          }
+          parseTiffExif(view, offset + 8, result);
         }
       }
 
@@ -178,6 +197,54 @@ export function inspectJpegExif(arrayBuffer) {
     }
   } catch {
     // Never abort photo loading because of an unusual EXIF vendor block
+  }
+
+  return result;
+}
+
+/**
+ * Scans an HEIC/HEIF ISO BMFF ArrayBuffer for Apple/Android embedded "Exif\0\0"
+ * TIFF metadata so iPhone HEIC photos also show real detected GPS & EXIF bytes.
+ */
+export function inspectHeicExif(arrayBuffer) {
+  const result = {
+    isJpeg: false,
+    isHeic: true,
+    hasExif: false,
+    exifBytes: 0,
+    hasGps: false,
+    latitude: null,
+    longitude: null,
+    camera: '',
+  };
+
+  try {
+    if (!arrayBuffer || arrayBuffer.byteLength < 24) return result;
+    const bytes = new Uint8Array(arrayBuffer);
+    const view = new DataView(arrayBuffer);
+
+    // Search for "Exif\0\0" followed by a valid TIFF header ("II*\0" or "MM\0*")
+    const limit = bytes.length - 14;
+    for (let i = 0; i < limit; i += 1) {
+      if (
+        bytes[i] === 0x45 &&
+        bytes[i + 1] === 0x78 &&
+        bytes[i + 2] === 0x69 &&
+        bytes[i + 3] === 0x66 &&
+        bytes[i + 4] === 0x00 &&
+        bytes[i + 5] === 0x00
+      ) {
+        const tiffStart = i + 6;
+        const parsedSpan = parseTiffExif(view, tiffStart, result);
+        if (parsedSpan > 0) {
+          result.hasExif = true;
+          result.exifBytes = Math.max(parsedSpan + 6, result.exifBytes);
+          if (result.hasGps) break;
+        }
+      }
+    }
+  } catch {
+    // Never abort HEIC conversion due to unusual metadata boxes
   }
 
   return result;
@@ -255,17 +322,31 @@ async function decodeImageSource(fileOrBlob) {
 /**
  * Strips all EXIF/GPS metadata by re-encoding the image through HTML5 Canvas
  * and re-verifies the resulting JPEG binary confirms 0 bytes of EXIF metadata.
+ * Supports JPG, PNG, WebP, and iPhone HEIC/HEIF (via lazy-loaded client-side decoder).
  */
 export async function stripPhotoMetadata(fileOrBlob) {
   const originalBuffer = await fileOrBlob.arrayBuffer();
-  if (isHeicOrHeif(originalBuffer, fileOrBlob.name, fileOrBlob.type)) {
-    const err = new Error('HEIC_UNSUPPORTED');
-    err.code = 'HEIC_UNSUPPORTED';
-    throw err;
-  }
+  const isHeic = isHeicOrHeif(originalBuffer, fileOrBlob.name, fileOrBlob.type);
+  const before = isHeic ? inspectHeicExif(originalBuffer) : inspectJpegExif(originalBuffer);
 
-  const before = inspectJpegExif(originalBuffer);
-  const decoded = await decodeImageSource(fileOrBlob);
+  let decoded;
+  try {
+    // Try native decode first (instant for JPG/PNG/WebP and Safari HEIC)
+    decoded = await decodeImageSource(fileOrBlob);
+  } catch (nativeErr) {
+    if (!isHeic) throw nativeErr;
+
+    // Lazy-load client-side HEIC decoder ONLY when an HEIC file needs it in Chrome/Edge
+    const mod = await import('heic2any');
+    const heic2any = mod.default || mod;
+    const converted = await heic2any({
+      blob: fileOrBlob,
+      toType: 'image/jpeg',
+      quality: 0.9,
+    });
+    const jpegBlob = Array.isArray(converted) ? converted[0] : converted;
+    decoded = await decodeImageSource(jpegBlob);
+  }
 
   try {
     // Cap dimensions at 1200px to keep memory usage low on rural Android phones

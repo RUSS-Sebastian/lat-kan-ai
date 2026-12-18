@@ -226,17 +226,11 @@ export default function CreateFlow({
       setPhotoResult({ ...processed, isDemo: false });
     } catch (err) {
       console.warn('Photo processing failed:', err?.code || err?.message);
-      if (err?.code === 'HEIC_UNSUPPORTED') {
-        setPhotoError(
-          isMy
-            ? 'ဒီဖိုင်က iPhone/HEIC ပုံဖြစ်နေလို့ ဒီဘရောက်ဇာမှာ မဖွင့်နိုင်ပါ — JPG သို့မဟုတ် PNG ဓာတ်ပုံ ရွေးပေးပါ'
-            : 'HEIC photos are not supported by this browser — please pick a JPG or PNG photo.'
-        );
-      } else {
-        setPhotoError(
-          isMy ? 'ဓာတ်ပုံဖတ်မရပါ — အခြား JPG / PNG ဓာတ်ပုံ ရွေးကြည့်ပါ' : 'Could not read that photo. Please try another JPG or PNG.'
-        );
-      }
+      setPhotoError(
+        isMy
+          ? 'ဓာတ်ပုံဖတ်မရပါ — အခြား JPG / PNG / HEIC ဓာတ်ပုံ ရွေးကြည့်ပါ'
+          : 'Could not read that photo. Please try another JPG, PNG, or HEIC photo.'
+      );
     } finally {
       setPhotoLoading(false);
     }
@@ -1019,7 +1013,7 @@ export default function CreateFlow({
         <input
           ref={fileInputRef}
           type="file"
-          accept="image/*"
+          accept="image/*,.heic,.heif"
           onChange={handleFileUpload}
           className="hidden"
         />
