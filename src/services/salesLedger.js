@@ -9,7 +9,26 @@
  */
 
 const PIN_STORAGE_KEY = 'latkan_ledger_pin_v1';
+const RECOVERY_STORAGE_KEY = 'latkan_ledger_recovery_v1';
 const LEDGER_STORAGE_KEY = 'latkan_sales_ledger_v1';
+
+/**
+ * Everyday visual symbols for the zero-typing 2-Picture Recovery Key.
+ * Why pictures instead of typed security questions:
+ * - Zero Burmese/English typing friction or Unicode spelling mismatches.
+ * - Family members sharing a phone know birthdays/village names, but not her chosen 2-picture pair.
+ */
+export const RECOVERY_SYMBOLS = [
+  { id: 'flower', labelMy: 'ပန်း', labelEn: 'Flower' },
+  { id: 'sun', labelMy: 'နေ', labelEn: 'Sun' },
+  { id: 'moon', labelMy: 'လ', labelEn: 'Moon' },
+  { id: 'star', labelMy: 'ကြယ်', labelEn: 'Star' },
+  { id: 'leaf', labelMy: 'သစ်ရွက်', labelEn: 'Leaf' },
+  { id: 'tea', labelMy: 'လက်ဖက်ရည်', labelEn: 'Tea Cup' },
+  { id: 'bird', labelMy: 'ငှက်', labelEn: 'Bird' },
+  { id: 'fish', labelMy: 'ငါး', labelEn: 'Fish' },
+  { id: 'heart', labelMy: 'အသည်း', labelEn: 'Heart' },
+];
 
 /**
  * Hashes a 4-digit PIN with a per-device salt using Web Crypto SHA-256.
@@ -79,9 +98,58 @@ export async function verifyLedgerPin(pin4) {
   }
 }
 
+const VALID_RECOVERY_IDS = new Set(RECOVERY_SYMBOLS.map((item) => item.id));
+
+function normalizeRecoveryPair(symbolIds) {
+  if (!Array.isArray(symbolIds) || symbolIds.length !== 2) return null;
+  const [first, second] = symbolIds.map((id) => String(id || '').trim());
+  if (!VALID_RECOVERY_IDS.has(first) || !VALID_RECOVERY_IDS.has(second) || first === second) {
+    return null;
+  }
+  return `${first}>${second}`;
+}
+
+export function hasRecoveryKey() {
+  try {
+    const raw = window.localStorage.getItem(RECOVERY_STORAGE_KEY);
+    if (!raw) return false;
+    const parsed = JSON.parse(raw);
+    return Boolean(parsed?.salt && parsed?.hash);
+  } catch {
+    return false;
+  }
+}
+
+export async function setRecoveryKey(symbolIds) {
+  const normalized = normalizeRecoveryPair(symbolIds);
+  if (!normalized) {
+    throw new Error('Recovery key must be 2 distinct symbols');
+  }
+  const salt = generateSalt();
+  const hash = await sha256Hex(`${salt}:${normalized}`);
+  window.localStorage.setItem(RECOVERY_STORAGE_KEY, JSON.stringify({ salt, hash }));
+  return true;
+}
+
+export async function verifyRecoveryKey(symbolIds) {
+  try {
+    const normalized = normalizeRecoveryPair(symbolIds);
+    if (!normalized) return false;
+    const raw = window.localStorage.getItem(RECOVERY_STORAGE_KEY);
+    if (!raw) return false;
+    const { salt, hash } = JSON.parse(raw);
+    if (!salt || !hash) return false;
+    const candidate = await sha256Hex(`${salt}:${normalized}`);
+    return candidate === hash;
+  } catch {
+    return false;
+  }
+}
+
 export function resetPinAndLedger() {
   try {
     window.localStorage.removeItem(PIN_STORAGE_KEY);
+    window.localStorage.removeItem(RECOVERY_STORAGE_KEY);
     window.localStorage.removeItem(LEDGER_STORAGE_KEY);
   } catch {
     // Ignore storage errors

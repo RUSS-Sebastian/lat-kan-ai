@@ -16,6 +16,7 @@
 | 8 | Stage 3 Buyer Quick-Order & 4-Digit PIN Sales Ledger | `#order=...` auto-open, Viber/SMS/Copy pre-filled message, `SHA-256` salted PIN setup/verify/reset, `localStorage` ledger, CSV export, Top-Seller Restock Tip | **Passed** | Verified sales summary, CSV export, synthetic demo rows, and production bundle compile cleanly |
 | 9 | Plain Burmese Comprehension & QR Clarity | Independent rural Burmese copy audit across catalog + Results cards; compact `#o=` catalog QR (`640px`, `356px` poster box, `imageSmoothingEnabled = false`) | **Passed** | Zero formal textbook terms, math ratios, or hardcoded MMK selling prices left; catalog QR shrunk to ~62 chars for crisp mobile scanning |
 | 10 | Rural Mobile UX/UI Polish (Stages 1–3) | Explicit step counters (`အဆင့် X / Y`), audio hint, cost undo (`-၁,၀၀၀`) + zero-cost guard, plain Privacy Shield verdict, full-width `360px` inputs, `56px` (`h-14`) PIN keypad, 2-step PIN confirmation, zero-typing saved-product sale chips, 2-tap safe delete | **Passed** | `npm run build` passed cleanly (`110.14 kB` gzip, 0 warnings/errors) |
+| 11 | Stage 3 Change PIN & Zero-Typing 2-Picture PIN Recovery | Salted `SHA-256` 2-picture recovery key setup/update, order-sensitive verification, duplicate/invalid pair rejection, non-destructive Forgot PIN reset preserving sales rows, 5-attempt 30s cooldown, Change PIN (current → new → confirm), last-resort full reset | **Passed** | Node assertions (`ALL_PIN_RECOVERY_TESTS_PASSED`) + `npm run build` passed cleanly (0 errors) |
 
 ---
 
