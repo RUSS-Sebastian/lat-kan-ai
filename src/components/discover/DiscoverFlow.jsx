@@ -39,6 +39,7 @@ export default function DiscoverFlow({
   savedIdeaIds = [],
   onToggleSaveIdea,
   onSelectProduct,
+  onOpenSavedIdeas,
 }) {
   const isMy = lang === 'my';
 
@@ -197,6 +198,25 @@ export default function DiscoverFlow({
     return (
       <section className="animate-fade-up pt-1">
         {progressBar(1)}
+
+        {/* Calm 1-tap shortcut to view already-saved ideas & their full making guides */}
+        {savedIdeaIds.length > 0 && onOpenSavedIdeas && (
+          <button
+            type="button"
+            onClick={onOpenSavedIdeas}
+            className="mb-3.5 flex w-full items-center justify-between gap-2 rounded-2xl border border-[#E7B14A]/55 bg-[#FFF7E6] px-3.5 py-2.5 text-left transition hover:border-[#D76B7F] active:scale-[0.99]"
+          >
+            <span className="inline-flex min-w-0 items-center gap-2 text-[13px] font-bold text-[#7A2E4A]">
+              <BookmarkCheck className="h-4 w-4 shrink-0 text-[#D76B7F]" />
+              <span className="truncate">
+                {isMy
+                  ? `သိမ်းထားပြီး (${savedIdeaIds.length}) ခု ပြန်ကြည့်မယ်`
+                  : `View ${savedIdeaIds.length} saved ${savedIdeaIds.length === 1 ? 'idea' : 'ideas'}`}
+              </span>
+            </span>
+            <ChevronRight className="h-4 w-4 shrink-0 text-[#7A2E4A]" />
+          </button>
+        )}
 
         <h1 className="text-[22px] font-bold leading-snug tracking-tight text-[#521A2F]">
           {isMy ? 'အိမ်မှာ ဘာအမျိုးအစား ရှိလဲ?' : 'What category do you have?'}

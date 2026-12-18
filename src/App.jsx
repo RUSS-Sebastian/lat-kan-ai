@@ -10,6 +10,7 @@ import CreateFlow from './components/create/CreateFlow.jsx';
 import BuyerOrderView from './components/sell/BuyerOrderView.jsx';
 import SellLedgerFlow from './components/sell/SellLedgerFlow.jsx';
 import { parseOrderFromHash } from './services/orderQr.js';
+import { findCatalogProductById } from './data/discoverCatalog.js';
 
 const SAVED_IDEAS_KEY = 'latkan_saved_ideas_v1';
 const LEGACY_PRODUCT_KEY = 'latkan_selected_product_v1';
@@ -30,6 +31,10 @@ function normalizeIdeaForStorage(idea) {
     unitGuideEn: idea.unitGuideEn || '',
     prepTimeMy: idea.prepTimeMy || '',
     prepTimeEn: idea.prepTimeEn || '',
+    shelfLifeMy: idea.shelfLifeMy || '',
+    shelfLifeEn: idea.shelfLifeEn || '',
+    extraNeedsMy: idea.extraNeedsMy || '',
+    extraNeedsEn: idea.extraNeedsEn || '',
     batchRatioMy: idea.batchRatioMy || '',
     batchRatioEn: idea.batchRatioEn || '',
     stepsMy: Array.isArray(idea.stepsMy) ? idea.stepsMy : [],
@@ -46,6 +51,20 @@ function normalizeIdeaForStorage(idea) {
   };
 }
 
+function hydrateSavedIdea(item) {
+  const catalogMatch = item?.id ? findCatalogProductById(item.id) : null;
+  if (!catalogMatch) return normalizeIdeaForStorage(item);
+  // Backfill any card details (e.g. shelfLife, extraNeeds) for ideas saved before this update
+  return normalizeIdeaForStorage({
+    ...catalogMatch,
+    ...item,
+    shelfLifeMy: item.shelfLifeMy || catalogMatch.shelfLifeMy || '',
+    shelfLifeEn: item.shelfLifeEn || catalogMatch.shelfLifeEn || '',
+    extraNeedsMy: item.extraNeedsMy || catalogMatch.extraNeedsMy || '',
+    extraNeedsEn: item.extraNeedsEn || catalogMatch.extraNeedsEn || '',
+  });
+}
+
 /**
  * Safely loads the seller's saved product ideas from localStorage
  * (automatically migrating any earlier single saved product).
@@ -56,14 +75,17 @@ function loadSavedIdeas() {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) {
-        return parsed.filter((x) => x && (x.nameMy || x.nameEn)).slice(0, MAX_SAVED_IDEAS);
+        return parsed
+          .filter((x) => x && (x.nameMy || x.nameEn))
+          .slice(0, MAX_SAVED_IDEAS)
+          .map(hydrateSavedIdea);
       }
     }
     const legacyRaw = window.localStorage.getItem(LEGACY_PRODUCT_KEY);
     if (legacyRaw) {
       const legacy = JSON.parse(legacyRaw);
       if (legacy && (legacy.nameMy || legacy.nameEn)) {
-        return [normalizeIdeaForStorage(legacy)];
+        return [hydrateSavedIdea(legacy)];
       }
     }
     return [];
@@ -471,6 +493,11 @@ export default function App() {
                 savedIdeaIds={savedIdeaIds}
                 onToggleSaveIdea={handleToggleSaveIdea}
                 onSelectProduct={handleSelectProduct}
+                onOpenSavedIdeas={() => {
+                  setCreateFromHome(true);
+                  setScreen('create');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
               />
             )}
 
