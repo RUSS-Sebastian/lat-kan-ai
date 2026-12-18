@@ -13,22 +13,38 @@ import { findCatalogProductById } from '../data/discoverCatalog.js';
  */
 
 const PICKUP_CODE_MAP = {
+  flexible: { code: 'f', my: 'ချိန်းပြီး ယူလို့ရတယ်', en: 'Arrange when ordering' },
   morning: { code: 'm', my: 'မနက် ၇–၁၀ နာရီ', en: 'Morning 7–10 AM' },
   afternoon: { code: 'a', my: 'နေ့လယ် ၁–၄ နာရီ', en: 'Afternoon 1–4 PM' },
   evening: { code: 'e', my: 'ညနေ ၅–၇ နာရီ', en: 'Evening 5–7 PM' },
 };
 
 function pickupIdToCode(pickupId, pickupWindowMy = '') {
+  if (pickupId === 'custom') {
+    const clean = (pickupWindowMy || '').trim().slice(0, 36);
+    return clean ? `~${toBase64Url(clean)}` : 'f';
+  }
   if (PICKUP_CODE_MAP[pickupId]) return PICKUP_CODE_MAP[pickupId].code;
+  if (pickupWindowMy.includes('ချိန်း') || /arrange|flexible/i.test(pickupWindowMy)) return 'f';
   if (pickupWindowMy.includes('မနက်') || /morning/i.test(pickupWindowMy)) return 'm';
   if (pickupWindowMy.includes('နေ့လယ်') || /afternoon/i.test(pickupWindowMy)) return 'a';
-  return 'e';
+  if (pickupWindowMy.includes('ညနေ') || /evening/i.test(pickupWindowMy)) return 'e';
+  const clean = (pickupWindowMy || '').trim().slice(0, 36);
+  return clean ? `~${toBase64Url(clean)}` : 'f';
 }
 
 function pickupCodeToLabel(code, lang = 'my') {
+  if (code && code.startsWith('~') && code.length > 1) {
+    try {
+      const decoded = fromBase64Url(code.slice(1)).trim();
+      if (decoded) return decoded;
+    } catch {
+      // Fall back to flexible label below
+    }
+  }
   const entry =
     Object.values(PICKUP_CODE_MAP).find((v) => v.code === code) ||
-    PICKUP_CODE_MAP.evening;
+    PICKUP_CODE_MAP.flexible;
   return lang === 'en' ? entry.en : entry.my;
 }
 
@@ -58,7 +74,7 @@ export function buildOrderShareUrl({
   nameEn = '',
   unitGuideMy = '',
   priceMmk = 3000,
-  pickupId = 'evening',
+  pickupId = 'flexible',
   pickupWindowMy = '',
   sellerName = '',
   contactPhone = '',

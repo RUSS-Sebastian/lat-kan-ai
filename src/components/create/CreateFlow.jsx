@@ -30,11 +30,10 @@ import {
 
 const BANKNOTES = [500, 1000, 5000, 10000];
 
-const PICKUP_WINDOWS = [
-  { id: 'morning', labelMy: 'မနက် ၇–၁၀ နာရီ', labelEn: 'Morning 7–10 AM' },
-  { id: 'afternoon', labelMy: 'နေ့လယ် ၁–၄ နာရီ', labelEn: 'Afternoon 1–4 PM' },
-  { id: 'evening', labelMy: 'ညနေ ၅–၇ နာရီ', labelEn: 'Evening 5–7 PM' },
-];
+const FLEXIBLE_PICKUP = {
+  my: 'ချိန်းပြီး ယူလို့ရတယ်',
+  en: 'Arrange when ordering',
+};
 
 function roundUpTo500(val) {
   if (!val || val <= 0) return 500;
@@ -98,7 +97,8 @@ export default function CreateFlow({
   const [productNameInput, setProductNameInput] = useState(
     selectedProduct ? (isMy ? selectedProduct.nameMy : selectedProduct.nameEn) : ''
   );
-  const [pickupId, setPickupId] = useState('evening');
+  const [pickupId, setPickupId] = useState('flexible');
+  const [customPickupTime, setCustomPickupTime] = useState('');
   const [sellerName, setSellerName] = useState('');
   const [contactPhone, setContactPhone] = useState('');
 
@@ -254,8 +254,14 @@ export default function CreateFlow({
       : isMy
         ? '၁ ထုပ်'
         : '1 pack';
-    const pickupObj = PICKUP_WINDOWS.find((w) => w.id === pickupId) || PICKUP_WINDOWS[2];
-    const pickupText = isMy ? pickupObj.labelMy : pickupObj.labelEn;
+    const trimmedCustomTime = customPickupTime.trim();
+    const effectivePickupId = pickupId === 'custom' && trimmedCustomTime ? 'custom' : 'flexible';
+    const pickupText =
+      effectivePickupId === 'custom'
+        ? trimmedCustomTime
+        : isMy
+          ? FLEXIBLE_PICKUP.my
+          : FLEXIBLE_PICKUP.en;
 
     try {
       const nextOrderUrl = buildOrderShareUrl({
@@ -264,7 +270,7 @@ export default function CreateFlow({
         nameEn: activeName,
         unitGuideMy: unitGuide,
         priceMmk: sellingPrice,
-        pickupId,
+        pickupId: effectivePickupId,
         pickupWindowMy: pickupText,
         sellerName,
         contactPhone,
@@ -1160,32 +1166,86 @@ export default function CreateFlow({
             : 'Choose a pickup window that fits around your household schedule.'}
         </p>
 
-        {/* 3 Clean Care-Time Pickup Buttons */}
-        <div className="mt-4 space-y-2">
-          {PICKUP_WINDOWS.map((win) => {
-            const active = pickupId === win.id;
-            return (
-              <button
-                key={win.id}
-                type="button"
-                onClick={() => setPickupId(win.id)}
-                className={`flex w-full items-center justify-between rounded-2xl border px-4 py-3.5 text-left transition ${
-                  active
-                    ? 'border-[#D76B7F] bg-[#FFF7E6] ring-1 ring-[#D76B7F]'
-                    : 'border-[#EFE1D6] bg-white hover:border-[#D76B7F]/60'
-                }`}
-              >
-                <span className="text-[15px] font-bold text-[#3B1A26]">
-                  {isMy ? win.labelMy : win.labelEn}
+        {/* 2 Clean Unrestricted Pickup Choices: Flexible OR Write My Own Time */}
+        <div className="mt-4 space-y-2.5">
+          <button
+            type="button"
+            onClick={() => setPickupId('flexible')}
+            className={`flex w-full items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 text-left transition ${
+              pickupId === 'flexible'
+                ? 'border-[#D76B7F] bg-[#FFF7E6] ring-1 ring-[#D76B7F]'
+                : 'border-[#EFE1D6] bg-white hover:border-[#D76B7F]/60'
+            }`}
+          >
+            <div className="min-w-0">
+              <span className="block text-[15px] font-bold text-[#3B1A26]">
+                {isMy ? FLEXIBLE_PICKUP.my : FLEXIBLE_PICKUP.en}
+              </span>
+              <span className="mt-0.5 block text-[11.5px] text-[#7B5B67]">
+                {isMy
+                  ? 'မှာတဲ့အချိန် ကိုယ်အားတဲ့အချိန် ညှိပြီး ချိန်းနိုင်'
+                  : 'Agree on a pickup time when the buyer messages'}
+              </span>
+            </div>
+            {pickupId === 'flexible' && (
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#D76B7F] text-white">
+                <Check className="h-3.5 w-3.5" />
+              </span>
+            )}
+          </button>
+
+          <div
+            className={`rounded-2xl border transition ${
+              pickupId === 'custom'
+                ? 'border-[#D76B7F] bg-[#FFF7E6] ring-1 ring-[#D76B7F]'
+                : 'border-dashed border-[#D76B7F]/55 bg-[#FFFDF5] hover:border-[#7A2E4A] hover:bg-white'
+            }`}
+          >
+            <button
+              type="button"
+              onClick={() => setPickupId('custom')}
+              className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left"
+            >
+              <div className="min-w-0">
+                <span className="block text-[15px] font-bold text-[#3B1A26]">
+                  {isMy ? 'ကိုယ်တိုင် အချိန်ရေးမယ်' : 'Write my own pickup time'}
                 </span>
-                {active && (
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#D76B7F] text-white">
-                    <Check className="h-3.5 w-3.5" />
-                  </span>
-                )}
-              </button>
-            );
-          })}
+                <span className="mt-0.5 block text-[11.5px] text-[#7B5B67]">
+                  {isMy
+                    ? 'ကိုယ်အားတဲ့အချိန် အတိအကျ ရေးထည့်ထားနိုင်'
+                    : 'Set any hours or days that fit your schedule'}
+                </span>
+              </div>
+              {pickupId === 'custom' ? (
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#D76B7F] text-white">
+                  <Check className="h-3.5 w-3.5" />
+                </span>
+              ) : (
+                <ChevronRight className="h-4 w-4 shrink-0 text-[#9A7A86]" />
+              )}
+            </button>
+
+            {pickupId === 'custom' && (
+              <div className="animate-fade-up px-4 pb-4">
+                <label htmlFor="create-custom-pickup" className="sr-only">
+                  {isMy ? 'ယူလို့ရမယ့်အချိန်' : 'Your pickup time'}
+                </label>
+                <input
+                  id="create-custom-pickup"
+                  type="text"
+                  maxLength={36}
+                  value={customPickupTime}
+                  onChange={(e) => setCustomPickupTime(e.target.value)}
+                  placeholder={
+                    isMy
+                      ? 'ဥပမာ - မနက် ၁၀–၁၂ (သို့) ညနေ ၅ နာရီနောက်ပိုင်း'
+                      : 'e.g., 10 AM – 12 PM or Weekends'
+                  }
+                  className="h-11 w-full rounded-xl bg-white px-3.5 text-sm text-[#3B1A26] ring-1 ring-[#EFE1D6] focus:ring-[#7A2E4A]"
+                />
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Full-Width 360px-Comfortable Optional Details */}
