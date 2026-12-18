@@ -38,6 +38,14 @@ const FLEXIBLE_PICKUP = {
   en: 'Arrange when ordering',
 };
 
+const MYANMAR_DIGITS = ['၀', '၁', '၂', '၃', '၄', '၅', '၆', '၇', '၈', '၉'];
+
+function formatDisplayNumber(val, isMy) {
+  const str = Number(val || 0).toLocaleString();
+  if (!isMy) return str;
+  return str.replace(/[0-9]/g, (d) => MYANMAR_DIGITS[Number(d)]);
+}
+
 function roundUpTo500(val) {
   if (!val || val <= 0) return 500;
   return Math.ceil(val / 500) * 500;
@@ -67,6 +75,7 @@ export default function CreateFlow({
   onOpenBuyerPreview,
 }) {
   const isMy = lang === 'my';
+  const fmt = (n) => formatDisplayNumber(n, isMy);
   const fileInputRef = useRef(null);
 
   const [step, setStep] = useState(() =>
@@ -378,7 +387,7 @@ export default function CreateFlow({
   const progressBar = (activeStep) => (
     <div className="mb-4">
       <div className="mb-1.5 flex items-center justify-between text-[11px] font-semibold text-[#7B5B67]">
-        <span>{isMy ? `အဆင့် ${activeStep} / ၅` : `Step ${activeStep} of 5`}</span>
+        <span>{isMy ? `အဆင့် ${fmt(activeStep)} / ၅` : `Step ${activeStep} of 5`}</span>
       </div>
       <div className="flex items-center gap-1.5" aria-hidden="true">
         {[1, 2, 3, 4, 5].map((n) => (
@@ -444,7 +453,7 @@ export default function CreateFlow({
                   </span>
                   <span className="mt-0.5 block truncate text-xs text-[#7B5B67]">
                     {item.savedPricing?.sellingPrice
-                      ? `${item.savedPricing.sellingPrice.toLocaleString()} ${isMy ? 'ကျပ်' : 'MMK'}`
+                      ? `${fmt(item.savedPricing.sellingPrice)} ${isMy ? 'ကျပ်' : 'MMK'}`
                       : isMy
                         ? item.unitGuideMy || 'ဈေးသတ်မှတ်ရန်'
                         : item.unitGuideEn || 'Set price'}
@@ -574,9 +583,9 @@ export default function CreateFlow({
                   type="text"
                   inputMode="numeric"
                   aria-label={isMy ? 'စုစုပေါင်း အရင်းငွေ (ကျပ်)' : 'Total batch cost in MMK'}
-                  value={batchCost === 0 ? '' : batchCost.toLocaleString()}
+                  value={batchCost === 0 ? '' : fmt(batchCost)}
                   onChange={(e) => handleCostInput(e.target.value)}
-                  placeholder="0"
+                  placeholder={isMy ? '၀' : '0'}
                   className="w-36 border-b border-dashed border-[#D76B7F]/45 bg-transparent pb-0.5 text-center text-[30px] font-extrabold tracking-tight text-[#3B1A26] focus:border-[#7A2E4A] focus:outline-none"
                 />
                 <span className="text-base font-bold text-[#7A2E4A]">
@@ -603,8 +612,8 @@ export default function CreateFlow({
                     className="rounded-full bg-[#FFFDF5] px-3 py-1 text-xs font-bold text-[#7A2E4A] ring-1 ring-[#EFE1D6] hover:ring-[#D76B7F] active:scale-95"
                   >
                     {isMy
-                      ? `−${lastAddedNote.toLocaleString()} ပြန်နုတ်`
-                      : `−${lastAddedNote.toLocaleString()} back`}
+                      ? `−${fmt(lastAddedNote)} ပြန်နုတ်`
+                      : `−${fmt(lastAddedNote)} back`}
                   </button>
                 )}
                 <button
@@ -627,7 +636,7 @@ export default function CreateFlow({
                 onClick={() => handleAddBanknote(amt)}
                 className="rounded-xl border border-[#D76B7F]/40 bg-[#FFF7E6] py-3 text-xs font-bold text-[#7A2E4A] shadow-sm transition hover:border-[#D76B7F] hover:bg-[#D76B7F] hover:text-white active:scale-95"
               >
-                +{amt.toLocaleString()}
+                +{fmt(amt)}
               </button>
             ))}
           </div>
@@ -686,7 +695,7 @@ export default function CreateFlow({
                 <Minus className="h-4 w-4" />
               </button>
               <div className="text-center">
-                <span className="text-xl font-extrabold text-[#3B1A26]">{batchCount}</span>
+                <span className="text-xl font-extrabold text-[#3B1A26]">{fmt(batchCount)}</span>
                 <span className="ml-1.5 text-xs font-bold text-[#7B5B67]">
                   {isMy ? 'ထုပ် / ခု' : 'packs / pcs'}
                 </span>
@@ -712,7 +721,7 @@ export default function CreateFlow({
                   </span>
                 </div>
                 <span className="shrink-0 text-sm font-extrabold text-[#7A2E4A]">
-                  {perUnitCost.toLocaleString()} {isMy ? 'ကျပ်' : 'MMK'}
+                  {fmt(perUnitCost)} {isMy ? 'ကျပ်' : 'MMK'}
                 </span>
               </div>
             ) : (
@@ -774,8 +783,8 @@ export default function CreateFlow({
                 ? 'အိမ်ထွက် (ငွေမကုန်)'
                 : '0 cash'
               : isMy
-                ? `အရင်း ${batchCost.toLocaleString()} ကျပ် • ${batchCount} ခု`
-                : `Cost ${batchCost.toLocaleString()} MMK • ${batchCount} pcs`}
+                ? `အရင်း ${fmt(batchCost)} ကျပ် • ${fmt(batchCount)} ခု`
+                : `Cost ${fmt(batchCost)} MMK • ${fmt(batchCount)} pcs`}
           </span>
         </button>
 
@@ -788,8 +797,8 @@ export default function CreateFlow({
               ? 'သင့်လက်ရာနဲ့ အချိန်အတွက် မျှတတဲ့ဈေး ၁ ခု ရွေးပါ'
               : 'Pick a fair price for your skill & time'
             : isMy
-              ? `၁ ခု အရင်း = ${perUnitCost.toLocaleString()} ကျပ် (ဒီအောက် မရောင်းရ)`
-              : `Break-even cost: ${perUnitCost.toLocaleString()} MMK (sell above this)`}
+              ? `၁ ခု အရင်း = ${fmt(perUnitCost)} ကျပ် (ဒီအောက် မရောင်းရ)`
+              : `Break-even cost: ${fmt(perUnitCost)} MMK (sell above this)`}
         </p>
 
         {/* 3 Clean Tappable Price Cards */}
@@ -824,14 +833,14 @@ export default function CreateFlow({
                         ? tier.hintMy
                         : tier.hintEn
                       : isMy
-                        ? `၁ ခု အမြတ် +${profit.toLocaleString()} ကျပ်`
-                        : `+${profit.toLocaleString()} MMK profit each`}
+                        ? `၁ ခု အမြတ် +${fmt(profit)} ကျပ်`
+                        : `+${fmt(profit)} MMK profit each`}
                   </span>
                 </div>
 
                 <div className="flex items-center gap-2.5">
                   <span className="text-base font-extrabold text-[#7A2E4A]">
-                    {tier.price.toLocaleString()} {isMy ? 'ကျပ်' : 'MMK'}
+                    {fmt(tier.price)} {isMy ? 'ကျပ်' : 'MMK'}
                   </span>
                   <div className="flex h-7 w-7 shrink-0 items-center justify-center text-[#B2959F] transition group-hover:translate-x-0.5 group-hover:text-[#7A2E4A]">
                     <ChevronRight className="h-4 w-4" />
@@ -877,7 +886,7 @@ export default function CreateFlow({
                     type="text"
                     inputMode="numeric"
                     aria-label={isMy ? 'ကိုယ်တိုင်သတ်မှတ်မယ့် ရောင်းဈေး (ကျပ်)' : 'Custom selling price in MMK'}
-                    value={sellingPrice === 0 ? '' : sellingPrice.toLocaleString()}
+                    value={sellingPrice === 0 ? '' : fmt(sellingPrice)}
                     onChange={(e) => {
                       const normalized = e.target.value.replace(/[၀-၉]/g, (d) =>
                         String(d.charCodeAt(0) - 0x1040)
@@ -885,7 +894,7 @@ export default function CreateFlow({
                       const digits = normalized.replace(/[^0-9]/g, '');
                       setSellingPrice(digits ? Math.min(500000, parseInt(digits, 10)) : 0);
                     }}
-                    placeholder="0"
+                    placeholder={isMy ? '၀' : '0'}
                     className="w-36 border-b border-dashed border-[#D76B7F]/45 bg-transparent pb-0.5 text-center text-[28px] font-extrabold tracking-tight text-[#7A2E4A] focus:border-[#7A2E4A] focus:outline-none"
                   />
                   <span className="text-base font-bold text-[#7A2E4A]">
@@ -896,8 +905,8 @@ export default function CreateFlow({
                 {!zeroCash && sellingPrice > 0 && !isBelowCost ? (
                   <span className="mt-1 text-xs font-semibold text-emerald-700">
                     {isMy
-                      ? `၁ ခု အမြတ် +${(sellingPrice - perUnitCost).toLocaleString()} ကျပ်`
-                      : `+${(sellingPrice - perUnitCost).toLocaleString()} MMK profit each`}
+                      ? `၁ ခု အမြတ် +${fmt(sellingPrice - perUnitCost)} ကျပ်`
+                      : `+${fmt(sellingPrice - perUnitCost)} MMK profit each`}
                   </span>
                 ) : (
                   <span className="mt-1 text-[11px] text-[#9A7A86]">
@@ -918,7 +927,7 @@ export default function CreateFlow({
                         }
                         className="flex h-11 items-center justify-center rounded-xl bg-[#FFFDF5] text-xs font-bold text-[#7A2E4A] ring-1 ring-[#EFE1D6] transition hover:ring-[#D76B7F] active:scale-95"
                       >
-                        −{Math.abs(delta).toLocaleString()}
+                        −{fmt(Math.abs(delta))}
                       </button>
                     ))}
                   </div>
@@ -932,7 +941,7 @@ export default function CreateFlow({
                         }
                         className="flex h-11 items-center justify-center rounded-xl border border-[#D76B7F]/40 bg-[#FFF7E6] text-xs font-bold text-[#7A2E4A] transition hover:border-[#D76B7F] hover:bg-[#D76B7F] hover:text-white active:scale-95"
                       >
-                        +{delta.toLocaleString()}
+                        +{fmt(delta)}
                       </button>
                     ))}
                   </div>
@@ -953,8 +962,8 @@ export default function CreateFlow({
                       }`}
                     >
                       {delta < 0
-                        ? `−${Math.abs(delta).toLocaleString()}`
-                        : `+${delta.toLocaleString()}`}
+                        ? `−${fmt(Math.abs(delta))}`
+                        : `+${fmt(delta)}`}
                     </button>
                   ))}
                 </div>
@@ -968,8 +977,8 @@ export default function CreateFlow({
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>
                     {isMy
-                      ? `သတိ — အရင်း (${perUnitCost.toLocaleString()} ကျပ်) အောက် ရောက်နေလို့ ရှုံးနိုင်ပါတယ်`
-                      : `Warning — below your ${perUnitCost.toLocaleString()} MMK break-even cost!`}
+                      ? `သတိ — အရင်း (${fmt(perUnitCost)} ကျပ်) အောက် ရောက်နေလို့ ရှုံးနိုင်ပါတယ်`
+                      : `Warning — below your ${fmt(perUnitCost)} MMK break-even cost!`}
                   </span>
                 </div>
               )}
@@ -1012,7 +1021,7 @@ export default function CreateFlow({
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>
-            {sellingPrice.toLocaleString()} {isMy ? 'ကျပ်' : 'MMK'}
+            {fmt(sellingPrice)} {isMy ? 'ကျပ်' : 'MMK'}
           </span>
         </button>
 
