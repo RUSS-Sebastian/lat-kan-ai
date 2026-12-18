@@ -991,8 +991,8 @@ export default function DiscoverFlow({
                 {isSaved && (
                   <p className="mt-2 text-center text-[11.5px] font-medium text-[#7A2E4A]">
                     {isMy
-                      ? 'သိမ်းပြီးပါပြီ — မူလစာမျက်နှာ "ရောင်းဖို့ပုံ လုပ်မယ်" ထဲမှာ ပြန်ရှာနိုင်ပါတယ်။'
-                      : 'Saved — find it anytime under "Selling Picture" on Home.'}
+                      ? 'သိမ်းပြီးပါပြီ — မူလစာမျက်နှာ "သိမ်းထားတဲ့ စိတ်ကူးများ" ထဲမှာ အချိန်မရွေး ပြန်ကြည့်နိုင်ပါတယ်။'
+                      : 'Saved — view anytime in "Saved Ideas" on Home.'}
                   </p>
                 )}
               </article>

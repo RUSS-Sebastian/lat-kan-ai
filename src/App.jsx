@@ -2,10 +2,13 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
+  BookmarkCheck,
+  ChevronRight,
   WifiOff,
 } from 'lucide-react';
 import { useOnlineStatus } from './hooks/useOnlineStatus.js';
 import DiscoverFlow from './components/discover/DiscoverFlow.jsx';
+import SavedIdeasView from './components/discover/SavedIdeasView.jsx';
 import CreateFlow from './components/create/CreateFlow.jsx';
 import BuyerOrderView from './components/sell/BuyerOrderView.jsx';
 import SellLedgerFlow from './components/sell/SellLedgerFlow.jsx';
@@ -238,16 +241,6 @@ export default function App() {
     [selectedProduct?.id]
   );
 
-  const savedCountLabelMy =
-    savedIdeas.length > 0
-      ? `သိမ်းထားပြီး ${savedIdeas.length} ခု`
-      : 'ဓာတ်ပုံ • ဈေး • အမှာကုဒ်';
-
-  const savedCountLabelEn =
-    savedIdeas.length > 0
-      ? `${savedIdeas.length} saved ready`
-      : 'Safe photo & Order QR';
-
   return (
     <div className="latkan-stage min-h-screen sm:flex sm:items-start sm:justify-center sm:px-4 sm:py-6">
       {/* Realistic Mobile App Canvas (Full-bleed on phones, dignified framed sheet on desktop/projector) */}
@@ -408,6 +401,35 @@ export default function App() {
                 </div>
               </button>
 
+              {/* Calm Saved Ideas Strip (Only shown once user has saved ≥1 idea — keeps ideas separate from Selling Picture) */}
+              {savedIdeas.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setScreen('saved');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  className="mt-3 flex w-full items-center justify-between gap-2.5 rounded-2xl border border-[#E7B14A]/55 bg-[#FFF7E6] px-4 py-2.5 text-left shadow-[0_4px_14px_-8px_rgba(122,46,74,0.2)] transition hover:border-[#D76B7F] active:scale-[0.99]"
+                >
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-[#D76B7F] ring-1 ring-[#E7B14A]/50">
+                      <BookmarkCheck className="h-4 w-4" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block truncate text-[13.5px] font-bold leading-snug text-[#521A2F]">
+                        {isMy
+                          ? `သိမ်းထားတဲ့ စိတ်ကူးများ (${savedIdeas.length})`
+                          : `Saved Ideas (${savedIdeas.length})`}
+                      </span>
+                      <span className="block truncate text-[11px] text-[#7B5B67]">
+                        {isMy ? 'လုပ်နည်းပြန်ကြည့် • ဈေးတွက်မယ်' : 'View making guides & recipes'}
+                      </span>
+                    </span>
+                  </span>
+                  <ChevronRight className="h-4 w-4 shrink-0 text-[#7A2E4A]" />
+                </button>
+              )}
+
               {/* Secondary 2-Column Editorial Tiles: Create & Sell */}
               <div className="mt-3.5 grid grid-cols-2 gap-3.5">
                 <button
@@ -418,9 +440,6 @@ export default function App() {
                   }}
                   className="editorial-card group relative flex flex-col items-center rounded-[26px] px-3.5 pb-4 pt-4 text-center transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98]"
                 >
-                  {savedIdeas.length > 0 && (
-                    <span className="absolute right-3 top-3 h-2 w-2 rounded-full bg-[#E7B14A] ring-4 ring-[#FFF5DC]" />
-                  )}
                   <div className="h-20 w-20">
                     <img
                       src="/images/home-create.jpg"
@@ -435,7 +454,7 @@ export default function App() {
                     {isMy ? 'ရောင်းဖို့ပုံ လုပ်မယ်' : 'Selling Picture'}
                   </span>
                   <span className="mt-1 block text-[11px] leading-snug text-[#7B5B67]">
-                    {isMy ? savedCountLabelMy : savedCountLabelEn}
+                    {isMy ? 'ဓာတ်ပုံ • ဈေး • အမှာကုဒ်' : 'Safe photo & Order QR'}
                   </span>
                 </button>
 
@@ -494,8 +513,25 @@ export default function App() {
                 onToggleSaveIdea={handleToggleSaveIdea}
                 onSelectProduct={handleSelectProduct}
                 onOpenSavedIdeas={() => {
-                  setCreateFromHome(true);
+                  setScreen('saved');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+              />
+            )}
+
+            {screen === 'saved' && (
+              <SavedIdeasView
+                lang={lang}
+                savedIdeas={savedIdeas}
+                onRemoveSavedId={handleRemoveSavedIdea}
+                onStartCreate={(id) => {
+                  setActiveProductId(id);
+                  setCreateFromHome(false);
                   setScreen('create');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                onGoDiscover={() => {
+                  setScreen('discover');
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
               />

@@ -83,9 +83,8 @@ export default function CreateFlow({
   const fileInputRef = useRef(null);
 
   const [step, setStep] = useState(() =>
-    startAtPick && savedIdeas.length > 0 ? 'pick' : 'cost'
+    startAtPick && savedIdeas.length > 1 ? 'pick' : 'cost'
   );
-  const [expandedSavedId, setExpandedSavedId] = useState(null);
   const [showRecipeGuide, setShowRecipeGuide] = useState(false);
 
   // Sync saved pricing state cleanly for the active product
@@ -414,218 +413,86 @@ export default function CreateFlow({
   );
 
   // =========================================================================
-  // STEP 0: SAVED IDEAS LIBRARY (View full guide details or continue to poster)
+  // STEP 0: FAST PRODUCT PICKER (Only when opening Selling Picture w/ 2+ saved)
+  // Full saved-idea recipe browsing lives in SavedIdeasView (Discover journey).
   // =========================================================================
   if (step === 'pick') {
     return (
       <section className="animate-fade-up pt-1">
         <div className="flex items-center justify-between gap-2">
           <h1 className="text-2xl font-bold tracking-tight text-[#7A2E4A]">
-            {isMy ? 'သိမ်းထားတဲ့ ရောင်းကုန်များ' : 'Your saved ideas'}
+            {isMy ? 'ဘယ်ရောင်းကုန် ပုံလုပ်မလဲ?' : 'Which product for this poster?'}
           </h1>
           <button
             type="button"
             onClick={onGoDiscover}
-            className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#7A2E4A] shadow-sm ring-1 ring-[#EFE1D6] transition hover:border-[#D76B7F]"
+            className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#7A2E4A] shadow-sm ring-1 ring-[#EFE1D6] hover:border-[#D76B7F]"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>{isMy ? 'အသစ်ရှာ' : 'New'}</span>
           </button>
         </div>
 
-        <p className="mt-1 text-xs leading-relaxed text-[#7B5B67]">
-          {isMy
-            ? 'လုပ်နည်းကို အချိန်မရွေး ပြန်ဖတ်နိုင်ပြီး ရောင်းဖို့ပုံ ဆက်လုပ်နိုင်ပါတယ်။'
-            : 'Review how to make any saved idea anytime, or continue to price & poster.'}
-        </p>
-
-        {savedIdeas.length === 0 ? (
-          <div className="mt-5 rounded-3xl border border-[#EFE1D6] bg-white p-6 text-center shadow-sm">
-            <p className="text-sm font-semibold text-[#521A2F]">
-              {isMy ? 'သိမ်းထားတဲ့ ရောင်းကုန် မရှိသေးပါ' : 'No saved ideas yet'}
-            </p>
-            <p className="mt-1 text-xs text-[#7B5B67]">
-              {isMy
-                ? 'အိမ်မှာရှိတဲ့ ပစ္စည်းနဲ့ ရောင်းလို့ကောင်းမယ့် ပစ္စည်းအသစ် ရှာကြည့်ရအောင်။'
-                : 'Discover product ideas from what you already have at home.'}
-            </p>
-            <button
-              type="button"
-              onClick={onGoDiscover}
-              className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#D76B7F] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#BE566A]"
+        <div className="mt-4 space-y-2.5">
+          {savedIdeas.map((item) => (
+            <div
+              key={item.id}
+              className="group flex items-center gap-2 rounded-2xl border border-[#EFE1D6] bg-white p-2.5 pr-3 shadow-[0_3px_14px_-4px_rgba(122,46,74,0.08)] transition hover:border-[#D76B7F]/80"
             >
-              <span>{isMy ? 'ဘာရောင်းမလဲ ရှာမယ်' : 'Find What to Sell'}</span>
-              <ArrowRight className="h-4 w-4" />
-            </button>
-          </div>
-        ) : (
-          <div className="mt-4 space-y-3.5">
-            {savedIdeas.map((item) => {
-              const isOpen = expandedSavedId === item.id;
-              const steps = isMy ? item.stepsMy : item.stepsEn;
-              const prepAndShelf = [
-                isMy ? item.prepTimeMy : item.prepTimeEn,
-                isMy ? item.shelfLifeMy : item.shelfLifeEn,
-              ]
-                .filter(Boolean)
-                .join(isMy ? '၊ ' : ' • ');
-              const extraNeeds = isMy ? item.extraNeedsMy : item.extraNeedsEn;
-              const batchRatio = isMy ? item.batchRatioMy : item.batchRatioEn;
-              const packagingTip = isMy ? item.packagingTipMy : item.packagingTipEn;
-              const hasGuide =
-                (steps && steps.length > 0) || Boolean(batchRatio) || Boolean(packagingTip);
+              <button
+                type="button"
+                onClick={() => {
+                  onSelectSavedId?.(item.id);
+                  setStep('cost');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="flex min-w-0 flex-1 items-center gap-3 text-left"
+              >
+                {item.image && (
+                  <img
+                    src={item.image}
+                    alt={isMy ? item.nameMy : item.nameEn}
+                    className="h-14 w-14 shrink-0 rounded-xl object-cover ring-1 ring-[#EFE1D6]"
+                  />
+                )}
+                <div className="min-w-0 flex-1">
+                  <span className="block truncate text-[15px] font-bold text-[#3B1A26]">
+                    {isMy ? item.nameMy : item.nameEn}
+                  </span>
+                  <span className="mt-0.5 block truncate text-xs text-[#7B5B67]">
+                    {item.savedPricing?.sellingPrice
+                      ? `${fmt(item.savedPricing.sellingPrice)} ${isMy ? 'ကျပ်' : 'MMK'}`
+                      : isMy
+                        ? item.unitGuideMy || 'ဈေးသတ်မှတ်ရန်'
+                        : item.unitGuideEn || 'Set price'}
+                  </span>
+                </div>
+              </button>
 
-              return (
-                <article
-                  key={item.id}
-                  className="overflow-hidden rounded-3xl border border-[#EFE1D6] bg-white p-4 shadow-[0_4px_20px_-6px_rgba(122,46,74,0.1)] transition hover:border-[#E7B14A]"
-                >
-                  {/* Top Row: Photo + Title + Time/Shelf + Unit/Price + Remove */}
-                  <div className="flex items-start gap-3">
-                    {item.image && (
-                      <div className="h-[72px] w-[72px] shrink-0 overflow-hidden rounded-2xl bg-[#FFFDF5] ring-1 ring-[#EFE1D6]">
-                        <img
-                          src={item.image}
-                          alt={isMy ? item.nameMy : item.nameEn}
-                          width="72"
-                          height="72"
-                          loading="lazy"
-                          className="h-full w-full object-cover"
-                        />
-                      </div>
-                    )}
+              <button
+                type="button"
+                onClick={() => onRemoveSavedId?.(item.id)}
+                aria-label={isMy ? 'ဖယ်ရှားမယ်' : 'Remove'}
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#9D7B87] hover:bg-[#FFFDF5] hover:text-[#7A2E4A]"
+              >
+                <X className="h-4 w-4" />
+              </button>
 
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-start justify-between gap-2">
-                        <h2 className="text-[15.5px] font-bold leading-snug text-[#3B1A26]">
-                          {isMy ? item.nameMy : item.nameEn}
-                        </h2>
-                        <button
-                          type="button"
-                          onClick={() => onRemoveSavedId?.(item.id)}
-                          aria-label={isMy ? 'ဖယ်ရှားမယ်' : 'Remove'}
-                          className="-mr-1 -mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#9D7B87] transition hover:bg-[#FFFDF5] hover:text-[#7A2E4A]"
-                        >
-                          <X className="h-4 w-4" />
-                        </button>
-                      </div>
-
-                      {prepAndShelf && (
-                        <div className="mt-1 flex items-start gap-1.5 text-[12px] font-medium text-[#5A3A47]">
-                          <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D76B7F]" />
-                          <p className="leading-snug">{prepAndShelf}</p>
-                        </div>
-                      )}
-
-                      <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                        {(item.unitGuideMy || item.unitGuideEn) && (
-                          <span className="inline-block rounded-full bg-[#FFF7E6] px-2.5 py-0.5 text-[11px] font-semibold text-[#7A2E4A] ring-1 ring-[#E7B14A]/45">
-                            {isMy ? item.unitGuideMy : item.unitGuideEn}
-                          </span>
-                        )}
-                        {item.savedPricing?.sellingPrice && (
-                          <span className="inline-block rounded-full bg-[#7A2E4A]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#7A2E4A]">
-                            {fmt(item.savedPricing.sellingPrice)} {isMy ? 'ကျပ်' : 'MMK'}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Extra supplies check */}
-                  {extraNeeds && (
-                    <div className="mt-2.5 flex items-start gap-2 text-[12.5px] text-[#6F4E5A]">
-                      <Package className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#7A2E4A]" />
-                      <p className="leading-relaxed">
-                        <span className="font-semibold text-[#3B1A26]">
-                          {isMy ? 'ထပ်လိုတာ - ' : 'Needs: '}
-                        </span>
-                        {extraNeeds}
-                      </p>
-                    </div>
-                  )}
-
-                  {/* Expandable "How to make" Guide (same calm pattern as Stage 1) */}
-                  {hasGuide && (
-                    <div className="mt-3">
-                      <button
-                        type="button"
-                        onClick={() => setExpandedSavedId(isOpen ? null : item.id)}
-                        aria-expanded={isOpen}
-                        className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#7B5B67] transition hover:text-[#7A2E4A]"
-                      >
-                        <span>
-                          {isOpen
-                            ? isMy
-                              ? 'လုပ်နည်း ပိတ်မယ်'
-                              : 'Hide guide'
-                            : isMy
-                              ? 'လုပ်နည်း ကြည့်မယ်'
-                              : 'How to make'}
-                        </span>
-                        {isOpen ? (
-                          <ChevronUp className="h-4 w-4" />
-                        ) : (
-                          <ChevronDown className="h-4 w-4" />
-                        )}
-                      </button>
-
-                      {isOpen && (
-                        <div className="animate-fade-up mt-2.5 rounded-2xl bg-[#FFFDF5] p-3.5 text-[13px] text-[#3B1A26] ring-1 ring-[#EFE1D6]">
-                          {batchRatio && (
-                            <p className="mb-2.5 rounded-xl bg-white px-3 py-2 leading-relaxed text-[#3B1A26] ring-1 ring-[#EFE1D6]">
-                              <span className="font-bold text-[#7A2E4A]">
-                                {isMy ? 'တစ်ခါလုပ်စာ လိုတာတွေ - ' : 'Starter batch: '}
-                              </span>
-                              {batchRatio}
-                            </p>
-                          )}
-                          {steps?.length > 0 && (
-                            <ol className="list-decimal space-y-2 pl-4 leading-relaxed">
-                              {steps.map((s, i) => (
-                                <li key={i}>{s}</li>
-                              ))}
-                            </ol>
-                          )}
-                          {packagingTip && (
-                            <p className="mt-3 border-t border-[#EFE1D6] pt-2.5 leading-relaxed text-[#6F4E5A]">
-                              <span className="font-semibold text-[#7A2E4A]">
-                                {isMy ? 'ထုပ်ပိုးနည်းနဲ့ အကြံလေး - ' : 'Packing & tip: '}
-                              </span>
-                              {packagingTip}
-                            </p>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {/* Primary Action: Continue to Price & Selling Picture */}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onSelectSavedId?.(item.id);
-                      setStep('cost');
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    className="mt-3.5 flex min-h-[46px] w-full items-center justify-center gap-1.5 rounded-full bg-[#D76B7F] px-4 py-2 text-sm font-bold text-white shadow-[0_8px_20px_-8px_rgba(215,107,127,0.7)] transition hover:bg-[#BE566A] active:scale-[0.99]"
-                  >
-                    <span>
-                      {item.savedPricing?.sellingPrice
-                        ? isMy
-                          ? 'ရောင်းပုံ ဆက်လုပ်မယ်'
-                          : 'Continue Poster'
-                        : isMy
-                          ? 'ဈေးတွက်ပြီး ပုံလုပ်မယ်'
-                          : 'Set Price & Poster'}
-                    </span>
-                    <ArrowRight className="h-4 w-4 shrink-0" />
-                  </button>
-                </article>
-              );
-            })}
-          </div>
-        )}
+              <button
+                type="button"
+                onClick={() => {
+                  onSelectSavedId?.(item.id);
+                  setStep('cost');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                aria-label={isMy ? 'ရွေးမယ်' : 'Select'}
+                className="flex h-7 w-7 shrink-0 items-center justify-center text-[#B2959F] transition group-hover:translate-x-0.5 group-hover:text-[#7A2E4A]"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+          ))}
+        </div>
       </section>
     );
   }
@@ -712,7 +579,7 @@ export default function CreateFlow({
           {selectedProduct ? (
             <button
               type="button"
-              onClick={() => (savedIdeas.length > 0 ? setStep('pick') : onGoDiscover?.())}
+              onClick={() => (savedIdeas.length > 1 ? setStep('pick') : onGoDiscover?.())}
               className="inline-flex max-w-full items-center gap-2 rounded-full bg-white py-1 pl-1.5 pr-3 text-xs font-semibold text-[#7A2E4A] shadow-sm ring-1 ring-[#EFE1D6] hover:ring-[#D76B7F]"
             >
               {selectedProduct.image && (
