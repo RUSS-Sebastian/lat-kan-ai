@@ -485,16 +485,6 @@ export default function SellLedgerFlow({
     );
   };
 
-  const handleLockNow = () => {
-    setUnlocked(false);
-    setAuthView(pinExists ? 'unlock' : 'setup_pin_1');
-    setLedgerView('main');
-    setSecurityNotice('');
-    setShowAddForm(false);
-    setConfirmDeleteId(null);
-    clearTransientSecurityState();
-  };
-
   const handleResetAll = () => {
     resetPinAndLedger();
     setPinExists(false);
@@ -904,117 +894,6 @@ export default function SellLedgerFlow({
   // =========================================================================
   // UNLOCKED SECURITY SETTINGS VIEWS (CHANGE PIN & MANAGE 2-PICTURE KEY)
   // =========================================================================
-  if (ledgerView === 'security_menu') {
-    return (
-      <section className="animate-fade-up space-y-4 pt-1">
-        <div className="flex items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              clearTransientSecurityState();
-              setLedgerView('main');
-            }}
-            className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-[#7A2E4A] ring-1 ring-[#EFE1D6] hover:border-[#D76B7F]"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            <span>{isMy ? 'စာရင်းသို့ ပြန်သွားမယ်' : 'Back to Ledger'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleLockNow}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#7A2E4A] px-3.5 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-[#61223A]"
-          >
-            <Lock className="h-3.5 w-3.5" />
-            <span>{isMy ? 'လော့ခ်ချမယ်' : 'Lock Now'}</span>
-          </button>
-        </div>
-
-        <div className="editorial-card rounded-3xl p-5">
-          <h1 className="text-lg font-bold text-[#521A2F]">
-            {isMy ? 'လျှို့ဝှက်နံပါတ်နှင့် လုံခြုံရေး' : 'PIN & Recovery Security'}
-          </h1>
-          <p className="mt-1 text-xs leading-relaxed text-[#7B5B67]">
-            {isMy
-              ? 'လျှို့ဝှက်နံပါတ် ပြောင်းတာပဲဖြစ်ဖြစ်၊ ပြန်ဖွင့်ပုံ သတ်မှတ်တာပဲဖြစ်ဖြစ် အရောင်းစာရင်းတွေ လုံးဝမပျောက်ပါဘူး။'
-              : 'Changing your PIN or recovery pictures never deletes your saved sales records.'}
-          </p>
-
-          <div className="mt-4 space-y-3">
-            {/* Action 1: Change 4-Digit PIN */}
-            <button
-              type="button"
-              onClick={() => {
-                clearTransientSecurityState();
-                setLedgerView('change_pin_current');
-              }}
-              className="flex w-full items-center gap-3.5 rounded-2xl border border-[#EFE1D6] bg-white p-4 text-left shadow-sm transition hover:border-[#D76B7F] hover:bg-[#FFFDF5] active:scale-[0.99]"
-            >
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#7A2E4A] text-white">
-                <KeyRound className="h-5 w-5" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-bold text-[#521A2F]">
-                  {isMy ? 'လျှို့ဝှက်နံပါတ် ၄ လုံး ပြောင်းမယ်' : 'Change 4-Digit PIN'}
-                </p>
-                <p className="mt-0.5 text-xs text-[#7B5B67]">
-                  {isMy
-                    ? 'လက်ရှိနံပါတ် ထည့်ပြီး နံပါတ်အသစ် ပြောင်းနိုင်ပါတယ်'
-                    : 'Verify your current PIN, then choose a new one'}
-                </p>
-              </div>
-            </button>
-
-            {/* Action 2: Set or Update 2-Picture Recovery Key */}
-            <button
-              type="button"
-              onClick={() => {
-                clearTransientSecurityState();
-                setLedgerView(recoveryExists ? 'update_recovery_verify' : 'update_recovery_pick');
-              }}
-              className="flex w-full items-center gap-3.5 rounded-2xl border border-[#EFE1D6] bg-white p-4 text-left shadow-sm transition hover:border-[#D76B7F] hover:bg-[#FFFDF5] active:scale-[0.99]"
-            >
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#FFF7E6] text-[#7A2E4A] ring-1 ring-[#E7B14A]/70">
-                <ShieldCheck className="h-5 w-5" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <p className="text-sm font-bold text-[#521A2F]">
-                    {isMy ? 'လျှို့ဝှက်ပုံ ၂ ပုံ (မေ့ရင်ပြန်ဖွင့်)' : '2-Picture Recovery Key'}
-                  </p>
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                      recoveryExists
-                        ? 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200'
-                        : 'bg-[#FFF7E6] text-[#9A5B13] ring-1 ring-[#E7B14A]/70'
-                    }`}
-                  >
-                    {recoveryExists
-                      ? isMy
-                        ? 'ထည့်ထားပြီး'
-                        : 'Active'
-                      : isMy
-                        ? 'မထည့်ရသေး'
-                        : 'Not set'}
-                  </span>
-                </div>
-                <p className="mt-0.5 text-xs text-[#7B5B67]">
-                  {recoveryExists
-                    ? isMy
-                      ? 'နံပါတ်မေ့ရင် ပြန်ဖွင့်မယ့် ပုံ ၂ ပုံကို အသစ်ပြောင်းမယ်'
-                      : 'Update your 2 secret recovery pictures'
-                    : isMy
-                      ? 'နံပါတ်မေ့သွားရင် စာရင်းမပျောက်ဘဲ ပြန်ဖွင့်ဖို့ ပုံ ၂ ပုံ ရွေးထားပါ'
-                      : 'Set 2 secret pictures so you can reset a forgotten PIN safely'}
-                </p>
-              </div>
-            </button>
-          </div>
-        </div>
-      </section>
-    );
-  }
-
   if (
     ledgerView === 'change_pin_current' ||
     ledgerView === 'change_pin_new_1' ||
@@ -1149,20 +1028,10 @@ export default function SellLedgerFlow({
   // =========================================================================
   return (
     <section className="animate-fade-up space-y-4 pt-1">
-      {/* Top Bar with Instant 1-Tap Shared-Phone Lock */}
-      <div className="flex items-center justify-between gap-2">
-        <h1 className="min-w-0 truncate text-xl font-bold tracking-tight text-[#521A2F]">
-          {isMy ? 'ကိုယ်ပိုင် အရောင်းစာရင်း' : 'Private Sales Ledger'}
-        </h1>
-        <button
-          type="button"
-          onClick={handleLockNow}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#7A2E4A] px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#61223A]"
-        >
-          <Lock className="h-3.5 w-3.5" />
-          <span>{isMy ? 'လော့ခ်ချမယ်' : 'Lock Now'}</span>
-        </button>
-      </div>
+      {/* Top Heading */}
+      <h1 className="text-xl font-bold tracking-tight text-[#521A2F]">
+        {isMy ? 'ကိုယ်ပိုင် အရောင်းစာရင်း' : 'Private Sales Ledger'}
+      </h1>
 
       {/* Direct 1-Tap PIN Security Bar (Zero Hidden Submenus) */}
       <div className="grid grid-cols-2 gap-2">
